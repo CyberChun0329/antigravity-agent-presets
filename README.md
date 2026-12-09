@@ -77,7 +77,13 @@ This plugin ships an interactive **Gemini 4 Presets** UI powered by a zero-depen
 
 This repository root **is** a valid Antigravity plugin (`plugin.json` + `mcp_config.json` + `agents/*.md` + `rules/AGENTS.md`). Antigravity loads it automatically with no restart required and lets you toggle it on/off in Customizations (`customization://antigravity-agent-presets`).
 
-### Option 1: Direct Git Clone (Fastest — ships with `quality` active)
+### Option 1: Antigravity CLI One-Line Install (Fastest — ships with `quality` active)
+
+```sh
+agy plugin install https://github.com/CyberChun0329/antigravity-agent-presets
+```
+
+### Option 2: Direct Git Clone
 
 **Global plugin (all workspaces):**
 
@@ -100,7 +106,7 @@ cp ~/.gemini/config/plugins/antigravity-agent-presets/profiles/balance.md \
    ~/.gemini/config/plugins/antigravity-agent-presets/rules/AGENTS.md
 ```
 
-### Option 2: Prompt-Driven Install inside Antigravity
+### Option 3: Prompt-Driven Install inside Antigravity
 
 Paste this prompt into Antigravity:
 

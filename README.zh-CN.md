@@ -77,7 +77,13 @@ OpenAI 体系有 15 个有效候选组合（价格横跨 50 倍），需要四�
 
 本仓库根目录**本身就是一个标准 Antigravity 插件**（`plugin.json` + `mcp_config.json` + `agents/*.md` + `rules/AGENTS.md`）。放进 Antigravity 插件目录后**下一轮自动热加载生效、无需重启**，并可直接在 Customizations 页面一键开关（`customization://antigravity-agent-presets`）。
 
-### 方式一：直接克隆安装（最快，默认内置 `quality` 档）
+### 方式一：Antigravity CLI 一行安装（最快，默认内置 `quality` 档）
+
+```sh
+agy plugin install https://github.com/CyberChun0329/antigravity-agent-presets
+```
+
+### 方式二：直接 Git 克隆安装
 
 **全局插件（所有工作区生效）：**
 
@@ -100,7 +106,7 @@ cp ~/.gemini/config/plugins/antigravity-agent-presets/profiles/balance.md \
    ~/.gemini/config/plugins/antigravity-agent-presets/rules/AGENTS.md
 ```
 
-### 方式二：在 Antigravity 对话中粘贴提示词安装
+### 方式三：在 Antigravity 对话中粘贴提示词安装
 
 ```text
 请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.7.3。
