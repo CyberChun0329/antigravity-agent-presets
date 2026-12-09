@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "presets-ui": {
+      "command": "python3",
+      "args": [
+        "${PLUGIN_ROOT}/bin/presets-mcp-server.py",
+        "--plugin-root",
+        "${PLUGIN_ROOT}"
+      ]
+    }
+  }
+}

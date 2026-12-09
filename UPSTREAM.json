@@ -1,0 +1,22 @@
+{
+  "upstream_methodology_repo": "https://github.com/CyberChun0329/codex-agent-presets",
+  "upstream_branch": "main",
+  "upstream_version": "0.7.3",
+  "upstream_commit_sha": "ee21a60121ea1d690ba7ac16fbdc9336bdafadbf",
+  "local_version": "0.7.3",
+  "versioning_rule": "Track upstream codex-agent-presets version X.Y.Z on every upstream sync. For Antigravity-only iterations while upstream remains on X.Y.Z, append a fourth revision segment: X.Y.Z.1, X.Y.Z.2, etc.",
+  "synced_at": "2026-12-10",
+  "shared_framework": [
+    "Pareto-driven profile design (trimmed from 4 to 2 focused Gemini 4 profiles: balance / quality) anchored on exact Fraction Pareto & preference-interval analysis",
+    "Eight least-privilege subagent roles (scout, bounded-analyst, bounded-worker, operator, analyst, implementer, reviewer, critical)",
+    "Core delegation principles: primary ownership, role-vs-model decoupling, single-writer write isolation, independent blind review, evidence-based acceptance",
+    "Offline reproducible stdlib benchmark evaluator (benchmarks/evaluate.py) with exact Fraction Pareto frontiers and token-to-cost checks"
+  ],
+  "antigravity_gemini4_divergences": [
+    "Model family replaced with Gemini 4 (Hydrogen, Neon, Carbon) grounded in 2026-12-10 Artificial Analysis snapshot (169/169 cost-checked rows)",
+    "Dual control surface support: exact model/effort pinning in /swarm (swarm{action:\"models\"}) plus honest runtime collapse in standard invoke_subagent (\"flash\"=Hydrogen/H, \"inherit\"=parent Neon, avoiding \"pro\"=Hydrogen/X)",
+    "Native Antigravity plugin layout at repository root (plugin.json, mcp_config.json, agents/*.md, rules/AGENTS.md) with Antigravity YAML frontmatter, tool-level read-only enforcement, and a built-in zero-dependency MCP App graphical control panel (bin/presets-mcp-server.py + ui/app.html)",
+    "Swarm worker counts scale to genuinely independent work slices (supporting native /swarm tasks/n pools and channels) rather than a fixed Codex-style thread cap",
+    "Codex-only clauses stripped (config.toml, fork_turns, gpt-6.* identifiers, per-turn runtime record checks)"
+  ]
+}

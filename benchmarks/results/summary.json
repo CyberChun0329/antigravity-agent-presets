@@ -1,0 +1,301 @@
+{
+  "models_count": 11,
+  "observations_count": 214,
+  "cost_checks": {
+    "total": 170,
+    "match": 169,
+    "mismatch": 0,
+    "unknown": 1
+  },
+  "input_sha256": {
+    "data/models.csv": "5db33b195bca84a06b6c273b8549efc666874bf438c76efb64d229ef472ce322",
+    "data/observations.csv": "00717fba82e15df1df0915f1f0e40876f9daa7884134ec926e204c8a4f73ed1d",
+    "data/cost-inputs.csv": "1b0d71fce6a2c666fd00923da2d3d82b82cfc84b26ffc22ef189ae04b69cce36",
+    "data/components.csv": "3a0f3af9eaf95de7418c278186fab0b6448d7f6909942c22c08533ca7f702b44",
+    "data/sources.json": "7321d6fafd68ded55d211a43a62e7b004569cdcfc9080dc42db340556f130086",
+    "aa-capability-indexes.csv": "09a1aa69a61bde691ac28da7af9fe9ba9aa739d9de58ccbdd5df78a8e11563a8",
+    "antigravity-agent-2.1.csv": "28fac5793f339b40a1916bb0e11861332aedfb4b616b9db013f5642dea1fb146"
+  },
+  "pareto_frontier_all_11": {
+    "artificial-analysis-intelligence-index": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "frontiercode-2-0": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/xhigh",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "terminalbench-4-1": [
+      "Hydrogen/low",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/high",
+      "Neon/xhigh",
+      "Carbon/high"
+    ],
+    "terminalbench-4-0": [
+      "Hydrogen/low",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh",
+      "Carbon/high"
+    ],
+    "terminal-bench-science": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "automationbench-aa": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "automation-strict": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "gdp-pdf": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Neon/high"
+    ],
+    "mlcr-aa": [
+      "Hydrogen/low",
+      "Hydrogen/high",
+      "Neon/medium",
+      "Neon/xhigh"
+    ],
+    "aa-briefcase": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Hydrogen/xhigh",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "briefcase-rubric": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Hydrogen/xhigh",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh",
+      "Carbon/medium"
+    ],
+    "omniscience": [
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh",
+      "Carbon/low"
+    ],
+    "omniscience-accuracy": [
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh",
+      "Carbon/low"
+    ],
+    "hle-diamond": [
+      "Hydrogen/low",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh",
+      "Carbon/high"
+    ],
+    "critpt-v2": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/xhigh",
+      "Neon/low",
+      "Carbon/medium"
+    ],
+    "critpt-v2-hard": [
+      "Hydrogen/low",
+      "Hydrogen/xhigh",
+      "Neon/low",
+      "Carbon/medium"
+    ],
+    "healthbench": [
+      "Hydrogen/low",
+      "Hydrogen/medium"
+    ],
+    "mka": [
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "aa-3d": [
+      "Hydrogen/xhigh",
+      "Neon/xhigh"
+    ],
+    "harvey-lab-aa": [
+      "Neon/xhigh"
+    ]
+  },
+  "pareto_frontier_hydrogen_neon_8": {
+    "artificial-analysis-intelligence-index": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "frontiercode-2-0": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/xhigh",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "terminalbench-4-1": [
+      "Hydrogen/low",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "terminalbench-4-0": [
+      "Hydrogen/low",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "terminal-bench-science": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "automationbench-aa": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "automation-strict": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "gdp-pdf": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Neon/high"
+    ],
+    "mlcr-aa": [
+      "Hydrogen/low",
+      "Hydrogen/high",
+      "Neon/medium",
+      "Neon/xhigh"
+    ],
+    "aa-briefcase": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Hydrogen/xhigh",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "briefcase-rubric": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/high",
+      "Hydrogen/xhigh",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "omniscience": [
+      "Hydrogen/low",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "omniscience-accuracy": [
+      "Hydrogen/low",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "hle-diamond": [
+      "Hydrogen/low",
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "critpt-v2": [
+      "Hydrogen/low",
+      "Hydrogen/medium",
+      "Hydrogen/xhigh",
+      "Neon/low"
+    ],
+    "critpt-v2-hard": [
+      "Hydrogen/low",
+      "Hydrogen/xhigh",
+      "Neon/low"
+    ],
+    "healthbench": [
+      "Hydrogen/low",
+      "Hydrogen/medium"
+    ],
+    "mka": [
+      "Neon/low",
+      "Neon/medium",
+      "Neon/high",
+      "Neon/xhigh"
+    ],
+    "aa-3d": [
+      "Hydrogen/xhigh",
+      "Neon/xhigh"
+    ],
+    "harvey-lab-aa": [
+      "Neon/xhigh"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "antigravity-agent-presets",
+  "displayName": "Antigravity Agent Presets (Gemini 4)",
+  "version": "0.7.3",
+  "description": "Evidence-backed Gemini 4 (Hydrogen/Neon/Carbon) subagent and /swarm routing presets for Google Antigravity, with an interactive profile switcher UI, 8 least-privilege roles, and blind-review discipline.",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/CyberChun0329/antigravity-agent-presets",
+  "suggestedPrompts": [
+    "Open the Gemini 4 Presets control panel",
+    "/goal /swarm Audit performance, remove over-engineering, and verify with blind review",
+    "Explain which Gemini 4 profile fits this task best"
+  ]
+}

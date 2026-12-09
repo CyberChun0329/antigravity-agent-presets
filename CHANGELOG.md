@@ -1,0 +1,9 @@
+# Changelog
+
+## v0.7.3 — 2026-12-10
+
+- Initial release of **Antigravity Agent Presets (Gemini 4)**, synchronized with the Pareto methodology and eight-role architecture of `CyberChun0329/codex-agent-presets` (`v0.7.3`, `ee21a601`).
+- Captured and verified complete Artificial Analysis (AA) Gemini 4 benchmark dataset (`2026-12-10` snapshot) across all 11 Gemini 4 variants (`Hydrogen` low/medium/high/xhigh, `Neon` low/medium/high/xhigh, `Carbon` low/medium/high), 6 AA Capability Indexes, and AA Coding Agent Index v2.1 (`antigravity-cli`), with `169/169` exact token-to-cost reconstruction matches.
+- Authored native Antigravity plugin packaging (`plugin.json`, 8 least-privilege `agents/*.md` roles, default `rules/AGENTS.md` set to `quality`) and two focused Gemini 4 profiles (`balance`, `quality`), excluding Pareto-dominated `Hydrogen/X`, worker `Neon/X`, and routine `Carbon`.
+- Added dual control-surface routing: exact Gemini 4 model/effort pinning for `/swarm` workers (`Hydrogen/M`, `Hydrogen/H`, `Neon/M`, `Neon/H`) alongside verified runtime collapse for standard `invoke_subagent` (`"flash"` = Hydrogen High, `"inherit"` = parent Neon, avoiding `"pro"` = Hydrogen XHigh).
+- Added native Antigravity MCP App graphical control panel (`mcp_config.json`, zero-dependency stdlib `bin/presets-mcp-server.py`, pre-bundled `ui/app.html`, `assets/logo.svg`) with `aux_pane` and `global` sidebar entrypoints, bilingual (`中文 / EN`) live `Quality` ↔ `Balance` profile toggle, interactive Decision Tree, routing matrix, roles inspector, and 11 AA Pareto benchmark charts (including `Antigravity CLI v2.1`).
