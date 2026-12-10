@@ -1,14 +1,14 @@
 # Antigravity Agent Presets（Gemini 4）
 
-**v0.7.3** · [English](README.md)
+**v0.7.3.1** *（上游基线 `v0.7.3`）* · [English](README.md)
 
 面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4**（`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，沿用 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.7.3`）的 Pareto 选型框架与八角色契约。
 
 每一项选型均以 [Gemini 4 评测依据](EVIDENCE.zh-CN.md) 与 [可复算 AA 评测数据](benchmarks/README.zh-CN.md)（`2026-12-10` 快照、`169/169` 费用核对通过）为实证基础。
 
 > [!IMPORTANT]
-> **安装本预设后，强烈建议开启 `/swarm`（或 `/goal /swarm`）进行开发与优化，效果会明显更好。**
-> 在 Antigravity 中，普通 `invoke_subagent` 受限于粗粒度枚举（`flash` / `pro` / `inherit`），主对话开 `Neon XHigh` 时无法为子代理指定 `Neon Medium` 或 `Neon High`；开启 **`/swarm`** 后即可按任务精确指派每个 worker 的模型与推理档位（`Hydrogen Medium/High`、`Neon Medium/High`），相比普通单对话委派和裸开 `/swarm`（全员继承 `Neon XHigh`）都能获得更好的质量、更快的并行速度与更低的额度消耗。
+> **默认已开启 Auto-Swarm 自动模式（`skills/auto-swarm/SKILL.md` + `rules/AGENTS.md`）。**
+> 在 Antigravity 中，普通 `invoke_subagent` 受限于粗粒度枚举（`flash` / `pro` / `inherit`），主对话开 `Neon XHigh` 时无法为子代理指定 `Neon Medium` 或 `Neon High`；开启 **Auto-Swarm** 后，非琐碎工程任务（≥3 文件改动、多模块并行、系统优化/审计，或实现 + 独立测试/盲审）默认自动触发 `/swarm` 并按档位精确钉定每个 worker（`Hydrogen Medium/High`、`Neon Medium/High`），仅纯问答、1–2 步查验和 1–2 文件小改留在普通对话。你也可以随时手打 `/swarm` / `/goal /swarm`，或在 **Gemini 4 Presets** 面板中一键开关 Auto-Swarm。
 
 ## 为什么收敛为两档（而不是四档）？
 
@@ -25,7 +25,7 @@ OpenAI 体系有 15 个有效候选组合（价格横跨 50 倍），需要四�
 
 1. **`/swarm` 模式（满血精确指派）**
    - 原生 `/swarm` 默认不传 `model`，主对话用 `Neon XHigh` 时会把所有 worker 全部开成 `Neon XHigh`；
-   - 启用本插件后，Coordinator 保持 `Neon XHigh` 统筹，task worker 通过 `swarm{action:"models"}` 精确钉定在 `gemini-4-hydrogen-medium`、`gemini-4-hydrogen-high`、`gemini-4-neon-medium`、`gemini-4-neon-high` 上，同时完整保留 `/swarm` 第 1 轮并行垂直切片与 `inherit`/`share` 提速机制。
+   - 启用本插件后，Coordinator 保持 `Neon XHigh` 统筹，task worker 通过 `swarm{action:"models"}` 查询可用模型并用 `swarm{action:"add", model:...}` 精确钉定在 `gemini-4-hydrogen-medium`、`gemini-4-hydrogen-high`、`gemini-4-neon-medium`、`gemini-4-neon-high` 上，同时完整保留 `/swarm` 第 1 轮并行垂直切片与 `inherit`/`share` 提速机制。
 2. **普通 `invoke_subagent` 模式（对齐真实运行时映射的优雅折叠）**
    - 经本机 213 次真实调用实测：
      - `"flash"` → `gemini-4-hydrogen-tiered-high`（**Hydrogen High**）
@@ -37,10 +37,10 @@ OpenAI 体系有 15 个有效候选组合（价格横跨 50 倍），需要四�
 
 | 任务类别 | 角色 | Balance（`/swarm`） | Quality *(默认，`/swarm`)* | `invoke_subagent` |
 | :--- | --- | --- | --- | --- |
-| 卡死看门狗 `monitor`、直接查找、既定范围搜证 | `monitor`、`scout` | `Hydrogen/M` | `Hydrogen/M` | `"flash"` |
-| 汇集给定材料明示事实的文档问答 | `bounded-analyst` | `Hydrogen/M` | `Neon/H` | `"flash"` / `"inherit"` |
+| 卡死看门狗 `monitor`、直接查找、既定范围搜证、CritPt 类离线物理题 | `monitor`、`scout`、`critical` | `Hydrogen/M` | `Hydrogen/M` | `"flash"` |
+| 汇集给定材料明示事实的文档问答 | `bounded-analyst` | `Hydrogen/M` | `Neon/H` | `"flash"`（balance）/ `"inherit"`（quality） |
 | 单路径代码/日志排查、对照既定参照复核、构建/单测门禁 | `bounded-analyst`、`bounded-worker` | `Hydrogen/H` | `Hydrogen/H` | `"flash"` |
-| 常规单组件功能实现/修复/重构（带契约测试） | `bounded-worker` | `Neon/M` | `Neon/M` | `"flash"` / `"inherit"` |
+| 常规单组件功能实现/修复/重构（带契约测试） | `bounded-worker` | `Neon/M` | `Neon/M` | `"flash"`（固定规格）/ `"inherit"`（复杂） |
 | 按既定步骤执行并跟踪状态/权限的多步操作 | `operator` | `Neon/M` | `Neon/H` | `"inherit"` |
 | 取证与规则判断、独立只读盲审（Diff / 风险） | `analyst`、`reviewer` | `Neon/M` | `Neon/H` | `"inherit"` |
 | 冲突记录或跨组件交互路径重构 | `analyst` | `Neon/M` | `Neon/H` | `"inherit"` |
@@ -70,12 +70,12 @@ OpenAI 体系有 15 个有效候选组合（价格横跨 50 倍），需要四�
 插件自带零依赖的 **Gemini 4 Presets** 交互面板，由纯 Python 3 标准库 MCP 服务（[bin/presets-mcp-server.py](bin/presets-mcp-server.py)）与单文件预构建前端（[ui/app.html](ui/app.html)）驱动，安装后**无需 `npm install` 或 `pip install`**，即开即用：
 
 - **打开入口**：Antigravity 左侧边栏（**Gemini 4 Presets**）、右侧辅助面板 **`+`** 菜单，或在对话中直接发 `Open the Gemini 4 Presets control panel`。
-- **一键图形化切换开关**：点击 **Quality** *(默认)* / **Balance** 切换卡片即可原子化更新 `rules/AGENTS.md`，下一轮立即生效，自动适配 Antigravity 亮/暗主题。
-- **可视化决策树、路由、角色与基准**：中英双语界面（自动随宿主语言切换，右上角可手切 `中 / EN`），内置随档位和控制面实时联动的**可视化决策树**（点击任意分支展开 AA 实证依据）、支持「仅看差异」筛选的 15 项分工矩阵、8 角色工具白名单总览、11 项 AA Pareto 柱状图（含 `Antigravity CLI v2.1`），以及一键在侧边栏打开 `rules/AGENTS.md`。
+- **一键图形化档位与 Auto-Swarm 开关**：独立切换 **Quality** *(默认)* / **Balance** 档位与 **Auto-Swarm 自动模式** *(默认开启)*——原子化更新 `rules/AGENTS.md` 并配合内置 [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md)，让多模块并行或需独立盲审的复杂任务自动开启 `/swarm`（简单问答和单文件改动保持普通对话），下一轮立即生效，自动适配亮/暗主题。
+- **可视化决策树、路由、角色、基准与自动/一键更新**：中英双语界面（自动随宿主语言切换，右上角可手切 `中 / EN`），内置随档位和控制面实时联动的**可视化决策树**（点击任意分支展开 AA 实证依据）、支持「仅看差异」筛选的 15 项分工矩阵、8 角色工具白名单总览、11 项 AA Pareto 柱状图（含 `Antigravity CLI v2.1`）、一键在侧边栏打开 `rules/AGENTS.md`，以及打开面板时静默**自动检测更新** + 手动**检查更新** + 安全**一键更新**（自动保留你当前选中的档位与 Auto-Swarm 开关状态）。
 
 ## 作为 Antigravity 原生插件安装
 
-本仓库根目录**本身就是一个标准 Antigravity 插件**（`plugin.json` + `mcp_config.json` + `agents/*.md` + `rules/AGENTS.md`）。放进 Antigravity 插件目录后**下一轮自动热加载生效、无需重启**，并可直接在 Customizations 页面一键开关（`customization://antigravity-agent-presets`）。
+本仓库根目录**本身就是一个标准 Antigravity 插件**（`plugin.json` + `mcp_config.json` + `skills/auto-swarm/SKILL.md` + `agents/*.md` + `rules/AGENTS.md`）。放进 Antigravity 插件目录后**下一轮自动热加载生效、无需重启**，并可直接在 Customizations 页面一键开关（`customization://antigravity-agent-presets`）。
 
 ### 方式一：Antigravity CLI 一行安装（最快，默认内置 `quality` 档）
 
@@ -99,33 +99,36 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
   .agents/plugins/antigravity-agent-presets
 ```
 
-在 `quality`（默认）和 `balance` 之间切换，直接在 **Gemini 4 Presets** 图形面板中点击开关即可（或用命令行替换 `rules/AGENTS.md`）：
+在 `quality`（默认）和 `balance` 之间切换，推荐直接在 **Gemini 4 Presets** 图形面板中点击开关（自动保留你的 Auto-Swarm 开关状态）。若通过命令行切换并保留 Auto-Swarm：
 
 ```sh
-cp ~/.gemini/config/plugins/antigravity-agent-presets/profiles/balance.md \
-   ~/.gemini/config/plugins/antigravity-agent-presets/rules/AGENTS.md
+{
+  cat ~/.gemini/config/plugins/antigravity-agent-presets/profiles/balance.md
+  printf '\n'
+  cat ~/.gemini/config/plugins/antigravity-agent-presets/profiles/auto-swarm.md
+} > ~/.gemini/config/plugins/antigravity-agent-presets/rules/AGENTS.md
 ```
 
 ### 方式三：在 Antigravity 对话中粘贴提示词安装
 
 ```text
-请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.7.3。
+请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.7.3.1。
 
 写入前先向我确认缺项：
 1. 安装范围：全局插件（~/.gemini/config/plugins/antigravity-agent-presets）或当前项目（.agents/plugins/antigravity-agent-presets）。
 2. 档位：balance 或 quality（推荐）。
 
-写入前先用 GetAllPlugins 检查是否存在同名插件或重名子代理（scout、bounded-analyst、bounded-worker、operator、analyst、implementer、reviewer、critical）；若有冲突先告知我。
+写入前先用 GetAllPlugins 检查是否存在同名插件、重名技能（auto-swarm）或重名子代理（scout、bounded-analyst、bounded-worker、operator、analyst、implementer、reviewer、critical）；若有冲突先告知我。
 
 确认后：
-- 克隆或安装完整插件目录（plugin.json、mcp_config.json、assets/logo.svg、bin/presets-mcp-server.py、ui/app.html、benchmarks/、profiles/、全部 8 个 agents/*.md），并将 profiles/<所选档位>.md 写入 rules/AGENTS.md；
-- 校验 plugin.json 与 mcp_config.json 合法性、全部 8 个 agents/*.md frontmatter（subagent: true、mainAgent: false、最小 tools、不含 model/color），并通过 GetAllPlugins 确认加载成功。
+- 克隆或安装完整插件目录（plugin.json、mcp_config.json、UPSTREAM.json、assets/logo.svg、bin/presets-mcp-server.py、ui/app.html、benchmarks/、profiles/、skills/auto-swarm/SKILL.md、全部 8 个 agents/*.md），并由 profiles/<所选档位>.md 与 profiles/auto-swarm.md 合成 rules/AGENTS.md（除非我要求关闭 Auto-Swarm）；
+- 校验 plugin.json 与 mcp_config.json 合法性、skills/auto-swarm/SKILL.md frontmatter（name: auto-swarm、disable-slash-command: true）、全部 8 个 agents/*.md frontmatter（subagent: true、mainAgent: false、最小 tools、不含 model/color），并通过 GetAllPlugins 确认加载成功。
 ```
 
 ## 日常使用推荐姿势
 
-- **多模块系统优化 / 并行开发**：关闭 Orchestrate Mode，主对话选 `Gemini 4 Neon (XHigh)`，直接发 **`/goal /swarm <你的目标>`**。Coordinator 自动按本预设精确钉定 worker 档位并执行只读盲审。
-- **小型 / 紧耦合任务**：关闭 Orchestrate Mode，主对话选 `Gemini 4 Neon (XHigh)` 或 `Neon (High)`，简单步直接做，有界子任务走 `"flash"`、Neon 子任务走 `"inherit"`。
+- **默认体验（Auto-Swarm 已开启）**：关闭 Orchestrate Mode，主对话选 `Gemini 4 Neon (XHigh)`（或 `Neon High`），正常提需求即可——纯问答和 1–2 个文件小改留在普通对话，≥3 文件改动、多模块开发/优化/审计或需要独立测试/盲审的任务会自动拉起 `/swarm` 并按档位精确钉定 worker。
+- **长程无人值守任务**：直接发 **`/goal /swarm <你的目标>`**（组合其他 Skill 时写 `/goal /swarm /<skill> <目标>`）；单次任务不想开 swarm 可直接说“不用 swarm”，或在 **Gemini 4 Presets** 面板里关掉 Auto-Swarm 开关。
 
 ## 上游同步与版本号规则
 

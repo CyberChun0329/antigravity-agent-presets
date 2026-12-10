@@ -1,12 +1,12 @@
 {
   "name": "antigravity-agent-presets",
   "displayName": "Antigravity Agent Presets (Gemini 4)",
-  "version": "0.7.3",
+  "version": "0.7.3.1",
   "author": {
     "name": "CyberChun0329",
     "url": "https://github.com/CyberChun0329"
   },
-  "description": "Evidence-backed Gemini 4 (Hydrogen/Neon/Carbon) subagent and /swarm routing presets for Google Antigravity, with an interactive profile switcher UI, 8 least-privilege roles, and blind-review discipline.",
+  "description": "Evidence-backed Gemini 4 (Hydrogen/Neon/Carbon) subagent and /swarm routing presets for Google Antigravity, with default-ON Auto-Swarm, an interactive profile/decision-tree UI, one-click updates, 8 least-privilege roles, and blind-review discipline.",
   "logo": "assets/logo.svg",
   "repository": "https://github.com/CyberChun0329/antigravity-agent-presets",
   "suggestedPrompts": [

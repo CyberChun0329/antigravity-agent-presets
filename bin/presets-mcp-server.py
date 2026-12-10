@@ -4,18 +4,76 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
+import contextlib
 import csv
 import datetime as dt
+import hashlib
+import io
 import json
 import os
 import re
+import shlex
+import shutil
+import stat
+import subprocess
 import sys
+import tarfile
 import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+try:
+    import fcntl as _fcntl
+except ImportError:
+    _fcntl = None  # type: ignore[assignment]
+
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
+DEFAULT_PLUGIN_VERSION = "0.7.3.1"
+DEFAULT_UPSTREAM_VERSION = "0.7.3"
+PLUGIN_REPO = "CyberChun0329/antigravity-agent-presets"
+DEFAULT_UPSTREAM_REPO = "CyberChun0329/codex-agent-presets"
+ALLOWED_ARCHIVE_HOSTS = frozenset(
+    {"github.com", "codeload.github.com", "objects.githubusercontent.com"}
+)
+UPDATE_CACHE_TTL_SEC = 3600
+ERROR_CACHE_TTL_SEC = 60
+MAX_TARBALL_BYTES = 25 * 1024 * 1024
+MAX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024
+MAX_TAR_MEMBERS = 500
+MANAGED_FILES = (
+    "mcp_config.json",
+    "UPSTREAM.json",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "EVIDENCE.md",
+    "EVIDENCE.zh-CN.md",
+    ".gitignore",
+)
+MANAGED_DIRS = ("agents", "assets", "benchmarks", "bin", "profiles", "skills", "ui")
+
+FALLBACK_AUTO_SWARM_BLOCK = """<!-- antigravity-auto-swarm:start -->
+## Auto-Swarm Mode (Enabled)
+
+- **Default to swarm for non-trivial engineering work**: When no swarm is active and the user did not ask to skip swarm, automatically read the `auto-swarm` skill and start a swarm via the `swarm` tool (applying the active profile's exact Gemini 4 worker pinning above) for any task involving 3+ files, 2+ independent modules/workstreams, multi-step debugging/optimization/auditing, or implementation paired with independent testing or blind review — **before** editing files or starting a long inline investigation (at most 1–2 quick read-only lookups to orient).
+- **Skip swarm only when clearly exempt**: Pure Q&A or discussion, a 1–2 step read-only lookup, a small edit strictly within 1–2 files needing no separate verification/blind review, or missing requirements that need user clarification first.
+<!-- antigravity-auto-swarm:end -->"""
+
+_AUTO_SWARM_RE = re.compile(
+    r"\n*<!-- antigravity-auto-swarm:start -->.*?<!-- antigravity-auto-swarm:end -->\n*",
+    flags=re.S,
+)
+
 ROLE_ORDER = [
     "scout",
     "bounded-analyst",
@@ -49,10 +107,16 @@ KEY_PAIRS = [
     "Carbon/high",
 ]
 
+# Cache entry: (monotonic_timestamp, ttl_seconds, report_dict)
+_UPDATE_CACHE: dict[str, tuple[float, float, dict[str, Any]]] = {}
+_UPDATE_CACHE_LOCK = threading.Lock()
+_MUTATION_THREAD_LOCK = threading.Lock()
+
 
 def read_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else dict(default)
     except Exception:
         return dict(default)
 
@@ -61,17 +125,737 @@ def _normalize_text(data: bytes) -> str:
     return data.decode("utf-8", errors="replace").replace("\r\n", "\n").rstrip("\n")
 
 
-def detect_active_profile(root: Path) -> tuple[str, int]:
+def _strip_version_comment(data: bytes) -> str:
+    return re.sub(r"version:\s*[0-9.]+", "version: X", _normalize_text(data))
+
+
+def _file_sha256(path: Path) -> str:
+    if not path.is_file():
+        return ""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _lock_path_for_root(root: Path) -> Path:
+    digest = hashlib.sha256(str(root.resolve()).encode("utf-8")).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / f"antigravity-agent-presets-{digest}.lock"
+
+
+@contextlib.contextmanager
+def _mutation_lock(root: Path) -> Iterator[None]:
+    """Serialize rules/update mutations across threads and POSIX processes."""
+    lock_path = _lock_path_for_root(root)
+    with _MUTATION_THREAD_LOCK:
+        if _fcntl is None:
+            yield
+            return
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+        try:
+            _fcntl.flock(fd, _fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                try:
+                    _fcntl.flock(fd, _fcntl.LOCK_UN)
+                except OSError:
+                    pass
+        finally:
+            os.close(fd)
+
+
+def _atomic_write_bytes(dst: Path, data: bytes) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    mode = 0o644
+    try:
+        st = dst.stat()
+        if stat.S_ISREG(st.st_mode):
+            existing_mode = stat.S_IMODE(st.st_mode)
+            mode = 0o644 if existing_mode == 0o600 else existing_mode
+    except OSError:
+        mode = 0o644
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dst.name}.", suffix=".tmp", dir=str(dst.parent))
+    try:
+        with os.fdopen(fd, "wb") as tmp_file:
+            tmp_file.write(data)
+            tmp_file.flush()
+            os.fsync(tmp_file.fileno())
+        os.chmod(tmp_name, mode)
+        os.replace(tmp_name, dst)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def _run_git(args: list[str], timeout: float = 10.0) -> subprocess.CompletedProcess[str]:
+    """Run git without inheriting MCP stdio stdin or allowing interactive prompts."""
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    return subprocess.run(
+        ["git", *args],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        env=env,
+        check=False,
+    )
+
+
+def parse_version_tuple(raw: str | None) -> tuple[int, ...] | None:
+    """Parse strict stable numeric release versions (rejects pre-release tags)."""
+    if not raw:
+        return None
+    cleaned = raw.strip().lstrip("vV")
+    if not re.fullmatch(r"\d+(?:\.\d+)*", cleaned):
+        return None
+    parts = [int(x) for x in cleaned.split(".")]
+    while len(parts) < 4:
+        parts.append(0)
+    return tuple(parts)
+
+
+def is_newer_version(latest: str | None, local: str | None) -> bool:
+    lt = parse_version_tuple(latest)
+    lc = parse_version_tuple(local)
+    if lt is None or lc is None:
+        return False
+    max_len = max(len(lt), len(lc))
+    lt_pad = lt + (0,) * (max_len - len(lt))
+    lc_pad = lc + (0,) * (max_len - len(lc))
+    return lt_pad > lc_pad
+
+
+def extract_github_repo(url_or_slug: str | None, fallback: str) -> str:
+    if not url_or_slug:
+        return fallback
+    candidate = url_or_slug.strip()
+    m = re.search(
+        r"github\.com[:/]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git|/)?$",
+        candidate,
+    )
+    slug = m.group(1) if m else candidate
+    if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", slug):
+        owner, repo = slug.split("/", 1)
+        if owner not in (".", "..") and repo not in (".", "..") and ".." not in slug:
+            return slug
+    return fallback
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(
+        self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str
+    ) -> None:
+        return None
+
+
+class _SafeGitHubRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(
+        self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str
+    ) -> Any:
+        parsed = urllib.parse.urlparse(newurl)
+        if parsed.scheme != "https" or (parsed.hostname or "").lower() not in ALLOWED_ARCHIVE_HOSTS:
+            raise RuntimeError(f"Refusing unsafe archive redirect target: {parsed.scheme}://{parsed.hostname}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _check_release_redirect(
+    repo: str, user_agent: str, timeout: float = 5.0
+) -> tuple[str | None, str | None]:
+    """Query GitHub's /releases/latest 302 redirect (no REST API rate limit)."""
+    opener = urllib.request.build_opener(_NoRedirect)
+    req = urllib.request.Request(
+        f"https://github.com/{repo}/releases/latest",
+        method="HEAD",
+        headers={"User-Agent": user_agent},
+    )
+    location = ""
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            location = resp.geturl() or ""
+    except urllib.error.HTTPError as exc:
+        if exc.code in (301, 302, 303, 307, 308):
+            location = str(exc.headers.get("Location") or "")
+        else:
+            raise
+    m = re.search(r"/releases/tag/([^/?#]+)", location)
+    if not m:
+        return None, None
+    tag = urllib.parse.unquote(m.group(1)).strip()
+    if parse_version_tuple(tag) is None:
+        return None, None
+    release_url = (
+        location
+        if location.startswith("https://github.com/")
+        else f"https://github.com/{repo}/releases/tag/{urllib.parse.quote(tag)}"
+    )
+    return tag, release_url
+
+
+def _check_git_ls_remote_tag(
+    repo: str, timeout: float = 5.0
+) -> tuple[str | None, str | None]:
+    """Fallback when a repository publishes stable tags without GitHub Releases."""
+    proc = _run_git(
+        ["ls-remote", "--tags", "--refs", f"https://github.com/{repo}.git"],
+        timeout=timeout,
+    )
+    if proc.returncode != 0:
+        return None, None
+    best_tag: str | None = None
+    best_tuple: tuple[int, ...] | None = None
+    for line in proc.stdout.splitlines():
+        parts = line.split("\t")
+        if len(parts) != 2 or not parts[1].startswith("refs/tags/"):
+            continue
+        tag = parts[1][len("refs/tags/") :].strip()
+        vt = parse_version_tuple(tag)
+        if vt is not None and (best_tuple is None or vt > best_tuple):
+            best_tuple = vt
+            best_tag = tag
+    if not best_tag:
+        return None, None
+    return best_tag, f"https://github.com/{repo}/releases/tag/{urllib.parse.quote(best_tag)}"
+
+
+def check_github_repo_update(
+    repo: str, local_version: str, user_agent: str, timeout: float = 5.0
+) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "repo": repo,
+        "localVersion": local_version,
+        "latestTag": None,
+        "latestVersion": None,
+        "hasUpdate": False,
+        "releaseUrl": f"https://github.com/{repo}/releases",
+        "error": None,
+    }
+    should_fallback = False
+    try:
+        tag, release_url = _check_release_redirect(
+            repo, user_agent=user_agent, timeout=timeout
+        )
+        if tag:
+            result["latestTag"] = tag
+            result["latestVersion"] = tag.lstrip("vV")
+            if release_url:
+                result["releaseUrl"] = release_url
+            result["hasUpdate"] = is_newer_version(tag, local_version)
+            return result
+        should_fallback = True
+    except urllib.error.HTTPError as exc:
+        result["error"] = str(exc)
+        if exc.code == 404:
+            should_fallback = True
+        else:
+            return result
+    except Exception as exc:
+        result["error"] = str(exc)
+        return result
+
+    if not should_fallback:
+        return result
+
+    try:
+        tag, release_url = _check_git_ls_remote_tag(repo, timeout=timeout)
+        if tag:
+            result["error"] = None
+            result["latestTag"] = tag
+            result["latestVersion"] = tag.lstrip("vV")
+            if release_url:
+                result["releaseUrl"] = release_url
+            result["hasUpdate"] = is_newer_version(tag, local_version)
+            return result
+        if not result["error"]:
+            result["error"] = "No stable releases or tags published"
+    except Exception as exc:
+        if not result["error"]:
+            result["error"] = str(exc)
+    return result
+
+
+def check_updates(root: Path, force: bool = False) -> dict[str, Any]:
+    cache_key = str(root)
+    now = time.monotonic()
+    if not force:
+        with _UPDATE_CACHE_LOCK:
+            cached = _UPDATE_CACHE.get(cache_key)
+        if cached is not None:
+            cached_at, ttl, cached_report = cached
+            if now - cached_at < ttl:
+                return {**cached_report, "cached": True}
+
+    plugin_meta = read_json(root / "plugin.json", {"version": DEFAULT_PLUGIN_VERSION})
+    upstream_meta = read_json(root / "UPSTREAM.json", {"upstream_version": DEFAULT_UPSTREAM_VERSION})
+    local_version = str(plugin_meta.get("version") or DEFAULT_PLUGIN_VERSION)
+    upstream_version = str(upstream_meta.get("upstream_version") or DEFAULT_UPSTREAM_VERSION)
+    raw_repo = plugin_meta.get("repository")
+    if isinstance(raw_repo, dict):
+        raw_repo = raw_repo.get("url")
+    plugin_repo = extract_github_repo(
+        raw_repo if isinstance(raw_repo, str) else None, PLUGIN_REPO
+    )
+    upstream_repo = extract_github_repo(
+        str(upstream_meta.get("upstream_methodology_repo") or ""),
+        DEFAULT_UPSTREAM_REPO,
+    )
+    ua = f"antigravity-agent-presets/{local_version}"
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        plugin_fut = pool.submit(
+            check_github_repo_update, plugin_repo, local_version, ua, 5.0
+        )
+        upstream_fut = pool.submit(
+            check_github_repo_update, upstream_repo, upstream_version, ua, 5.0
+        )
+        plugin_status = plugin_fut.result()
+        upstream_status = upstream_fut.result()
+    is_git = (root / ".git").exists()
+    update_cmd = (
+        f"git -C {shlex.quote(str(root))} pull --ff-only"
+        if is_git
+        else f"agy plugin install https://github.com/{plugin_repo}"
+    )
+    report: dict[str, Any] = {
+        "checkedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "cached": False,
+        "plugin": plugin_status,
+        "upstream": upstream_status,
+        "canApplyUpdate": bool(plugin_status.get("hasUpdate") and plugin_status.get("latestTag")),
+        "updateCommand": update_cmd,
+    }
+    has_err = bool(plugin_status["error"] or upstream_status["error"])
+    with _UPDATE_CACHE_LOCK:
+        _UPDATE_CACHE[cache_key] = (
+            now,
+            ERROR_CACHE_TTL_SEC if has_err else UPDATE_CACHE_TTL_SEC,
+            report,
+        )
+    return report
+
+
+def _load_auto_swarm_block(root: Path) -> str:
+    """Read the Auto-Swarm rule snippet dynamically from profiles/auto-swarm.md."""
+    snippet_path = root / "profiles" / "auto-swarm.md"
+    if snippet_path.is_file():
+        text = _normalize_text(snippet_path.read_bytes()).strip()
+        if "<!-- antigravity-auto-swarm:start -->" in text and "<!-- antigravity-auto-swarm:end -->" in text:
+            return text
+    return FALLBACK_AUTO_SWARM_BLOCK
+
+
+def _strip_auto_swarm_block(text: str) -> tuple[str, bool]:
+    has_block = bool(_AUTO_SWARM_RE.search(text))
+    if not has_block:
+        return text.rstrip("\n"), False
+
+    def _repl(match: re.Match[str]) -> str:
+        start, end = match.span()
+        if start > 0 and end < len(text):
+            return "\n\n"
+        return ""
+
+    base = _AUTO_SWARM_RE.sub(_repl, text).strip("\n")
+    return base, True
+
+
+def _compose_rules_bytes(root: Path, base_text: str, auto_swarm: bool) -> bytes:
+    cleaned, _ = _strip_auto_swarm_block(base_text.replace("\r\n", "\n"))
+    if auto_swarm:
+        block = _load_auto_swarm_block(root)
+        return (cleaned + "\n\n" + block + "\n").encode("utf-8")
+    return (cleaned + "\n").encode("utf-8")
+
+
+def _detect_profile_for_preserve(root: Path) -> tuple[str, bool, bytes | None]:
     rules_path = root / "rules" / "AGENTS.md"
     if not rules_path.is_file():
-        return "custom", 0
+        return "quality", True, None
+    raw = rules_path.read_bytes()
+    base_text, has_auto = _strip_auto_swarm_block(_normalize_text(raw))
+    norm = re.sub(r"version:\s*[0-9.]+", "version: X", base_text)
+    for name in ("quality", "balance"):
+        p = root / "profiles" / f"{name}.md"
+        if p.is_file() and _strip_version_comment(p.read_bytes()) == norm:
+            return name, has_auto, raw
+    return "custom", has_auto, raw
+
+
+def _restore_preserved_profile(
+    root: Path,
+    saved_profile: str,
+    saved_auto_swarm: bool,
+    saved_rules_bytes: bytes | None,
+) -> None:
+    dst = root / "rules" / "AGENTS.md"
+    if saved_profile in ("quality", "balance"):
+        src = root / "profiles" / f"{saved_profile}.md"
+        if src.is_file():
+            composed = _compose_rules_bytes(
+                root, src.read_text(encoding="utf-8"), saved_auto_swarm
+            )
+            if not dst.is_file() or dst.read_bytes() != composed:
+                _atomic_write_bytes(dst, composed)
+            return
+    if saved_rules_bytes is not None:
+        _atomic_write_bytes(dst, saved_rules_bytes)
+
+
+def _apply_git_update(
+    root: Path,
+    saved_profile: str,
+    saved_auto_swarm: bool,
+    saved_rules_bytes: bytes | None,
+) -> None:
+    branch_proc = _run_git(["-C", str(root), "symbolic-ref", "-q", "HEAD"])
+    if branch_proc.returncode != 0:
+        raise RuntimeError(
+            "Git repository is in detached HEAD state. Check out 'main' before updating."
+        )
+    upstream_proc = _run_git(
+        ["-C", str(root), "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]
+    )
+    if upstream_proc.returncode != 0:
+        raise RuntimeError(
+            "Current git branch has no upstream tracking branch configured."
+        )
+    head_before = _run_git(["-C", str(root), "rev-parse", "HEAD"]).stdout.strip()
+
+    status_proc = _run_git(["-C", str(root), "status", "--porcelain", "-z"])
+    if status_proc.returncode != 0:
+        raise RuntimeError(status_proc.stderr.strip() or "git status failed")
+
+    entries = status_proc.stdout.split("\0")
+    dirty: list[str] = []
+    idx = 0
+    while idx < len(entries):
+        entry = entries[idx]
+        idx += 1
+        if not entry or len(entry) < 4:
+            continue
+        xy = entry[:2]
+        rel = entry[3:]
+        if xy[0] in ("R", "C") or xy[1] in ("R", "C"):
+            # Rename/copy entries consume a second NUL-terminated path
+            idx += 1
+        if rel == ".DS_Store":
+            continue
+        # Only ignore unstaged working-tree edits to rules/AGENTS.md (not staged index changes)
+        if rel == "rules/AGENTS.md" and xy == " M":
+            continue
+        dirty.append(rel)
+    if dirty:
+        preview = ", ".join(dirty[:4]) + ("..." if len(dirty) > 4 else "")
+        raise RuntimeError(
+            f"Uncommitted local changes prevent safe git pull ({preview}). Commit or stash first."
+        )
+
+    try:
+        checkout_proc = _run_git(["-C", str(root), "checkout", "HEAD", "--", "rules/AGENTS.md"])
+        if checkout_proc.returncode != 0:
+            raise RuntimeError(
+                checkout_proc.stderr.strip()
+                or checkout_proc.stdout.strip()
+                or "git checkout rules/AGENTS.md failed"
+            )
+        pull_proc = _run_git(["-C", str(root), "pull", "--ff-only"], timeout=30.0)
+        if pull_proc.returncode != 0:
+            raise RuntimeError(
+                pull_proc.stderr.strip() or pull_proc.stdout.strip() or "git pull failed"
+            )
+    except Exception:
+        if saved_rules_bytes is not None:
+            try:
+                _atomic_write_bytes(root / "rules" / "AGENTS.md", saved_rules_bytes)
+            except OSError:
+                pass
+        raise
+
+    _restore_preserved_profile(root, saved_profile, saved_auto_swarm, saved_rules_bytes)
+    head_after = _run_git(["-C", str(root), "rev-parse", "HEAD"]).stdout.strip()
+    if head_before and head_after and head_before == head_after:
+        raise RuntimeError(
+            "Git pull completed with no new commits on the tracked branch (remote may not have the new release commit yet)."
+        )
+
+
+def _download_tarball(
+    url: str,
+    user_agent: str,
+    timeout: float = 20.0,
+    allow_file_uri: bool = False,
+) -> bytes:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme == "file" and allow_file_uri:
+        opener = urllib.request.build_opener()
+    else:
+        if parsed.scheme != "https" or (parsed.hostname or "").lower() not in ALLOWED_ARCHIVE_HOSTS:
+            raise RuntimeError(f"Refusing untrusted archive URL: {parsed.scheme}://{parsed.hostname}")
+        opener = urllib.request.build_opener(_SafeGitHubRedirect)
+
+    req = urllib.request.Request(url, headers={"User-Agent": user_agent})
+    with opener.open(req, timeout=timeout) as resp:
+        chunks: list[bytes] = []
+        total = 0
+        while True:
+            chunk = resp.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > MAX_TARBALL_BYTES:
+                raise RuntimeError("Release archive exceeded 25 MiB compressed safety limit.")
+            chunks.append(chunk)
+        return b"".join(chunks)
+
+
+def _safe_extract_tarball(tar_bytes: bytes, dest_dir: Path) -> Path:
+    dest_resolved = dest_dir.resolve()
+    total_uncompressed = 0
+    member_count = 0
+    with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r|gz") as tf:
+        while (m := tf.next()) is not None:
+            member_count += 1
+            if member_count > MAX_TAR_MEMBERS:
+                raise RuntimeError(
+                    f"Release archive exceeded {MAX_TAR_MEMBERS} member safety limit."
+                )
+            if m.issym() or m.islnk() or m.isdev():
+                raise RuntimeError(f"Refusing unsafe archive entry (link/device): {m.name}")
+            if m.size < 0 or m.size > MAX_UNCOMPRESSED_BYTES:
+                raise RuntimeError(
+                    "Release archive exceeded 50 MiB uncompressed safety limit."
+                )
+            if total_uncompressed + m.size > MAX_UNCOMPRESSED_BYTES:
+                raise RuntimeError(
+                    "Release archive exceeded 50 MiB uncompressed safety limit."
+                )
+            if not (m.isfile() or m.isdir()):
+                continue
+            target = (dest_dir / m.name).resolve()
+            if target != dest_resolved and not target.is_relative_to(dest_resolved):
+                raise RuntimeError(f"Refusing path-traversal archive entry: {m.name}")
+            if m.isdir():
+                target.mkdir(parents=True, exist_ok=True)
+            elif m.isfile():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                extracted = tf.extractfile(m)
+                if extracted is None:
+                    raise RuntimeError(f"Could not read file from archive: {m.name}")
+                with extracted, target.open("wb") as out_f:
+                    while True:
+                        chunk = extracted.read(65536)
+                        if not chunk:
+                            break
+                        total_uncompressed += len(chunk)
+                        if total_uncompressed > MAX_UNCOMPRESSED_BYTES:
+                            raise RuntimeError(
+                                "Release archive exceeded 50 MiB uncompressed safety limit."
+                            )
+                        out_f.write(chunk)
+    if member_count == 0:
+        raise RuntimeError("Release archive is empty.")
+    top_dirs = [p for p in dest_dir.iterdir() if p.is_dir()]
+    if len(top_dirs) != 1:
+        raise RuntimeError("Unexpected archive structure (expected single root directory).")
+    return top_dirs[0]
+
+
+def _apply_tarball_update(
+    root: Path,
+    repo: str,
+    tag: str,
+    expected_plugin_name: str,
+    user_agent: str,
+    saved_profile: str,
+    saved_auto_swarm: bool,
+    saved_rules_bytes: bytes | None,
+    tarball_url_override: str | None = None,
+) -> None:
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", tag):
+        raise ValueError(f"Invalid release tag: {tag}")
+    url = tarball_url_override or (
+        f"https://github.com/{repo}/archive/refs/tags/{urllib.parse.quote(tag)}.tar.gz"
+    )
+    tar_bytes = _download_tarball(
+        url,
+        user_agent=user_agent,
+        allow_file_uri=bool(tarball_url_override),
+    )
+    with tempfile.TemporaryDirectory(prefix="agp-update-") as tmp:
+        stage = _safe_extract_tarball(tar_bytes, Path(tmp))
+        # Validate release bundle integrity before touching installed files.
+        required_files = [
+            stage / "plugin.json",
+            stage / "mcp_config.json",
+            stage / "profiles" / "quality.md",
+            stage / "profiles" / "balance.md",
+            stage / "skills" / "auto-swarm" / "SKILL.md",
+            stage / "ui" / "app.html",
+            stage / "bin" / "presets-mcp-server.py",
+        ]
+        for req_path in required_files:
+            if not req_path.is_file():
+                raise RuntimeError(
+                    f"Release archive missing required file: {req_path.relative_to(stage)}"
+                )
+        if not list((stage / "agents").glob("*.md")):
+            raise RuntimeError("Release archive missing agent definitions in agents/.")
+
+        new_manifest = json.loads((stage / "plugin.json").read_text(encoding="utf-8"))
+        if not isinstance(new_manifest, dict):
+            raise RuntimeError("Invalid plugin.json in release archive (expected JSON object).")
+        if new_manifest.get("name") != expected_plugin_name:
+            raise RuntimeError(
+                f"Manifest plugin name mismatch: expected '{expected_plugin_name}', got '{new_manifest.get('name')}'."
+            )
+        manifest_version = parse_version_tuple(str(new_manifest.get("version") or ""))
+        if manifest_version is None:
+            raise RuntimeError(
+                f"Invalid version in release plugin.json: {new_manifest.get('version')!r}"
+            )
+        tag_version = parse_version_tuple(tag)
+        if tag_version is None or manifest_version != tag_version:
+            raise RuntimeError(
+                f"Release version mismatch: tag '{tag}' does not match plugin.json version '{new_manifest.get('version')}'."
+            )
+        new_mcp = json.loads((stage / "mcp_config.json").read_text(encoding="utf-8"))
+        if not isinstance(new_mcp, dict) or not isinstance(new_mcp.get("mcpServers"), dict):
+            raise RuntimeError("Invalid mcp_config.json in release archive.")
+
+        # Transactional multi-dir and multi-file swap with rollback on any error.
+        swapped_dirs: list[tuple[Path, Path | None]] = []
+        file_backups: list[tuple[Path, bytes | None]] = []
+        staged_new_dirs: list[Path] = []
+        try:
+            for rel_dir in MANAGED_DIRS:
+                src_dir = stage / rel_dir
+                if not src_dir.is_dir():
+                    continue
+                dst_dir = root / rel_dir
+                backup_dir = root / f".{rel_dir}.old"
+                new_dir = root / f".{rel_dir}.new"
+                if new_dir.exists():
+                    shutil.rmtree(new_dir)
+                if backup_dir.exists():
+                    shutil.rmtree(backup_dir)
+                staged_new_dirs.append(new_dir)
+                shutil.copytree(src_dir, new_dir)
+                old_backup: Path | None = None
+                if dst_dir.exists():
+                    dst_dir.rename(backup_dir)
+                    old_backup = backup_dir
+                swapped_dirs.append((dst_dir, old_backup))
+                new_dir.rename(dst_dir)
+                staged_new_dirs.remove(new_dir)
+
+            for rel_file in (*MANAGED_FILES, "plugin.json"):
+                src_file = stage / rel_file
+                if not src_file.is_file():
+                    continue
+                dst_file = root / rel_file
+                prev = dst_file.read_bytes() if dst_file.is_file() else None
+                file_backups.append((dst_file, prev))
+                _atomic_write_bytes(dst_file, src_file.read_bytes())
+
+            server_script = root / "bin" / "presets-mcp-server.py"
+            if server_script.is_file():
+                server_script.chmod(0o755)
+            _restore_preserved_profile(root, saved_profile, saved_auto_swarm, saved_rules_bytes)
+        except Exception:
+            for dst_file, prev in reversed(file_backups):
+                try:
+                    if prev is None:
+                        dst_file.unlink(missing_ok=True)
+                    else:
+                        _atomic_write_bytes(dst_file, prev)
+                except OSError:
+                    pass
+            for dst_dir, old_backup in reversed(swapped_dirs):
+                try:
+                    if dst_dir.exists():
+                        shutil.rmtree(dst_dir)
+                    if old_backup and old_backup.exists():
+                        old_backup.rename(dst_dir)
+                except OSError:
+                    pass
+            for tmp_dir in staged_new_dirs:
+                shutil.rmtree(tmp_dir, ignore_errors=True)
+            if saved_rules_bytes is not None:
+                try:
+                    _atomic_write_bytes(root / "rules" / "AGENTS.md", saved_rules_bytes)
+                except OSError:
+                    pass
+            raise
+        else:
+            for _, old_backup in swapped_dirs:
+                if old_backup and old_backup.exists():
+                    shutil.rmtree(old_backup, ignore_errors=True)
+
+
+def apply_plugin_update(root: Path) -> dict[str, Any]:
+    with _mutation_lock(root):
+        plugin_meta = read_json(
+            root / "plugin.json",
+            {"name": "antigravity-agent-presets", "version": DEFAULT_PLUGIN_VERSION},
+        )
+        old_version = str(plugin_meta.get("version") or DEFAULT_PLUGIN_VERSION)
+        expected_name = str(plugin_meta.get("name") or "antigravity-agent-presets")
+        report = check_updates(root, force=True)
+        p = report["plugin"]
+        if p.get("error"):
+            raise RuntimeError(f"Update check failed: {p['error']}")
+        if not p.get("hasUpdate") or not p.get("latestTag"):
+            raise RuntimeError(f"Already on latest version (v{old_version}).")
+
+        saved_profile, saved_auto_swarm, saved_rules_bytes = _detect_profile_for_preserve(root)
+        server_path = root / "bin" / "presets-mcp-server.py"
+        sha_before = _file_sha256(server_path)
+        is_git = (root / ".git").exists()
+
+        if is_git:
+            _apply_git_update(root, saved_profile, saved_auto_swarm, saved_rules_bytes)
+            method = "git"
+        else:
+            _apply_tarball_update(
+                root=root,
+                repo=p["repo"],
+                tag=p["latestTag"],
+                expected_plugin_name=expected_name,
+                user_agent=f"antigravity-agent-presets/{old_version}",
+                saved_profile=saved_profile,
+                saved_auto_swarm=saved_auto_swarm,
+                saved_rules_bytes=saved_rules_bytes,
+            )
+            method = "tarball"
+
+        with _UPDATE_CACHE_LOCK:
+            _UPDATE_CACHE.pop(str(root), None)
+        sha_after = _file_sha256(server_path)
+        server_changed = bool(sha_before and sha_after and sha_before != sha_after)
+        new_state = build_state(root)
+        new_version = new_state["version"]
+        return {
+            "oldVersion": old_version,
+            "newVersion": new_version,
+            "method": method,
+            "preservedProfile": saved_profile,
+            "serverChanged": server_changed,
+            "state": new_state,
+        }
+
+
+def detect_active_profile(root: Path) -> tuple[str, bool, int]:
+    rules_path = root / "rules" / "AGENTS.md"
+    if not rules_path.is_file():
+        return "custom", False, 0
     rules_bytes = rules_path.read_bytes()
-    rules_norm = _normalize_text(rules_bytes)
+    base_text, auto_swarm = _strip_auto_swarm_block(_normalize_text(rules_bytes))
     for name in ("quality", "balance"):
         profile_path = root / "profiles" / f"{name}.md"
-        if profile_path.is_file() and _normalize_text(profile_path.read_bytes()) == rules_norm:
-            return name, len(rules_bytes)
-    return "custom", len(rules_bytes)
+        if profile_path.is_file() and _normalize_text(profile_path.read_bytes()) == base_text:
+            return name, auto_swarm, len(rules_bytes)
+    return "custom", auto_swarm, len(rules_bytes)
 
 
 def parse_agent_file(path: Path) -> dict[str, Any]:
@@ -178,7 +962,6 @@ def load_antigravity_cli_panel(root: Path) -> dict[str, Any] | None:
             )
     if not raw_points:
         return None
-    # Exact non-dominated Pareto check (higher quality, lower or equal cost)
     for pt in raw_points:
         dominated = any(
             (o["quality"] >= pt["quality"] and o["usd_per_task"] <= pt["usd_per_task"])
@@ -252,18 +1035,19 @@ def load_benchmarks(root: Path) -> list[dict[str, Any]]:
 
 
 def build_state(root: Path, message: str | None = None) -> dict[str, Any]:
-    plugin_meta = read_json(root / "plugin.json", {"version": "0.7.3"})
-    upstream_meta = read_json(root / "UPSTREAM.json", {"upstream_version": "0.7.3"})
-    version = str(plugin_meta.get("version") or "0.7.3")
-    upstream_version = str(upstream_meta.get("upstream_version") or "0.7.3")
-    active_profile, rules_bytes = detect_active_profile(root)
-    rules_path = str((root / "rules" / "AGENTS.md").resolve())
+    plugin_meta = read_json(root / "plugin.json", {"version": DEFAULT_PLUGIN_VERSION})
+    upstream_meta = read_json(root / "UPSTREAM.json", {"upstream_version": DEFAULT_UPSTREAM_VERSION})
+    version = str(plugin_meta.get("version") or DEFAULT_PLUGIN_VERSION)
+    upstream_version = str(upstream_meta.get("upstream_version") or DEFAULT_UPSTREAM_VERSION)
+    active_profile, auto_swarm, rules_bytes = detect_active_profile(root)
+    rules_uri = (root / "rules" / "AGENTS.md").resolve().as_uri()
     state: dict[str, Any] = {
         "version": version,
         "upstreamVersion": upstream_version,
         "activeProfile": active_profile,
+        "autoSwarm": auto_swarm,
         "rulesBytes": rules_bytes,
-        "rulesPath": rules_path,
+        "rulesUri": rules_uri,
         "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "roles": load_roles(root),
         "routing": load_routing(root, upstream_version),
@@ -277,31 +1061,41 @@ def build_state(root: Path, message: str | None = None) -> dict[str, Any]:
 def apply_profile(root: Path, profile: Any) -> dict[str, Any]:
     if not isinstance(profile, str) or profile not in ("balance", "quality"):
         raise ValueError("Invalid profile: expected 'balance' or 'quality'.")
-    src = root / "profiles" / f"{profile}.md"
-    if not src.is_file():
-        raise FileNotFoundError(f"Profile template not found: {src.name}")
-    rules_dir = root / "rules"
-    rules_dir.mkdir(parents=True, exist_ok=True)
-    dst = rules_dir / "AGENTS.md"
-    data = src.read_bytes()
-    fd, tmp_name = tempfile.mkstemp(prefix=".AGENTS.", suffix=".tmp", dir=str(rules_dir))
-    try:
-        with os.fdopen(fd, "wb") as tmp_file:
-            tmp_file.write(data)
-            tmp_file.flush()
-            os.fsync(tmp_file.fileno())
-        os.replace(tmp_name, dst)
-    except Exception:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        raise
-    label = "Quality" if profile == "quality" else "Balance"
-    return build_state(
-        root,
-        message=f"Switched rules/AGENTS.md to {label} ({len(data):,} B) — takes effect next turn.",
-    )
+    with _mutation_lock(root):
+        src = root / "profiles" / f"{profile}.md"
+        if not src.is_file():
+            raise FileNotFoundError(f"Profile template not found: {src.name}")
+        rules_path = root / "rules" / "AGENTS.md"
+        if rules_path.is_file():
+            _, current_auto_swarm, _ = detect_active_profile(root)
+        else:
+            current_auto_swarm = True
+        data = _compose_rules_bytes(root, src.read_text(encoding="utf-8"), current_auto_swarm)
+        _atomic_write_bytes(rules_path, data)
+        label = "Quality" if profile == "quality" else "Balance"
+        return build_state(
+            root,
+            message=f"Switched rules/AGENTS.md to {label} ({len(data):,} B) — takes effect next turn.",
+        )
+
+
+def apply_auto_swarm(root: Path, enabled: Any) -> dict[str, Any]:
+    if not isinstance(enabled, bool):
+        raise ValueError("Invalid enabled flag: expected boolean.")
+    with _mutation_lock(root):
+        rules_path = root / "rules" / "AGENTS.md"
+        if rules_path.is_file():
+            base_text = rules_path.read_text(encoding="utf-8")
+        else:
+            fallback = root / "profiles" / "quality.md"
+            base_text = fallback.read_text(encoding="utf-8") if fallback.is_file() else ""
+        data = _compose_rules_bytes(root, base_text, enabled)
+        _atomic_write_bytes(rules_path, data)
+        status = "ON" if enabled else "OFF"
+        return build_state(
+            root,
+            message=f"Auto-Swarm set to {status} ({len(data):,} B) — takes effect next turn.",
+        )
 
 
 def get_tools_list() -> list[dict[str, Any]]:
@@ -311,8 +1105,9 @@ def get_tools_list() -> list[dict[str, Any]]:
             "title": "Gemini 4 Presets",
             "description": (
                 "Open the interactive Gemini 4 Presets panel to switch between Quality "
-                "and Balance profiles, inspect the live decision tree, 15-row routing "
-                "matrix, 8 least-privilege roles, and AA Pareto benchmarks."
+                "and Balance profiles, toggle Auto-Swarm Mode, inspect the live decision "
+                "tree, 15-row routing matrix, 8 least-privilege roles, AA Pareto benchmarks, "
+                "and check/apply updates."
             ),
             "inputSchema": {
                 "type": "object",
@@ -338,7 +1133,7 @@ def get_tools_list() -> list[dict[str, Any]]:
         {
             "name": "app_get_state",
             "title": "Read Gemini 4 Presets State",
-            "description": "Return the current active profile, roles, routing rows, and AA benchmark panels.",
+            "description": "Return the current active profile, Auto-Swarm flag, roles, routing rows, and AA benchmark panels.",
             "inputSchema": {
                 "type": "object",
                 "properties": {},
@@ -357,7 +1152,7 @@ def get_tools_list() -> list[dict[str, Any]]:
         {
             "name": "app_set_profile",
             "title": "Switch Gemini 4 Profile",
-            "description": "Atomically switch rules/AGENTS.md to 'quality' or 'balance'.",
+            "description": "Atomically switch rules/AGENTS.md to 'quality' or 'balance' while preserving Auto-Swarm.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -380,6 +1175,81 @@ def get_tools_list() -> list[dict[str, Any]]:
                 "ui": {"visibility": ["app"]},
             },
         },
+        {
+            "name": "app_set_auto_swarm",
+            "title": "Toggle Auto-Swarm Mode",
+            "description": "Enable or disable automatic complexity-based /swarm activation in rules/AGENTS.md.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean",
+                        "description": "Whether Auto-Swarm Mode is enabled.",
+                    }
+                },
+                "required": ["enabled"],
+                "additionalProperties": False,
+            },
+            "annotations": {
+                "readOnlyHint": False,
+                "destructiveHint": False,
+                "idempotentHint": True,
+                "openWorldHint": False,
+            },
+            "_meta": {
+                "ui": {"visibility": ["app"]},
+            },
+        },
+        {
+            "name": "app_check_updates",
+            "title": "Check GitHub Updates",
+            "description": (
+                "Check GitHub Releases for newer stable versions of antigravity-agent-presets "
+                "and upstream codex-agent-presets (read-only, 1-hour cache unless force=true)."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "force": {
+                        "type": "boolean",
+                        "description": "Bypass the in-process update cache and query GitHub live.",
+                    }
+                },
+                "additionalProperties": False,
+            },
+            "annotations": {
+                "readOnlyHint": True,
+                "destructiveHint": False,
+                "idempotentHint": True,
+                "openWorldHint": True,
+            },
+            "_meta": {
+                "ui": {"visibility": ["app"]},
+            },
+        },
+        {
+            "name": "app_apply_update",
+            "title": "Apply Plugin Update",
+            "description": (
+                "Update antigravity-agent-presets to the latest stable GitHub Release "
+                "(git pull --ff-only for git clones, verified release tarball for non-git installs) "
+                "while preserving the active Quality/Balance/custom profile and Auto-Swarm state."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": False,
+            },
+            "annotations": {
+                "readOnlyHint": False,
+                "destructiveHint": False,
+                "idempotentHint": False,
+                "openWorldHint": True,
+            },
+            "_meta": {
+                "ui": {"visibility": ["app"]},
+            },
+        },
     ]
 
 
@@ -397,7 +1267,6 @@ def handle_request(root: Path, req: dict[str, Any]) -> dict[str, Any] | None:
     method = req.get("method", "")
     params = req.get("params") or {}
 
-    # Notifications have no "id" and must not produce a JSON-RPC response.
     if req_id is None:
         return None
 
@@ -409,7 +1278,7 @@ def handle_request(root: Path, req: dict[str, Any]) -> dict[str, Any] | None:
 
     if method == "initialize":
         proto = params.get("protocolVersion") or "2025-06-18"
-        plugin_meta = read_json(root / "plugin.json", {"version": "0.7.3"})
+        plugin_meta = read_json(root / "plugin.json", {"version": DEFAULT_PLUGIN_VERSION})
         return ok(
             {
                 "protocolVersion": proto,
@@ -419,7 +1288,7 @@ def handle_request(root: Path, req: dict[str, Any]) -> dict[str, Any] | None:
                 },
                 "serverInfo": {
                     "name": "antigravity-agent-presets-ui",
-                    "version": str(plugin_meta.get("version") or "0.7.3"),
+                    "version": str(plugin_meta.get("version") or DEFAULT_PLUGIN_VERSION),
                 },
             }
         )
@@ -473,11 +1342,13 @@ def handle_request(root: Path, req: dict[str, Any]) -> dict[str, Any] | None:
 
         if name == "open_presets":
             state = build_state(root)
+            auto_str = "ON" if state["autoSwarm"] else "OFF"
             summary = (
-                f"Gemini 4 Presets v{state['version']} — active profile: {state['activeProfile']} "
+                f"Gemini 4 Presets v{state['version']} — active profile: {state['activeProfile']}, "
+                f"auto-swarm: {auto_str} "
                 f"({len(state['roles'])} roles, {len(state['routing'])} routes, "
                 f"{len(state['benchmarks'])} AA benchmark panels). "
-                "Use the interactive panel to switch between Quality and Balance."
+                "Use the interactive panel to switch profiles or toggle Auto-Swarm."
             )
             return ok(
                 {
@@ -490,7 +1361,12 @@ def handle_request(root: Path, req: dict[str, Any]) -> dict[str, Any] | None:
             state = build_state(root)
             return ok(
                 {
-                    "content": [{"type": "text", "text": f"Active profile: {state['activeProfile']}"}],
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": f"Active profile: {state['activeProfile']}, auto-swarm: {'ON' if state['autoSwarm'] else 'OFF'}",
+                        }
+                    ],
                     "structuredContent": state,
                 }
             )
@@ -519,6 +1395,76 @@ def handle_request(root: Path, req: dict[str, Any]) -> dict[str, Any] | None:
                 }
             )
 
+        if name == "app_set_auto_swarm":
+            try:
+                state = apply_auto_swarm(root, arguments.get("enabled"))
+            except ValueError as exc:
+                return ok(
+                    {
+                        "isError": True,
+                        "content": [{"type": "text", "text": str(exc)}],
+                    }
+                )
+            except Exception as exc:
+                return ok(
+                    {
+                        "isError": True,
+                        "content": [{"type": "text", "text": f"Failed to toggle Auto-Swarm: {exc}"}],
+                    }
+                )
+            return ok(
+                {
+                    "content": [{"type": "text", "text": state.get("message", "Auto-Swarm updated.")}],
+                    "structuredContent": state,
+                }
+            )
+
+        if name == "app_check_updates":
+            raw_force = arguments.get("force", False)
+            if not isinstance(raw_force, bool):
+                return ok(
+                    {
+                        "isError": True,
+                        "content": [{"type": "text", "text": "Invalid 'force' parameter: expected boolean."}],
+                    }
+                )
+            report = check_updates(root, force=raw_force)
+            p = report["plugin"]
+            u = report["upstream"]
+            summary = (
+                f"Plugin {p['localVersion']} -> {p['latestVersion'] or 'error'} "
+                f"(update={p['hasUpdate']}); "
+                f"Upstream {u['localVersion']} -> {u['latestVersion'] or 'error'} "
+                f"(update={u['hasUpdate']})"
+            )
+            return ok(
+                {
+                    "content": [{"type": "text", "text": summary}],
+                    "structuredContent": report,
+                }
+            )
+
+        if name == "app_apply_update":
+            try:
+                res = apply_plugin_update(root)
+            except Exception as exc:
+                return ok(
+                    {
+                        "isError": True,
+                        "content": [{"type": "text", "text": str(exc)}],
+                    }
+                )
+            msg = (
+                f"Updated v{res['oldVersion']} -> v{res['newVersion']} via {res['method']} "
+                f"(preserved {res['preservedProfile']})."
+            )
+            return ok(
+                {
+                    "content": [{"type": "text", "text": msg}],
+                    "structuredContent": res,
+                }
+            )
+
         return err(-32602, f"Unknown tool: {name}")
 
     return err(-32601, f"Method not found: {method}")
@@ -533,42 +1479,56 @@ def main() -> int:
     )
     args = parser.parse_args()
     root = Path(args.plugin_root).resolve()
+    stdout_lock = threading.Lock()
 
-    for raw_line in sys.stdin:
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            req = json.loads(line)
-        except json.JSONDecodeError as exc:
-            resp = {
-                "jsonrpc": "2.0",
-                "id": None,
-                "error": {"code": -32700, "message": f"Parse error: {exc}"},
-            }
-            sys.stdout.write(json.dumps(resp, separators=(",", ":")) + "\n")
-            sys.stdout.flush()
-            continue
+    def write_response(resp: dict[str, Any]) -> None:
+        payload = json.dumps(resp, separators=(",", ":")) + "\n"
+        with stdout_lock:
+            try:
+                sys.stdout.write(payload)
+                sys.stdout.flush()
+            except BrokenPipeError:
+                return
 
-        if not isinstance(req, dict):
-            continue
-
+    def dispatch(req: dict[str, Any]) -> None:
         try:
             resp = handle_request(root, req)
         except Exception as exc:
             print(f"[presets-mcp-server] unhandled error: {exc}", file=sys.stderr, flush=True)
             req_id = req.get("id")
             if req_id is None:
-                continue
+                return
             resp = {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "error": {"code": -32603, "message": f"Internal error: {exc}"},
             }
-
         if resp is not None:
-            sys.stdout.write(json.dumps(resp, separators=(",", ":")) + "\n")
-            sys.stdout.flush()
+            write_response(resp)
+
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=8, thread_name_prefix="mcp-rpc"
+    ) as executor:
+        for raw_line in sys.stdin:
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                req = json.loads(line)
+            except json.JSONDecodeError as exc:
+                write_response(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32700, "message": f"Parse error: {exc}"},
+                    }
+                )
+                continue
+
+            if not isinstance(req, dict):
+                continue
+
+            executor.submit(dispatch, req)
 
     return 0
 

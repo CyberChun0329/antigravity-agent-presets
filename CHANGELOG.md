@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.3.1 — 2026-12-11
+
+- Added default-ON **Auto-Swarm Mode** ([skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md), [profiles/auto-swarm.md](profiles/auto-swarm.md), UI toggle) to automatically start a swarm on non-trivial engineering tasks while keeping Q&A and small 1–2 file edits in normal chat.
+- Added non-blocking **auto-check** + **Check Updates** and safe one-click **Update Now** (`git pull --ff-only` or verified release tarball with rollback), preserving active profile and Auto-Swarm state.
+- Hardened the MCP server and UI (concurrent stdio dispatch, streaming archive safety limits, file locks, permission preservation, error retry UI, and cross-file routing alignment).
+- Added `plugin.json` `author` metadata and `agy plugin install` CLI install instructions.
+
 ## v0.7.3 — 2026-12-10
 
 - Initial release of **Antigravity Agent Presets (Gemini 4)**, synchronized with the Pareto methodology and eight-role architecture of `CyberChun0329/codex-agent-presets` (`v0.7.3`, `ee21a601`).

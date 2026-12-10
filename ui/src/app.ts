@@ -45,13 +45,42 @@ interface PresetState {
   version: string;
   upstreamVersion: string;
   activeProfile: 'balance' | 'quality' | 'custom';
+  autoSwarm: boolean;
   rulesBytes: number;
-  rulesPath?: string;
+  rulesUri?: string;
   updatedAt?: string;
   message?: string;
   roles: RoleInfo[];
   routing: RoutingRow[];
   benchmarks: BenchPanel[];
+}
+
+interface RepoUpdateStatus {
+  repo: string;
+  localVersion: string;
+  latestTag?: string | null;
+  latestVersion: string | null;
+  hasUpdate: boolean;
+  releaseUrl: string;
+  error: string | null;
+}
+
+interface UpdateReport {
+  checkedAt: string;
+  cached?: boolean;
+  plugin: RepoUpdateStatus;
+  upstream: RepoUpdateStatus;
+  canApplyUpdate?: boolean;
+  updateCommand: string;
+}
+
+interface ApplyUpdateResult {
+  oldVersion: string;
+  newVersion: string;
+  method: 'git' | 'tarball';
+  preservedProfile: string;
+  serverChanged: boolean;
+  state: PresetState;
 }
 
 interface TreeBranch {
@@ -60,9 +89,12 @@ interface TreeBranch {
   conditionEn: string;
   roles: string;
   readOnly: boolean;
-  balanceSwarm: string;
-  qualitySwarm: string;
-  subagent: string;
+  balanceSwarmZh: string;
+  balanceSwarmEn: string;
+  qualitySwarmZh: string;
+  qualitySwarmEn: string;
+  subagentZh: string;
+  subagentEn: string;
   noteZh: string;
   noteEn: string;
   evidenceZh: string;
@@ -74,17 +106,20 @@ type Lang = 'zh' | 'en';
 const TREE_BRANCHES: TreeBranch[] = [
   {
     id: 'lookup',
-    conditionZh: '既定范围查找、事实提取或 /swarm 卡死看门狗',
-    conditionEn: 'Bounded source lookup, fact extraction, or /swarm stall monitor',
-    roles: 'scout · monitor',
-    readOnly: true,
-    balanceSwarm: 'Hydrogen/M',
-    qualitySwarm: 'Hydrogen/M',
-    subagent: 'flash',
-    noteZh: '严格只读 · 避免继承主对话 Neon/X',
-    noteEn: 'Read-only · avoids inheriting coordinator Neon/X',
-    evidenceZh: 'Hydrogen/M 低成本检索领先，且 monitor 休眠不占主算力。',
-    evidenceEn: 'Hydrogen/M leads low-cost bounded search and lightweight board monitoring.',
+    conditionZh: '既定范围查找、事实提取、/swarm 看门狗或 CritPt 物理题',
+    conditionEn: 'Bounded source lookup, stall monitor, or CritPt-like offline physics',
+    roles: 'scout · monitor · critical',
+    readOnly: false,
+    balanceSwarmZh: 'Hydrogen/M',
+    balanceSwarmEn: 'Hydrogen/M',
+    qualitySwarmZh: 'Hydrogen/M',
+    qualitySwarmEn: 'Hydrogen/M',
+    subagentZh: 'flash',
+    subagentEn: 'flash',
+    noteZh: 'scout 只读 / critical 可读写 · 避免继承主对话 Neon/X',
+    noteEn: 'scout read-only / critical read-write · avoids inheriting coordinator Neon/X',
+    evidenceZh: 'Hydrogen/M 低成本检索领先，且在 CritPt v2 (77.7%/$0.30) 与 Hard (61.0%/$0.37) 性价比大幅优于 Neon/M。',
+    evidenceEn: 'Hydrogen/M leads low-cost bounded search and dominates Neon/M on CritPt v2 (77.7%/$0.30) & Hard (61.0%/$0.37).',
   },
   {
     id: 'gates',
@@ -92,9 +127,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     conditionEn: 'Single-path code/log trace, fixed-reference check, or build/test gates',
     roles: 'bounded-analyst · bounded-worker',
     readOnly: false,
-    balanceSwarm: 'Hydrogen/H',
-    qualitySwarm: 'Hydrogen/H',
-    subagent: 'flash',
+    balanceSwarmZh: 'Hydrogen/H',
+    balanceSwarmEn: 'Hydrogen/H',
+    qualitySwarmZh: 'Hydrogen/H',
+    qualitySwarmEn: 'Hydrogen/H',
+    subagentZh: 'flash',
+    subagentEn: 'flash',
     noteZh: '排查只读 / 门禁可运行命令',
     noteEn: 'Read-only trace / command-enabled gate checks',
     evidenceZh: 'Terminal-Bench 4.1 上 Hydrogen/H 达 56.1% ($2.80)，反超更贵的 Hydrogen/X (55.1%, $3.66)。',
@@ -106,9 +144,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     conditionEn: 'Document Q&A combining facts already stated in supplied material',
     roles: 'bounded-analyst',
     readOnly: true,
-    balanceSwarm: 'Hydrogen/M',
-    qualitySwarm: 'Neon/H',
-    subagent: 'flash / inherit',
+    balanceSwarmZh: 'Hydrogen/M',
+    balanceSwarmEn: 'Hydrogen/M',
+    qualitySwarmZh: 'Neon/H',
+    qualitySwarmEn: 'Neon/H',
+    subagentZh: 'flash / inherit',
+    subagentEn: 'flash / inherit',
     noteZh: '两档差异 · 避开 XHigh 退化',
     noteEn: 'Profile diff · avoids XHigh regression',
     evidenceZh: 'GDP.pdf 峰值在 Hydrogen/M (32.8%/$0.17) 与 Neon/H (33.4%/$0.47)；Hydrogen/X 与 Neon/X 均回退约 5pp。',
@@ -120,9 +161,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     conditionEn: 'Ordinary single-component feature, fix, or refactor with contract tests',
     roles: 'bounded-worker',
     readOnly: false,
-    balanceSwarm: 'Neon/M',
-    qualitySwarm: 'Neon/M',
-    subagent: 'flash (固定) / inherit (复杂)',
+    balanceSwarmZh: 'Neon/M',
+    balanceSwarmEn: 'Neon/M',
+    qualitySwarmZh: 'Neon/M',
+    qualitySwarmEn: 'Neon/M',
+    subagentZh: 'flash (固定) / inherit (复杂)',
+    subagentEn: 'flash (fixed) / inherit (complex)',
     noteZh: 'AA Pareto 明星档 · 并行写用 share 隔离',
     noteEn: 'AA Pareto star · use share workspace for parallel edits',
     evidenceZh: 'FrontierCode 2.0 上 Neon/M (36.9%/$2.42) 严格支配 Hydrogen/H (36.3%/$2.58)。',
@@ -134,9 +178,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     conditionEn: 'State- or permission-constrained multi-step workflow with final-state checks',
     roles: 'operator',
     readOnly: false,
-    balanceSwarm: 'Neon/M',
-    qualitySwarm: 'Neon/H',
-    subagent: 'inherit',
+    balanceSwarmZh: 'Neon/M',
+    balanceSwarmEn: 'Neon/M',
+    qualitySwarmZh: 'Neon/H',
+    qualitySwarmEn: 'Neon/H',
+    subagentZh: 'inherit',
+    subagentEn: 'inherit',
     noteZh: '两档差异 · 最低违规率档位',
     noteEn: 'Profile diff · lowest guardrail violation tier',
     evidenceZh: 'AutomationBench Strict 上 Neon/H 严格通过 55.3% 且违规率最低 (0.263/task)，Neon/X 反而升至 0.269。',
@@ -148,9 +195,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     conditionEn: 'Evidence judgment, conflicting-record reconstruction, or independent blind review',
     roles: 'analyst · reviewer',
     readOnly: true,
-    balanceSwarm: 'Neon/M',
-    qualitySwarm: 'Neon/H',
-    subagent: 'inherit',
+    balanceSwarmZh: 'Neon/M',
+    balanceSwarmEn: 'Neon/M',
+    qualitySwarmZh: 'Neon/H',
+    qualitySwarmEn: 'Neon/H',
+    subagentZh: 'inherit',
+    subagentEn: 'inherit',
     noteZh: '严格只读 · 盲审仅传目标、验收标准与实际 Diff',
     noteEn: 'Strict read-only · blind review hides prior verdicts & rationale',
     evidenceZh: '6 项 AA 行业能力指数与 Omniscience (53.77, 13.9% 幻觉) 共享 Neon/M → Neon/H Pareto 主干。',
@@ -162,9 +212,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     conditionEn: 'Exploratory recovery, scientific validation, or demanding cross-module E2E integration',
     roles: 'implementer',
     readOnly: false,
-    balanceSwarm: 'Neon/M (E2E 用 Neon/H)',
-    qualitySwarm: 'Neon/H',
-    subagent: 'inherit',
+    balanceSwarmZh: 'Neon/M (E2E 用 Neon/H)',
+    balanceSwarmEn: 'Neon/M (Neon/H for E2E)',
+    qualitySwarmZh: 'Neon/H',
+    qualitySwarmEn: 'Neon/H',
+    subagentZh: 'inherit',
+    subagentEn: 'inherit',
     noteZh: '跨模块 E2E 单一负责人 · 并行切片互不重叠',
     noteEn: 'Single E2E owner · disjoint vertical slices from turn 1',
     evidenceZh: 'FrontierCode 2.0 上 Neon/H (43.3%/$4.91) 支配 Carbon/H (40.6%/$12.02)；TB 4.1 达 63.6%。',
@@ -173,14 +226,17 @@ const TREE_BRANCHES: TreeBranch[] = [
   {
     id: 'critical',
     conditionZh: '系统契约、原创架构、困难固定答案推理或持续证明',
-    conditionEn: 'System contracts, original architecture, hard reasoning, or sustained difficult proofs',
+    conditionEn: 'System contracts, original architecture, hard fixed-answer QA, or sustained proofs',
     roles: 'critical · Primary',
     readOnly: false,
-    balanceSwarm: 'Neon/H',
-    qualitySwarm: 'Neon/H (主对话 Neon/X)',
-    subagent: 'inherit / primary',
-    noteZh: 'Worker 封顶 Neon/H · 主对话保留 Neon/X',
-    noteEn: 'Workers cap at Neon/H · primary keeps Neon/X',
+    balanceSwarmZh: 'Neon/H (困难固定答案 QA 用 Neon/M)',
+    balanceSwarmEn: 'Neon/H (Neon/M for hard fixed-answer QA)',
+    qualitySwarmZh: 'Neon/H (主对话 Neon/X)',
+    qualitySwarmEn: 'Neon/H (Primary Neon/X)',
+    subagentZh: 'inherit / primary',
+    subagentEn: 'inherit / primary',
+    noteZh: 'Worker 封顶 Neon/H · 平衡档困难固定答案 QA 用 Neon/M · 主对话保留 Neon/X',
+    noteEn: 'Workers cap at Neon/H · Balance uses Neon/M for hard fixed-answer QA · primary keeps Neon/X',
     evidenceZh: 'Antigravity CLI v2.1 上 Neon/X 58.6% ($6.86) 全面领先 Carbon/H 55.5% ($9.75)；Worker 止步 Neon/H 避免耗时翻倍。',
     evidenceEn: 'Neon/X leads Antigravity CLI v2.1 (58.6%/$6.86 vs Carbon/H 55.5%/$9.75); capping workers at Neon/H avoids 1.4–1.9× cost bloat.',
   },
@@ -190,6 +246,8 @@ const COPY = {
   zh: {
     title: 'Gemini 4 Presets',
     loading: '正在加载 Gemini 4 预设面板…',
+    loadFailedTitle: '无法加载 Gemini 4 预设面板',
+    retry: '重试',
     active: '当前',
     qualityName: 'Quality 质量档',
     balanceName: 'Balance 平衡档',
@@ -204,11 +262,37 @@ const COPY = {
     workerPool: 'Worker 池',
     refresh: '刷新',
     viewRules: '查看规则',
+    checkUpdates: '检查更新',
+    checkingUpdates: '检查中…',
+    updateNow: '一键更新',
+    updatingNow: '更新中…',
+    updatePluginLabel: '本插件',
+    updateUpstreamLabel: '上游基线',
+    upToDate: '已是最新',
+    newVersion: (v: string) => `发现 v${v}`,
+    checkFailed: '检查失败',
+    openRelease: '查看 Release',
+    copyUpdateCmd: '复制命令',
+    updateCmdCopied: '已复制更新命令。',
+    updateCmdFallback: '请手动复制上方更新命令。',
+    updateDone: (v: string, restart: boolean) =>
+      restart
+        ? `已更新到 v${v}（保留当前档位与 Auto-Swarm 设置）；后端有变动，请在 MCP Servers 设置重启服务或重开面板生效。`
+        : `已更新到 v${v}（保留当前档位与 Auto-Swarm 设置）— 规则下一轮生效，重开面板可加载最新 UI。`,
+    closePanel: '关闭',
     customBanner:
       '检测到 <code>rules/AGENTS.md</code> 已被手动修改。点击下方 Quality 或 Balance 卡片可一键恢复标准预设。',
-    swarmTipTitle: '推荐搭配 /swarm 或 /goal /swarm 使用：',
-    swarmTipBody:
-      '解锁每个 Worker 的精确模型与档位钉定（<code>Neon H/M</code>、<code>Hydrogen H/M</code>），不受 <code>invoke_subagent</code> 粗粒度枚举限制。',
+    autoSwarmTitle: 'Auto-Swarm 自动模式',
+    autoSwarmOn: '已开启',
+    autoSwarmOff: '已关闭',
+    autoSwarmDescOn:
+      '非琐碎工程任务默认自动开启 <code>/swarm</code>（≥3 文件、多模块并行，或实现 + 独立验证/盲审，自动套用当前档位精确 Gemini 4 钉定）；仅纯问答与 1–2 文件小改留在普通对话。',
+    autoSwarmDescOff:
+      '已关闭自动触发。复杂多模块任务仍可手动输入 <code>/swarm</code> 或 <code>/goal /swarm</code> 解锁精确 Gemini 4 模型钉定。',
+    toastAutoSwarm: (on: boolean) =>
+      on
+        ? '已开启 Auto-Swarm 自动模式 — 下一轮对话生效。'
+        : '已关闭 Auto-Swarm 自动模式 — 下一轮对话生效。',
     tabTree: '决策树',
     tabRouting: '分工矩阵',
     tabRoles: '8 个角色',
@@ -227,7 +311,10 @@ const COPY = {
       isQual
         ? 'Primary Neon/X · 不开多余子代理'
         : 'Primary Neon/H–X · 不开多余子代理',
-    treeDelegateNo: '否 → 按决定验收的核心因素分叉委派（并行切片自第 1 轮启动）',
+    treeDelegateNo: (autoOn: boolean) =>
+      autoOn
+        ? '否 → Auto-Swarm 自动拉起 /swarm，按决定验收的核心因素分叉（并行切片自第 1 轮启动）'
+        : '否 → 按决定验收的核心因素分叉委派（并行切片自第 1 轮启动）',
     treeGateTitle: '收口门禁 · 主代理实证验收 + 独立只读盲审',
     treeGateSub:
       '核对真实文件版本与命令输出；并行编辑用 share/branch 隔离，绝不向 Worker 派发 Hydrogen/X、Neon/X 或 Carbon。',
@@ -263,6 +350,8 @@ const COPY = {
   en: {
     title: 'Gemini 4 Presets',
     loading: 'Loading Gemini 4 Presets…',
+    loadFailedTitle: 'Failed to load Gemini 4 Presets',
+    retry: 'Retry',
     active: 'Active',
     qualityName: 'Quality',
     balanceName: 'Balance',
@@ -277,11 +366,37 @@ const COPY = {
     workerPool: 'Worker pool',
     refresh: 'Refresh',
     viewRules: 'Open Rules',
+    checkUpdates: 'Check Updates',
+    checkingUpdates: 'Checking…',
+    updateNow: 'Update Now',
+    updatingNow: 'Updating…',
+    updatePluginLabel: 'Plugin',
+    updateUpstreamLabel: 'Upstream',
+    upToDate: 'Up to date',
+    newVersion: (v: string) => `v${v} available`,
+    checkFailed: 'Check failed',
+    openRelease: 'Release Notes',
+    copyUpdateCmd: 'Copy Cmd',
+    updateCmdCopied: 'Copied update command to clipboard.',
+    updateCmdFallback: 'Copy the update command shown above.',
+    updateDone: (v: string, restart: boolean) =>
+      restart
+        ? `Updated to v${v} (active profile & Auto-Swarm preserved). Backend changed — restart the MCP server or reopen Antigravity to load it.`
+        : `Updated to v${v} (active profile & Auto-Swarm preserved) — rules apply next turn; reopen panel for latest UI.`,
+    closePanel: 'Dismiss',
     customBanner:
       'Custom <code>rules/AGENTS.md</code> detected — click Quality or Balance below to restore a standard preset.',
-    swarmTipTitle: 'Best with /swarm or /goal /swarm:',
-    swarmTipBody:
-      'unlocks exact per-worker pinning (<code>Neon H/M</code>, <code>Hydrogen H/M</code>) instead of <code>invoke_subagent</code>’s coarse enum.',
+    autoSwarmTitle: 'Auto-Swarm Mode',
+    autoSwarmOn: 'ON',
+    autoSwarmOff: 'OFF',
+    autoSwarmDescOn:
+      'Defaults to <code>/swarm</code> for non-trivial engineering work (3+ files, parallel modules, or implementation + independent testing/blind review) with exact Gemini 4 pinning; skips only for Q&amp;A and small 1–2 file edits.',
+    autoSwarmDescOff:
+      'Automatic activation is off. You can still type <code>/swarm</code> or <code>/goal /swarm</code> manually for exact Gemini 4 model pinning.',
+    toastAutoSwarm: (on: boolean) =>
+      on
+        ? 'Auto-Swarm enabled — takes effect next turn.'
+        : 'Auto-Swarm disabled — takes effect next turn.',
     tabTree: 'Decision Tree',
     tabRouting: 'Routing',
     tabRoles: '8 Roles',
@@ -300,8 +415,10 @@ const COPY = {
       isQual
         ? 'Primary Neon/X · skip subagent overhead'
         : 'Primary Neon/H–X · skip subagent overhead',
-    treeDelegateNo:
-      'No → Route by What Governs Acceptance (launch parallel slices from turn 1)',
+    treeDelegateNo: (autoOn: boolean) =>
+      autoOn
+        ? 'No → Auto-Swarm launches /swarm automatically by what governs acceptance (parallel slices from turn 1)'
+        : 'No → Route by What Governs Acceptance (launch parallel slices from turn 1)',
     treeGateTitle: 'Acceptance Gate · Evidence Check + Independent Blind Review',
     treeGateSub:
       'Verify real file versions and command outputs; isolate parallel writes with share/branch; exclude Hydrogen/X, Neon/X, and Carbon for workers.',
@@ -336,9 +453,17 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.7.3' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.7.3.1' }, {});
 
 let state: PresetState | null = null;
+let bootError: string | null = null;
+let connected = false;
+let booting = false;
+let updateReport: UpdateReport | null = null;
+let showUpdateCard = false;
+let checkingUpdates = false;
+let revealUpdateCard = false;
+let applyingUpdate = false;
 let lang: Lang = navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
 let langPinnedByUser = false;
 let activeTab: 'tree' | 'routing' | 'roles' | 'benchmarks' = 'tree';
@@ -348,10 +473,12 @@ let selectedBranchId: string | null = null;
 let expandedRowId: string | null = null;
 let selectedBench = 'antigravity-agent-2-1';
 let busyProfile: string | null = null;
+let busyAutoSwarm = false;
 let toastText: string | null = null;
 let toastKind: 'ok' | 'warn' = 'ok';
 let toastTimer: number | null = null;
 let canSendMessage = false;
+let canOpenLinks = false;
 
 const rootEl = document.getElementById('app')!;
 
@@ -363,21 +490,36 @@ function esc(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function showToast(msg: string, kind: 'ok' | 'warn' = 'ok') {
+function showToast(msg: string, kind: 'ok' | 'warn' = 'ok', durationMs?: number) {
   toastText = msg;
   toastKind = kind;
   render();
   if (toastTimer !== null) window.clearTimeout(toastTimer);
+  const timeout = durationMs ?? (kind === 'warn' ? 9000 : 3600);
   toastTimer = window.setTimeout(() => {
     toastText = null;
     render();
-  }, 3600);
+  }, timeout);
+}
+
+function isMutating(): boolean {
+  return Boolean(busyProfile || busyAutoSwarm || applyingUpdate);
+}
+
+function extractToolError(res: { content?: unknown }, fallback: string): string {
+  const first = (res.content as Array<{ text?: string }> | undefined)?.[0]?.text;
+  return first && first.trim() ? first.trim() : fallback;
 }
 
 function pillClass(val: string): string {
+  const head = val.trim().toLowerCase().split(/[\s(]/)[0] || '';
+  if (head.includes('neon/m') || head.includes('neon-medium')) return 'pill-neon-m';
+  if (head.includes('neon/h') || head.includes('neon-high') || head.includes('inherit')) return 'pill-neon-h';
+  if (head.includes('hydrogen/m')) return 'pill-hydro-m';
+  if (head.includes('hydrogen/h') || head.includes('flash')) return 'pill-hydro-h';
   const v = val.toLowerCase();
-  if (v.includes('neon/h') || v.includes('neon-high') || v.includes('inherit')) return 'pill-neon-h';
   if (v.includes('neon/m') || v.includes('neon-medium')) return 'pill-neon-m';
+  if (v.includes('neon/h') || v.includes('neon-high') || v.includes('inherit')) return 'pill-neon-h';
   if (v.includes('hydrogen/h') || v.includes('flash')) return 'pill-hydro-h';
   if (v.includes('hydrogen/m')) return 'pill-hydro-m';
   return 'pill-neutral';
@@ -396,7 +538,7 @@ function formatCost(c: number | null): string {
 }
 
 async function switchProfile(profile: 'balance' | 'quality') {
-  if (busyProfile || !state) return;
+  if (isMutating() || !state) return;
   if (state.activeProfile === profile) return;
   const t = COPY[lang];
   busyProfile = profile;
@@ -407,17 +549,43 @@ async function switchProfile(profile: 'balance' | 'quality') {
       arguments: { profile },
     });
     const sc = res.structuredContent as PresetState | undefined;
-    if (sc) {
+    if (sc && !res.isError) {
       state = sc;
       const pLabel = profile === 'quality' ? t.qualityName : t.balanceName;
       showToast(t.toastSwitched(pLabel, sc.rulesBytes));
     } else if (res.isError) {
-      showToast(t.toastErr('server returned error'), 'warn');
+      showToast(t.toastErr(extractToolError(res, 'server returned error')), 'warn');
     }
   } catch (err) {
     showToast(t.toastErr(err instanceof Error ? err.message : String(err)), 'warn');
   } finally {
     busyProfile = null;
+    render();
+  }
+}
+
+async function toggleAutoSwarm() {
+  if (isMutating() || !state) return;
+  const t = COPY[lang];
+  const next = !state.autoSwarm;
+  busyAutoSwarm = true;
+  render();
+  try {
+    const res = await app.callServerTool({
+      name: 'app_set_auto_swarm',
+      arguments: { enabled: next },
+    });
+    const sc = res.structuredContent as PresetState | undefined;
+    if (sc && !res.isError) {
+      state = sc;
+      showToast(t.toastAutoSwarm(Boolean(sc.autoSwarm)));
+    } else if (res.isError) {
+      showToast(t.toastErr(extractToolError(res, 'failed to toggle Auto-Swarm')), 'warn');
+    }
+  } catch (err) {
+    showToast(t.toastErr(err instanceof Error ? err.message : String(err)), 'warn');
+  } finally {
+    busyAutoSwarm = false;
     render();
   }
 }
@@ -438,15 +606,12 @@ async function refreshState() {
 
 async function openRulesFile() {
   const t = COPY[lang];
-  if (!state?.rulesPath) return;
-  const uri = state.rulesPath.startsWith('file://')
-    ? state.rulesPath
-    : `file://${encodeURI(state.rulesPath)}`;
+  if (!state?.rulesUri) return;
   try {
     const res = await app.request(
       {
         method: 'com.google.antigravity/toggle-aux-pane',
-        params: { tabType: 'fileView', uri },
+        params: { tabType: 'fileView', uri: state.rulesUri },
       },
       McpUiMessageResultSchema,
     );
@@ -460,6 +625,168 @@ async function openRulesFile() {
   }
 }
 
+async function runCheckUpdates(silent = false) {
+  if (!silent) revealUpdateCard = true;
+  if (checkingUpdates) {
+    if (!silent) render();
+    return;
+  }
+  const t = COPY[lang];
+  checkingUpdates = true;
+  if (!silent) render();
+  try {
+    const res = await app.callServerTool({
+      name: 'app_check_updates',
+      arguments: { force: !silent },
+    });
+    const sc = res.structuredContent as UpdateReport | undefined;
+    if (sc && sc.plugin && sc.upstream && !res.isError) {
+      updateReport = sc;
+      if (revealUpdateCard || sc.plugin.hasUpdate || sc.upstream.hasUpdate) {
+        showUpdateCard = true;
+      }
+    } else if (revealUpdateCard && res.isError) {
+      showToast(t.toastErr(extractToolError(res, 'update check failed')), 'warn');
+    }
+  } catch (err) {
+    if (revealUpdateCard) {
+      showToast(t.toastErr(err instanceof Error ? err.message : String(err)), 'warn');
+    }
+  } finally {
+    checkingUpdates = false;
+    revealUpdateCard = false;
+    render();
+  }
+}
+
+async function runApplyUpdate() {
+  if (isMutating() || checkingUpdates) return;
+  const t = COPY[lang];
+  applyingUpdate = true;
+  render();
+  try {
+    const res = await app.callServerTool({
+      name: 'app_apply_update',
+      arguments: {},
+    });
+    if (res.isError) {
+      showToast(t.toastErr(extractToolError(res, 'update failed')), 'warn');
+      return;
+    }
+    const sc = res.structuredContent as ApplyUpdateResult | undefined;
+    if (sc?.state) {
+      state = sc.state;
+      showUpdateCard = false;
+      updateReport = null;
+      const restartNeeded = Boolean(sc.serverChanged);
+      showToast(
+        t.updateDone(sc.newVersion, restartNeeded),
+        'ok',
+        restartNeeded ? 9000 : 5000,
+      );
+    }
+  } catch (err) {
+    showToast(t.toastErr(err instanceof Error ? err.message : String(err)), 'warn');
+  } finally {
+    applyingUpdate = false;
+    render();
+  }
+}
+
+async function openExternalRelease(url: string) {
+  if (!canOpenLinks || !url) return;
+  try {
+    await app.openLink({ url });
+  } catch {
+    // Ignore if host blocks external open
+  }
+}
+
+async function copyUpdateCommand() {
+  const t = COPY[lang];
+  const cmd = updateReport?.updateCommand;
+  if (!cmd) return;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(cmd);
+      showToast(t.updateCmdCopied);
+      return;
+    }
+  } catch {
+    // Fallback below
+  }
+  const codeEl = document.getElementById('update-cmd-input') as HTMLInputElement | null;
+  if (codeEl) {
+    codeEl.focus();
+    codeEl.select();
+    try {
+      const ok = document.execCommand('copy');
+      if (ok) {
+        showToast(t.updateCmdCopied);
+        return;
+      }
+    } catch {
+      // Ignore
+    }
+  }
+  showToast(t.updateCmdFallback, 'warn');
+  const inputAfter = document.getElementById('update-cmd-input') as HTMLInputElement | null;
+  if (inputAfter) {
+    inputAfter.focus();
+    inputAfter.select();
+  }
+}
+
+function renderUpdateCard(report: UpdateReport): string {
+  const t = COPY[lang];
+  const renderRow = (label: string, r: RepoUpdateStatus) => {
+    const badgeCls = r.error ? 'upd-err' : r.hasUpdate ? 'upd-new' : 'upd-ok';
+    const badgeText = r.error
+      ? t.checkFailed
+      : r.hasUpdate && r.latestVersion
+        ? t.newVersion(r.latestVersion)
+        : t.upToDate;
+    const verInfo = r.error
+      ? `v${esc(r.localVersion)} · ${esc(r.error)}`
+      : `v${esc(r.localVersion)}${r.latestVersion ? ` → v${esc(r.latestVersion)}` : ''}`;
+    const linkBtn =
+      canOpenLinks && !r.error
+        ? `<button class="link-btn" data-open-url="${esc(r.releaseUrl)}">${esc(t.openRelease)}</button>`
+        : '';
+    return `
+      <div class="update-row">
+        <div class="update-row-left">
+          <span class="update-label">${esc(label)}</span>
+          <span class="update-ver">${verInfo}</span>
+        </div>
+        <div class="update-row-right">
+          <span class="upd-badge ${badgeCls}">${esc(badgeText)}</span>
+          ${linkBtn}
+        </div>
+      </div>`;
+  };
+
+  const cmdBlock =
+    report.plugin.hasUpdate && report.canApplyUpdate !== false
+      ? `<div class="update-cmd-row">
+           <button class="primary-btn" id="btn-apply-update" ${isMutating() || checkingUpdates ? 'disabled' : ''}>${esc(applyingUpdate ? t.updatingNow : t.updateNow)}</button>
+           <input id="update-cmd-input" class="update-cmd-input" type="text" readonly value="${esc(report.updateCommand)}" />
+           <button class="icon-btn" id="btn-copy-update">${esc(t.copyUpdateCmd)}</button>
+         </div>`
+      : '';
+
+  return `
+    <section class="update-card" aria-label="Update status">
+      <div class="update-head">
+        <strong>${esc(t.checkUpdates)}</strong>
+        <button class="close-btn" id="btn-close-update" title="${esc(t.closePanel)}">×</button>
+      </div>
+      ${renderRow(t.updatePluginLabel, report.plugin)}
+      ${renderRow(t.updateUpstreamLabel, report.upstream)}
+      ${cmdBlock}
+    </section>`;
+}
+
 function renderSurfaceToolbar(s: PresetState, showDiffBtn: boolean, hintHtml: string): string {
   const t = COPY[lang];
   const diffCount = s.routing.filter((r) => r.balance !== r.quality).length;
@@ -467,8 +794,8 @@ function renderSurfaceToolbar(s: PresetState, showDiffBtn: boolean, hintHtml: st
     <div class="toolbar">
       <div class="toolbar-controls">
         <div class="seg-control" role="tablist" aria-label="Control surface">
-          <button class="seg-btn ${routingSurface === 'swarm' ? 'active' : ''}" data-surface="swarm">${esc(t.surfaceSwarm)}</button>
-          <button class="seg-btn ${routingSurface === 'subagent' ? 'active' : ''}" data-surface="subagent">${esc(t.surfaceSubagent)}</button>
+          <button class="seg-btn ${routingSurface === 'swarm' ? 'active' : ''}" role="tab" aria-selected="${routingSurface === 'swarm'}" data-surface="swarm">${esc(t.surfaceSwarm)}</button>
+          <button class="seg-btn ${routingSurface === 'subagent' ? 'active' : ''}" role="tab" aria-selected="${routingSurface === 'subagent'}" data-surface="subagent">${esc(t.surfaceSubagent)}</button>
         </div>
         ${
           showDiffBtn && routingSurface === 'swarm'
@@ -490,17 +817,20 @@ function renderTreeTab(s: PresetState): string {
       : esc(t.treeHintSubagent);
 
   const branchesHtml = TREE_BRANCHES.map((b) => {
+    const qSwarm = lang === 'zh' ? b.qualitySwarmZh : b.qualitySwarmEn;
+    const bSwarm = lang === 'zh' ? b.balanceSwarmZh : b.balanceSwarmEn;
+    const subLabel = lang === 'zh' ? b.subagentZh : b.subagentEn;
     const activeModel =
       routingSurface === 'swarm'
         ? isQuality
-          ? b.qualitySwarm
-          : b.balanceSwarm
-        : b.subagent;
+          ? qSwarm
+          : bSwarm
+        : subLabel;
     const altModel =
       routingSurface === 'swarm'
         ? isQuality
-          ? b.balanceSwarm
-          : b.qualitySwarm
+          ? bSwarm
+          : qSwarm
         : '';
     const isDiff = routingSurface === 'swarm' && altModel !== activeModel;
     const isSelected = selectedBranchId === b.id;
@@ -546,7 +876,7 @@ function renderTreeTab(s: PresetState): string {
 
         <div class="tree-branch-delegate">
           <div class="delegate-header">
-            <span class="branch-tag tag-no">${esc(t.treeDelegateNo)}</span>
+            <span class="branch-tag tag-no">${esc(t.treeDelegateNo(Boolean(s.autoSwarm)))}</span>
           </div>
           <div class="tree-leaves">${branchesHtml}</div>
         </div>
@@ -595,7 +925,7 @@ function renderRoutingTab(s: PresetState): string {
                  </tr>`
               : '';
           return `
-            <tr class="route-row ${isDiff ? 'row-diff' : ''} ${isExpanded ? 'row-open' : ''}" data-row-id="${esc(r.id)}" tabindex="0">
+            <tr class="route-row ${isExpanded ? 'row-open' : ''}" data-row-id="${esc(r.id)}" tabindex="0">
               <td>
                 <div class="scenario-text">${esc(r.scenario)}</div>
                 <div class="role-sub">${esc(r.role)}</div>
@@ -694,7 +1024,9 @@ function renderBenchmarksTab(s: PresetState): string {
       const barCls = pt.pareto
         ? pt.model === 'gemini-4-neon'
           ? 'bar-neon'
-          : 'bar-hydro'
+          : pt.model === 'gemini-4-hydrogen'
+            ? 'bar-hydro'
+            : 'bar-carbon'
         : 'bar-dom';
       return `
         <div class="bench-row ${isExcluded ? 'bench-excluded' : ''}">
@@ -732,6 +1064,26 @@ function renderBenchmarksTab(s: PresetState): string {
 function render() {
   const t = COPY[lang];
   if (!state) {
+    if (bootError) {
+      rootEl.innerHTML = `
+        <div class="loading-shell error-shell" role="alert">
+          <p class="error-title">${esc(t.loadFailedTitle)}</p>
+          <p class="error-detail">${esc(bootError)}</p>
+          <div class="error-actions">
+            <button class="primary-btn" id="btn-retry-boot">${esc(t.retry)}</button>
+            <button class="icon-btn" id="btn-lang-err" title="Switch language">${lang === 'zh' ? 'EN' : '中'}</button>
+          </div>
+        </div>`;
+      document.getElementById('btn-retry-boot')?.addEventListener('click', () => {
+        void boot();
+      });
+      document.getElementById('btn-lang-err')?.addEventListener('click', () => {
+        langPinnedByUser = true;
+        lang = lang === 'zh' ? 'en' : 'zh';
+        render();
+      });
+      return;
+    }
     rootEl.innerHTML = `
       <div class="loading-shell">
         <div class="spinner"></div>
@@ -746,6 +1098,9 @@ function render() {
   const isCustom = s.activeProfile === 'custom';
   const activeLabel = isQual ? t.qualityName : isBal ? t.balanceName : t.customName;
 
+  const mutating = isMutating();
+  const showCheckingBtn = checkingUpdates && revealUpdateCard;
+
   rootEl.innerHTML = `
     <div class="shell">
       <header class="header">
@@ -759,17 +1114,20 @@ function render() {
         </div>
         <div class="header-actions">
           <button class="icon-btn" id="btn-lang" title="Switch language">${lang === 'zh' ? 'EN' : '中'}</button>
-          ${canSendMessage && s.rulesPath ? `<button class="icon-btn" id="btn-open-rules">${esc(t.viewRules)}</button>` : ''}
-          <button class="icon-btn" id="btn-refresh">${esc(t.refresh)}</button>
+          <button class="icon-btn ${updateReport && (updateReport.plugin.hasUpdate || updateReport.upstream.hasUpdate) && !showUpdateCard ? 'btn-has-update' : ''}" id="btn-check-updates" ${showCheckingBtn || mutating ? 'disabled' : ''}>${esc(showCheckingBtn ? t.checkingUpdates : t.checkUpdates)}</button>
+          ${canSendMessage && s.rulesUri ? `<button class="icon-btn" id="btn-open-rules">${esc(t.viewRules)}</button>` : ''}
+          <button class="icon-btn" id="btn-refresh" ${mutating ? 'disabled' : ''}>${esc(t.refresh)}</button>
         </div>
       </header>
 
       ${toastText ? `<div class="toast ${toastKind === 'warn' ? 'toast-warn' : ''}" role="status">${esc(toastText)}</div>` : ''}
 
+      ${showUpdateCard && updateReport ? renderUpdateCard(updateReport) : ''}
+
       ${isCustom ? `<div class="custom-banner">${t.customBanner}</div>` : ''}
 
       <section class="profile-grid" aria-label="Profile switcher">
-        <button class="profile-card ${isQual ? 'selected' : ''}" data-profile="quality" aria-pressed="${isQual}" ${busyProfile ? 'disabled' : ''}>
+        <button class="profile-card ${isQual ? 'selected' : ''}" data-profile="quality" aria-pressed="${isQual}" ${mutating ? 'disabled' : ''}>
           <div class="profile-head">
             <div class="profile-title-wrap">
               <span class="profile-title">${esc(t.qualityName)}</span>
@@ -784,7 +1142,7 @@ function render() {
           </div>
         </button>
 
-        <button class="profile-card ${isBal ? 'selected' : ''}" data-profile="balance" aria-pressed="${isBal}" ${busyProfile ? 'disabled' : ''}>
+        <button class="profile-card ${isBal ? 'selected' : ''}" data-profile="balance" aria-pressed="${isBal}" ${mutating ? 'disabled' : ''}>
           <div class="profile-head">
             <div class="profile-title-wrap">
               <span class="profile-title">${esc(t.balanceName)}</span>
@@ -800,16 +1158,22 @@ function render() {
         </button>
       </section>
 
-      <div class="swarm-banner">
-        <strong>${esc(t.swarmTipTitle)}</strong>
-        <span>${t.swarmTipBody}</span>
-      </div>
+      <button class="autoswarm-card ${s.autoSwarm ? 'on' : ''}" id="btn-auto-swarm" aria-pressed="${Boolean(s.autoSwarm)}" ${mutating ? 'disabled' : ''}>
+        <div class="autoswarm-head">
+          <div class="profile-title-wrap">
+            <span class="autoswarm-title">${esc(t.autoSwarmTitle)}</span>
+            <span class="${s.autoSwarm ? 'eco-tag' : 'off-tag'}">${esc(s.autoSwarm ? t.autoSwarmOn : t.autoSwarmOff)}</span>
+          </div>
+          <span class="toggle-switch ${s.autoSwarm ? 'on' : ''}" aria-hidden="true"><span class="knob"></span></span>
+        </div>
+        <p class="autoswarm-desc">${s.autoSwarm ? t.autoSwarmDescOn : t.autoSwarmDescOff}</p>
+      </button>
 
       <nav class="tabs" role="tablist">
-        <button class="tab-btn ${activeTab === 'tree' ? 'active' : ''}" data-tab="tree">${esc(t.tabTree)}</button>
-        <button class="tab-btn ${activeTab === 'routing' ? 'active' : ''}" data-tab="routing">${esc(t.tabRouting)} <span class="tab-count">${s.routing.length}</span></button>
-        <button class="tab-btn ${activeTab === 'roles' ? 'active' : ''}" data-tab="roles">${esc(t.tabRoles)} <span class="tab-count">${s.roles.length}</span></button>
-        <button class="tab-btn ${activeTab === 'benchmarks' ? 'active' : ''}" data-tab="benchmarks">${esc(t.tabBench)} <span class="tab-count">${s.benchmarks.length}</span></button>
+        <button class="tab-btn ${activeTab === 'tree' ? 'active' : ''}" role="tab" aria-selected="${activeTab === 'tree'}" data-tab="tree">${esc(t.tabTree)}</button>
+        <button class="tab-btn ${activeTab === 'routing' ? 'active' : ''}" role="tab" aria-selected="${activeTab === 'routing'}" data-tab="routing">${esc(t.tabRouting)} <span class="tab-count">${s.routing.length}</span></button>
+        <button class="tab-btn ${activeTab === 'roles' ? 'active' : ''}" role="tab" aria-selected="${activeTab === 'roles'}" data-tab="roles">${esc(t.tabRoles)} <span class="tab-count">${s.roles.length}</span></button>
+        <button class="tab-btn ${activeTab === 'benchmarks' ? 'active' : ''}" role="tab" aria-selected="${activeTab === 'benchmarks'}" data-tab="benchmarks">${esc(t.tabBench)} <span class="tab-count">${s.benchmarks.length}</span></button>
       </nav>
 
       <main class="tab-body">
@@ -827,7 +1191,20 @@ function render() {
 
   // Wire events
   document.getElementById('btn-refresh')?.addEventListener('click', refreshState);
+  document.getElementById('btn-auto-swarm')?.addEventListener('click', toggleAutoSwarm);
   document.getElementById('btn-open-rules')?.addEventListener('click', openRulesFile);
+  document.getElementById('btn-check-updates')?.addEventListener('click', () => runCheckUpdates(false));
+  document.getElementById('btn-apply-update')?.addEventListener('click', runApplyUpdate);
+  document.getElementById('btn-close-update')?.addEventListener('click', () => {
+    showUpdateCard = false;
+    render();
+  });
+  document.getElementById('btn-copy-update')?.addEventListener('click', copyUpdateCommand);
+  document.querySelectorAll<HTMLButtonElement>('[data-open-url]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.openUrl) openExternalRelease(btn.dataset.openUrl);
+    });
+  });
   document.getElementById('btn-lang')?.addEventListener('click', () => {
     langPinnedByUser = true;
     lang = lang === 'zh' ? 'en' : 'zh';
@@ -904,6 +1281,7 @@ app.ontoolresult = (result) => {
   const sc = result?.structuredContent as PresetState | undefined;
   if (sc && sc.routing) {
     state = sc;
+    bootError = null;
     if (sc.benchmarks?.length && !sc.benchmarks.some((b) => b.slug === selectedBench)) {
       selectedBench = sc.benchmarks[0].slug;
     }
@@ -913,6 +1291,10 @@ app.ontoolresult = (result) => {
 
 app.ontoolcancelled = () => {
   busyProfile = null;
+  busyAutoSwarm = false;
+  checkingUpdates = false;
+  revealUpdateCard = false;
+  applyingUpdate = false;
   render();
 };
 
@@ -922,26 +1304,44 @@ app.onhostcontextchanged = (ctx) => {
 };
 
 async function boot() {
+  if (booting) return;
+  booting = true;
+  bootError = null;
   render();
-  await app.connect();
-  applyThemeAndLocale(app.getHostContext());
-  const caps = app.getHostCapabilities();
-  canSendMessage = Boolean(caps?.message);
-  if (!state) {
-    try {
+  try {
+    if (!connected) {
+      await app.connect();
+      connected = true;
+      applyThemeAndLocale(app.getHostContext());
+      const caps = app.getHostCapabilities();
+      canSendMessage = Boolean(caps?.message);
+      canOpenLinks = Boolean(caps?.openLinks);
+    }
+    if (!state) {
       const res = await app.callServerTool({ name: 'app_get_state', arguments: {} });
       const sc = res.structuredContent as PresetState | undefined;
-      if (sc && sc.routing) {
+      if (sc && sc.routing && !res.isError) {
         state = sc;
         if (sc.benchmarks?.length && !sc.benchmarks.some((b) => b.slug === selectedBench)) {
           selectedBench = sc.benchmarks[0].slug;
         }
+      } else if (!state) {
+        throw new Error(extractToolError(res, 'Failed to load preset state'));
       }
-    } catch {
-      // Wait for ontoolresult if host delivers it after connect
     }
+  } catch (err) {
+    if (!state) {
+      bootError = err instanceof Error ? err.message : String(err);
+      return;
+    }
+  } finally {
+    booting = false;
+    render();
   }
-  render();
+  if (state) {
+    // Quiet background auto-check (1h server cache; only opens card if an update exists)
+    void runCheckUpdates(true);
+  }
 }
 
-boot();
+void boot();
