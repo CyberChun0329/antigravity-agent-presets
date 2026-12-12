@@ -15,11 +15,15 @@
 | [data/sources.json](data/sources.json) | — | 抓取时间、来源链接、全部 API/数据文件 SHA-256、题数分母、计费公式与限制说明 |
 | [aa-capability-indexes.csv](aa-capability-indexes.csv) | 66 | 6 个 AA 行业能力指数 × 11 个 Gemini 4 档位（含加权单题费用、子分项、Pareto 前沿与精确 `v` 偏好区间） |
 | [antigravity-agent-2.1.csv](antigravity-agent-2.1.csv) | 4 | AA Coding Agent Index v2.1 中 `antigravity-cli` 的三项得分、平均/中位费用、耗时、步数与缓存命中率 |
-| [evaluate.py](evaluate.py) | — | 仅依赖 Python 标准库的离线复算与核对程序 |
+| [evaluate.py](evaluate.py) | — | 仅依赖 Python 标准库的离线复算与核对程序（Pareto 前沿 + `v0.8.0` 平方损失与端点敏感性复算） |
+| [routing-0.8.0.csv](routing-0.8.0.csv) | 17 | 当前生效的 `v0.8.0` Gemini 4 路由表（双控制面与实证依据） |
+| [routing-0.7.3.csv](routing-0.7.3.csv) | 15 | 归档的 `v0.7.3` 历史路由表 |
+| [results/selection-v0.8.0.csv](results/selection-v0.8.0.csv) | 28 | `v0.8.0` 任务级平方损失（`dQ² + w × dC²`）、线性对照、Worker 池选型与复核结论 |
+| [results/sensitivity-v0.8.0.csv](results/sensitivity-v0.8.0.csv) | 52 | 各评测面板的 `v0.8.0` 平方损失选型、线性对照与 `skip_anchor` 端点留一敏感性 |
 | [results/comparisons.csv](results/comparisons.csv) | 194 | 全部 11 个 Gemini 4 档位的 Pareto 前沿与精确偏好区间 |
 | [results/comparisons-no-carbon.csv](results/comparisons-no-carbon.csv) | 143 | 排除 Carbon 后（8 个 Hydrogen + Neon 档位）的 Pareto 前沿与精确偏好区间 |
 | [results/cost-checks.csv](results/cost-checks.csv) | 170 | 按 token 与官方价目复算费用与 AA 报告 `evalCost` 的逐行核对（`169 match`、`0 mismatch`、`1 unknown`） |
-| [results/summary.json](results/summary.json) | — | 输入文件 SHA-256、费用核对汇总与各评测 Pareto 前沿列表 |
+| [results/summary.json](results/summary.json) | — | 输入文件 SHA-256、费用核对汇总、`v0.8.0` 选型摘要与各评测 Pareto 前沿列表 |
 
 ## 离线复算
 
@@ -29,7 +33,7 @@
 python3 benchmarks/evaluate.py
 ```
 
-脚本离线运行、不发起网络请求，逐行核对费用公式并重新生成 `benchmarks/results/` 下的全部结果文件。
+脚本离线运行、不发起网络请求，逐行核对费用公式、复算 `v0.8.0` 平方损失（`dQ² + w × dC²`）与 `skip_anchor` 端点敏感性、校验 `routing-0.8.0.csv` 一致性，并重新生成 `benchmarks/results/` 下的全部结果文件。
 
 ## 核心实证结论（2026-12-10 快照）
 

@@ -1,10 +1,10 @@
 # Antigravity Agent Presets（Gemini 4）
 
-**v0.7.3.1** *（上游基线 `v0.7.3`）* · [English](README.md)
+**v0.8.0** *（上游基线 `v0.8.0`）* · [English](README.md)
 
-面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4**（`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，沿用 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.7.3`）的 Pareto 选型框架与八角色契约。
+面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4**（`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，沿用 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.8.0`）的归一化平方损失选型框架（`dQ² + w × dC²`）、按验收条件分流决策树与八角色契约。
 
-每一项选型均以 [Gemini 4 评测依据](EVIDENCE.zh-CN.md) 与 [可复算 AA 评测数据](benchmarks/README.zh-CN.md)（`2026-12-10` 快照、`169/169` 费用核对通过）为实证基础。
+每一项选型均以 [Gemini 4 评测依据](EVIDENCE.zh-CN.md) 与 [可复算 AA 评测数据](benchmarks/README.zh-CN.md)（`2026-12-10` 快照、`169/169` 费用核对通过 + `v0.8.0` 平方损失与端点敏感性复算）为实证基础。
 
 > [!IMPORTANT]
 > **默认已开启 Auto-Swarm 自动模式（`skills/auto-swarm/SKILL.md` + `rules/AGENTS.md`）。**
@@ -37,20 +37,21 @@ OpenAI 体系有 15 个有效候选组合（价格横跨 50 倍），需要四�
 
 | 任务类别 | 角色 | Balance（`/swarm`） | Quality *(默认，`/swarm`)* | `invoke_subagent` |
 | :--- | --- | --- | --- | --- |
-| 卡死看门狗 `monitor`、直接查找、既定范围搜证、CritPt 类离线物理题 | `monitor`、`scout`、`critical` | `Hydrogen/M` | `Hydrogen/M` | `"flash"` |
-| 汇集给定材料明示事实的文档问答 | `bounded-analyst` | `Hydrogen/M` | `Neon/H` | `"flash"`（balance）/ `"inherit"`（quality） |
-| 单路径代码/日志排查、对照既定参照复核、构建/单测门禁 | `bounded-analyst`、`bounded-worker` | `Hydrogen/H` | `Hydrogen/H` | `"flash"` |
+| 卡死看门狗 `monitor`、字面读写、字段整理、既定范围搜证、CritPt 物理题 | `monitor`、`scout`、`critical` | `Hydrogen/M` | `Hydrogen/M` | `"flash"` |
+| 汇集给定材料明示事实的文档综合 | `bounded-analyst` | `Hydrogen/M` | `Neon/H` | `"flash"`（balance）/ `"inherit"`（quality） |
+| 单路径代码/日志排查、对照参照复核、已定主张改写、构建/单测门禁 | `bounded-analyst`、`bounded-worker` | `Hydrogen/H` | `Hydrogen/H` | `"flash"` |
+| 终端主导的失效环境恢复并复跑失败检查 | `implementer` | `Hydrogen/H` | `Neon/H` | `"flash"`（balance）/ `"inherit"`（quality） |
 | 常规单组件功能实现/修复/重构（带契约测试） | `bounded-worker` | `Neon/M` | `Neon/M` | `"flash"`（固定规格）/ `"inherit"`（复杂） |
 | 按既定步骤执行并跟踪状态/权限的多步操作 | `operator` | `Neon/M` | `Neon/H` | `"inherit"` |
 | 取证与规则判断、独立只读盲审（Diff / 风险） | `analyst`、`reviewer` | `Neon/M` | `Neon/H` | `"inherit"` |
 | 冲突记录或跨组件交互路径重构 | `analyst` | `Neon/M` | `Neon/H` | `"inherit"` |
-| 探索式工具任务、陌生环境恢复、可编辑成品交付 | `implementer` | `Neon/M` | `Neon/H` | `"inherit"` |
+| 非终端探索式工具任务、可编辑/视觉密集成品交付 | `implementer` | `Neon/M` | `Neon/H` | `"inherit"` |
 | 困难跨模块端到端代码集成（单一 E2E 负责人） | `implementer` | `Neon/H` | `Neon/H` | `"inherit"` |
-| 科学计算与数值有效性验证 | `implementer`、`critical` | `Neon/M` | `Neon/H` | `"inherit"` |
+| 科学计算与数值验证 *（误差界或稳定性决定验收时 Balance 升 `Neon/H`）* | `implementer`、`critical` | `Neon/M` | `Neon/H` | `"inherit"` |
 | 答案固定的困难推理题 | `analyst`、`critical` | `Neon/M` | `Neon/H` | `"inherit"` |
-| 系统契约、原创架构、持续困难证明与推导 | `critical` / 主对话 | `Neon/H` | `Neon/H`（或主对话 `Neon/X`） | `"inherit"`（或主对话） |
+| 系统契约、原创架构、视觉/交互方案、持续困难证明与推导 | `critical` / 主对话 | `Neon/H` | `Neon/H`（或主对话 `Neon/X`） | `"inherit"`（或主对话） |
 
-完整结构化路由表见 [benchmarks/routing-0.7.3.csv](benchmarks/routing-0.7.3.csv)。
+完整结构化路由表见 [benchmarks/routing-0.8.0.csv](benchmarks/routing-0.8.0.csv)（历史归档：[routing-0.7.3.csv](benchmarks/routing-0.7.3.csv)）。
 
 ## 8 个最小权限原生子代理角色（`agents/*.md`）
 
@@ -71,7 +72,7 @@ OpenAI 体系有 15 个有效候选组合（价格横跨 50 倍），需要四�
 
 - **打开入口**：Antigravity 左侧边栏（**Gemini 4 Presets**）、右侧辅助面板 **`+`** 菜单，或在对话中直接发 `Open the Gemini 4 Presets control panel`。
 - **一键图形化档位与 Auto-Swarm 开关**：独立切换 **Quality** *(默认)* / **Balance** 档位与 **Auto-Swarm 自动模式** *(默认开启)*——原子化更新 `rules/AGENTS.md` 并配合内置 [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md)，让多模块并行或需独立盲审的复杂任务自动开启 `/swarm`（简单问答和单文件改动保持普通对话），下一轮立即生效，自动适配亮/暗主题。
-- **可视化决策树、路由、角色、基准与自动/一键更新**：中英双语界面（自动随宿主语言切换，右上角可手切 `中 / EN`），内置随档位和控制面实时联动的**可视化决策树**（点击任意分支展开 AA 实证依据）、支持「仅看差异」筛选的 15 项分工矩阵、8 角色工具白名单总览、11 项 AA Pareto 柱状图（含 `Antigravity CLI v2.1`）、一键在侧边栏打开 `rules/AGENTS.md`，以及打开面板时静默**自动检测更新** + 手动**检查更新** + 安全**一键更新**（自动保留你当前选中的档位与 Auto-Swarm 开关状态）。
+- **可视化决策树、路由、角色、基准与自动/一键更新**：中英双语界面（自动随宿主语言切换，右上角可手切 `中 / EN`），内置随档位和控制面实时联动的**可视化决策树**（点击任意分支展开 AA 实证依据）、支持「仅看差异」筛选的 17 项分工矩阵、8 角色工具白名单总览、11 项 AA Pareto 柱状图（同屏对比得分、单题费用、平均耗时、护栏违规数及 `v0.8.0` 平方损失选型，含 `Antigravity CLI v2.1`）、一键在侧边栏打开 `rules/AGENTS.md`，以及打开面板时静默**自动检测更新** + 手动**检查更新** + 安全**一键更新**（自动保留你当前选中的档位与 Auto-Swarm 开关状态）。
 
 ## 作为 Antigravity 原生插件安装
 
@@ -112,7 +113,7 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 ### 方式三：在 Antigravity 对话中粘贴提示词安装
 
 ```text
-请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.7.3.1。
+请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.8.0。
 
 写入前先向我确认缺项：
 1. 安装范围：全局插件（~/.gemini/config/plugins/antigravity-agent-presets）或当前项目（.agents/plugins/antigravity-agent-presets）。
@@ -132,6 +133,6 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 
 ## 上游同步与版本号规则
 
-本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)，当前对齐 `v0.7.3`）。
+本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)，当前对齐 `v0.8.0`）。
 
 - **版本号同步规则**：跟随上游同步时直接镜像上游 `X.Y.Z` 版本号；若上游版本未动而本仓单独迭代，则追加第四段小版本（如 `0.7.3.1`、`0.7.3.2`）。完整开发维护规范见 [AGENTS.md](AGENTS.md)。

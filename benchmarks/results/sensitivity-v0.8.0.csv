@@ -1,0 +1,53 @@
+tier,weight,panel,n,low_anchor,high_anchor,pick,status,margin,linear,worker_pool_pick,skip_anchor
+balance,1,artificial-analysis-intelligence-index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.155330,Neon/M,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+balance,1,frontiercode-2-0,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.044597,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+balance,1,terminalbench-4-1,8,Hydrogen/M,Carbon/H,Hydrogen/H,conditional,0.030134,Hydrogen/H,Hydrogen/H,Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H
+balance,1,terminalbench-4-0,8,Hydrogen/M,Carbon/H,Hydrogen/H,conditional,0.006670,Hydrogen/H,Hydrogen/H,Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H
+balance,1,terminal-bench-science,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.219957,Neon/M,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+balance,1,automationbench-aa,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.205349,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,automation-strict,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.246542,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,gdp-pdf,8,Hydrogen/M,Neon/H,Hydrogen/M / Neon/H,tie,0.000000,Hydrogen/M / Neon/H,Hydrogen/M / Neon/H,
+balance,1,mlcr-aa,8,Hydrogen/M,Neon/X,Hydrogen/H,conditional,0.143889,Hydrogen/H,Hydrogen/H,Hydrogen/M→Neon/M / Neon/X→Hydrogen/H
+balance,1,aa-briefcase,8,Hydrogen/M,Neon/X,Hydrogen/H,conditional,0.036505,Hydrogen/H,Hydrogen/H,Hydrogen/M→Neon/H / Neon/X→Hydrogen/H
+balance,1,briefcase-presentation,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.139873,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,briefcase-analytical,8,Hydrogen/M,Neon/X,Hydrogen/H,conditional,0.114215,Hydrogen/H,Hydrogen/H,Hydrogen/M→Hydrogen/X / Neon/X→Hydrogen/H
+balance,1,briefcase-rubric,8,Hydrogen/M,Carbon/M,Hydrogen/H,conditional,0.046135,Hydrogen/H,Hydrogen/H,Hydrogen/M→Neon/H / Carbon/M→Hydrogen/H
+balance,1,omniscience,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.078554,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,omniscience-accuracy,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.117859,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,hle-diamond,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.240210,Neon/M,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+balance,1,critpt-v2,8,Hydrogen/M,Carbon/M,Hydrogen/X,conditional,0.260226,Carbon/M / Hydrogen/M,Hydrogen/H / Hydrogen/M,Hydrogen/M→Hydrogen/X / Carbon/M→Hydrogen/X
+balance,1,critpt-v2-hard,8,Hydrogen/M,Carbon/M,Hydrogen/X,conditional,0.267168,Carbon/M / Hydrogen/M,Hydrogen/H / Hydrogen/M,Hydrogen/M→Hydrogen/X / Carbon/M→Hydrogen/X
+balance,1,healthbench,6,Hydrogen/M,Hydrogen/M,Hydrogen/M,conditional,2.000000,Hydrogen/M,Hydrogen/M,
+balance,1,mka,4,Neon/M,Neon/X,Neon/H,conditional,0.519258,Neon/H,Neon/H / Neon/M,Neon/M→Neon/H / Neon/X / Neon/X→Neon/H / Neon/M
+balance,1,IDX:Finance & Accounting Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.226041,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,IDX:Strategy & Operations Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.241075,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,IDX:Legal Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.260433,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,IDX:Healthcare & Medical Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.151045,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,IDX:Engineering Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.181221,Neon/M,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+balance,1,IDX:Economics Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.240125,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+quality,0.5,artificial-analysis-intelligence-index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.088479,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,frontiercode-2-0,8,Hydrogen/M,Neon/X,Neon/H,conditional,0.139913,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,terminalbench-4-1,8,Hydrogen/M,Carbon/H,Hydrogen/H,conditional,0.022534,Neon/H,Hydrogen/H,Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H
+quality,0.5,terminalbench-4-0,8,Hydrogen/M,Carbon/H,Neon/M,conditional,0.000930,Neon/H,Hydrogen/H,Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H
+quality,0.5,terminal-bench-science,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.115641,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,automationbench-aa,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.112714,Neon/H,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+quality,0.5,automation-strict,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.115093,Neon/H,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+quality,0.5,gdp-pdf,8,Hydrogen/M,Neon/H,Neon/H,conditional,0.500000,Neon/H,Neon/H,Hydrogen/M→Neon/M
+quality,0.5,mlcr-aa,8,Hydrogen/M,Neon/X,Hydrogen/H,conditional,0.003917,Neon/M,Hydrogen/H,Hydrogen/M→Neon/M / Neon/X→Hydrogen/H
+quality,0.5,aa-briefcase,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.003159,Neon/X,Hydrogen/H,Hydrogen/M→Neon/H / Neon/X→Hydrogen/H
+quality,0.5,briefcase-presentation,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.106103,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,briefcase-analytical,8,Hydrogen/M,Neon/X,Hydrogen/X,conditional,0.029807,Neon/X,Hydrogen/H,Hydrogen/M→Hydrogen/X / Neon/X→Hydrogen/X
+quality,0.5,briefcase-rubric,8,Hydrogen/M,Carbon/M,Hydrogen/X,conditional,0.010611,Carbon/M,Hydrogen/H,Hydrogen/M→Neon/H / Carbon/M→Hydrogen/X
+quality,0.5,omniscience,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.001692,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,omniscience-accuracy,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.040997,Neon/H,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+quality,0.5,hle-diamond,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.074428,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,critpt-v2,8,Hydrogen/M,Carbon/M,Hydrogen/X,conditional,0.059801,Carbon/M,Hydrogen/H,Hydrogen/M→Hydrogen/X / Carbon/M→Hydrogen/X
+quality,0.5,critpt-v2-hard,8,Hydrogen/M,Carbon/M,Hydrogen/X,conditional,0.063272,Carbon/M,Hydrogen/H,Hydrogen/M→Hydrogen/X / Carbon/M→Hydrogen/X
+quality,0.5,healthbench,6,Hydrogen/M,Hydrogen/M,Hydrogen/M,conditional,1.500000,Hydrogen/M,Hydrogen/M,
+quality,0.5,mka,4,Neon/M,Neon/X,Neon/H,conditional,0.202276,Neon/X,Neon/H,Neon/M→Neon/X / Neon/X→Neon/H
+quality,0.5,IDX:Finance & Accounting Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.063711,Neon/X,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,IDX:Strategy & Operations Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.064607,Neon/X,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,IDX:Legal Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.088246,Neon/H,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+quality,0.5,IDX:Healthcare & Medical Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.069096,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,IDX:Engineering Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.084427,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,IDX:Economics Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.064864,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M

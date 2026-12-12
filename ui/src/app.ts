@@ -31,6 +31,8 @@ interface BenchPoint {
   effort: string;
   quality: number;
   usd_per_task: number | null;
+  seconds?: number | null;
+  violations?: number;
   pareto: boolean;
 }
 
@@ -38,6 +40,7 @@ interface BenchPanel {
   slug: string;
   label: string;
   unit: string;
+  v080?: { balance?: string; quality?: string };
   points: BenchPoint[];
 }
 
@@ -106,8 +109,8 @@ type Lang = 'zh' | 'en';
 const TREE_BRANCHES: TreeBranch[] = [
   {
     id: 'lookup',
-    conditionZh: '既定范围查找、事实提取、/swarm 看门狗或 CritPt 物理题',
-    conditionEn: 'Bounded source lookup, stall monitor, or CritPt-like offline physics',
+    conditionZh: '字面读写、字段整理、既定范围搜证、/swarm 看门狗或 CritPt 物理题',
+    conditionEn: 'Literal ops, field mapping, bounded search, stall monitor, or CritPt offline physics',
     roles: 'scout · monitor · critical',
     readOnly: false,
     balanceSwarmZh: 'Hydrogen/M',
@@ -118,13 +121,13 @@ const TREE_BRANCHES: TreeBranch[] = [
     subagentEn: 'flash',
     noteZh: 'scout 只读 / critical 可读写 · 避免继承主对话 Neon/X',
     noteEn: 'scout read-only / critical read-write · avoids inheriting coordinator Neon/X',
-    evidenceZh: 'Hydrogen/M 低成本检索领先，且在 CritPt v2 (77.7%/$0.30) 与 Hard (61.0%/$0.37) 性价比大幅优于 Neon/M。',
-    evidenceEn: 'Hydrogen/M leads low-cost bounded search and dominates Neon/M on CritPt v2 (77.7%/$0.30) & Hard (61.0%/$0.37).',
+    evidenceZh: 'Hydrogen/M 低成本检索领先，且在 CritPt v2 (77.7%/$0.30/2.9m) 与 Hard (61.0%/$0.37/3.6m) 性价比大幅优于 Neon/M。',
+    evidenceEn: 'Hydrogen/M leads low-cost bounded search and outperforms Neon/M on CritPt v2 (77.7%/$0.30/2.9m) & Hard (61.0%/$0.37/3.6m).',
   },
   {
     id: 'gates',
-    conditionZh: '单路径代码/日志排查、既定参照复核、构建/单测门禁',
-    conditionEn: 'Single-path code/log trace, fixed-reference check, or build/test gates',
+    conditionZh: '单路径代码/日志排查、既定参照复核、已定主张改写、构建/单测门禁',
+    conditionEn: 'Single-path trace, fixed-reference check, settled writing/editing, or build/test gates',
     roles: 'bounded-analyst · bounded-worker',
     readOnly: false,
     balanceSwarmZh: 'Hydrogen/H',
@@ -133,15 +136,15 @@ const TREE_BRANCHES: TreeBranch[] = [
     qualitySwarmEn: 'Hydrogen/H',
     subagentZh: 'flash',
     subagentEn: 'flash',
-    noteZh: '排查只读 / 门禁可运行命令',
-    noteEn: 'Read-only trace / command-enabled gate checks',
-    evidenceZh: 'Terminal-Bench 4.1 上 Hydrogen/H 达 56.1% ($2.80)，反超更贵的 Hydrogen/X (55.1%, $3.66)。',
-    evidenceEn: 'On Terminal-Bench 4.1, Hydrogen/H hits 56.1% ($2.80), beating pricier Hydrogen/X (55.1%, $3.66).',
+    noteZh: '排查只读 / 改写与门禁可读写 · v0.8.0 新增已定文字表达分支',
+    noteEn: 'Read-only trace / command-enabled gates · v0.8.0 settled writing branch',
+    evidenceZh: 'Terminal-Bench 4.1 上 Hydrogen/H 达 56.1% ($2.80, 11.5m)，反超更贵的 Hydrogen/X (55.1%, $3.66, 16.9m) 与 Neon/M (55.1%, $2.92)。',
+    evidenceEn: 'On Terminal-Bench 4.1, Hydrogen/H hits 56.1% ($2.80, 11.5m), beating pricier Hydrogen/X (55.1%, $3.66) and Neon/M (55.1%, $2.92).',
   },
   {
     id: 'docqa',
-    conditionZh: '基于给定材料汇集明示事实的文档问答',
-    conditionEn: 'Document Q&A combining facts already stated in supplied material',
+    conditionZh: '基于给定材料综合明示事实的文档问答',
+    conditionEn: 'Document synthesis combining facts stated in supplied material',
     roles: 'bounded-analyst',
     readOnly: true,
     balanceSwarmZh: 'Hydrogen/M',
@@ -150,10 +153,10 @@ const TREE_BRANCHES: TreeBranch[] = [
     qualitySwarmEn: 'Neon/H',
     subagentZh: 'flash / inherit',
     subagentEn: 'flash / inherit',
-    noteZh: '两档差异 · 避开 XHigh 退化',
-    noteEn: 'Profile diff · avoids XHigh regression',
-    evidenceZh: 'GDP.pdf 峰值在 Hydrogen/M (32.8%/$0.17) 与 Neon/H (33.4%/$0.47)；Hydrogen/X 与 Neon/X 均回退约 5pp。',
-    evidenceEn: 'GDP.pdf peaks at Hydrogen/M (32.8%/$0.17) and Neon/H (33.4%/$0.47); both XHigh tiers regress ~5pp.',
+    noteZh: '两档差异 · v0.8.0 平方损失精确印证 · 避开 XHigh 退化',
+    noteEn: 'Profile diff · confirmed by v0.8.0 squared-loss · avoids XHigh regression',
+    evidenceZh: 'GDP.pdf 在 Balance 档 Hydrogen/M (32.8%/$0.17/0.6m) 与 Neon/H 打平但便宜 63% 且快 3.8 倍；Quality 档直接选中 Neon/H (33.4%/$0.47/2.2m)；两档 XHigh 均倒退 ~5pp。',
+    evidenceEn: 'GDP.pdf ties Hydrogen/M (32.8%/$0.17/0.6m) vs Neon/H in Balance (63% cheaper, 3.8× faster) and picks Neon/H (33.4%/$0.47/2.2m) in Quality; both XHigh regress ~5pp.',
   },
   {
     id: 'single-comp',
@@ -169,13 +172,13 @@ const TREE_BRANCHES: TreeBranch[] = [
     subagentEn: 'flash (fixed) / inherit (complex)',
     noteZh: 'AA Pareto 明星档 · 并行写用 share 隔离',
     noteEn: 'AA Pareto star · use share workspace for parallel edits',
-    evidenceZh: 'FrontierCode 2.0 上 Neon/M (36.9%/$2.42) 严格支配 Hydrogen/H (36.3%/$2.58)。',
-    evidenceEn: 'On FrontierCode 2.0, Neon/M (36.9%/$2.42) strictly dominates Hydrogen/H (36.3%/$2.58).',
+    evidenceZh: 'FrontierCode 2.0 上 Neon/M (36.9%/$2.42/7.2m) 在得分、费用和耗时三项严格支配 Hydrogen/H (36.3%/$2.58/8.2m)。',
+    evidenceEn: 'On FrontierCode 2.0, Neon/M (36.9%/$2.42/7.2m) strictly dominates Hydrogen/H (36.3%/$2.58/8.2m) on score, cost, and time.',
   },
   {
     id: 'ops',
-    conditionZh: '受状态或权限约束的多步有序操作（含终态核验）',
-    conditionEn: 'State- or permission-constrained multi-step workflow with final-state checks',
+    conditionZh: '受状态或权限约束的多步有序操作（含终态与护栏核验）',
+    conditionEn: 'State- or permission-constrained multi-step workflow with final-state & guardrail checks',
     roles: 'operator',
     readOnly: false,
     balanceSwarmZh: 'Neon/M',
@@ -184,15 +187,32 @@ const TREE_BRANCHES: TreeBranch[] = [
     qualitySwarmEn: 'Neon/H',
     subagentZh: 'inherit',
     subagentEn: 'inherit',
-    noteZh: '两档差异 · 最低违规率档位',
+    noteZh: '两档差异 · 最低违规事件数档位',
     noteEn: 'Profile diff · lowest guardrail violation tier',
-    evidenceZh: 'AutomationBench Strict 上 Neon/H 严格通过 55.3% 且违规率最低 (0.263/task)，Neon/X 反而升至 0.269。',
-    evidenceEn: 'On AutomationBench Strict, Neon/H hits 55.3% strict pass with lowest violations (0.263/task vs Neon/X 0.269).',
+    evidenceZh: 'AutomationBench Strict 上 Neon/H 严格通过 55.3% ($0.94, 5.2m) 且违规事件全家族最低 (173 次 / 0.263/题)，Neon/M 为 191 次、Neon/X 反而升至 177 次。',
+    evidenceEn: 'On AutomationBench Strict, Neon/H hits 55.3% ($0.94, 5.2m) with lowest guardrail violations (173 vs 191 for Neon/M and 177 for Neon/X).',
+  },
+  {
+    id: 'term-recovery',
+    conditionZh: '终端主导的失效环境恢复并复跑失败检查（v0.8.0 独立分流）',
+    conditionEn: 'Terminal-led environment recovery and rerun of failing check (v0.8.0 split)',
+    roles: 'implementer',
+    readOnly: false,
+    balanceSwarmZh: 'Hydrogen/H',
+    balanceSwarmEn: 'Hydrogen/H',
+    qualitySwarmZh: 'Neon/H',
+    qualitySwarmEn: 'Neon/H',
+    subagentZh: 'flash / inherit',
+    subagentEn: 'flash / inherit',
+    noteZh: 'v0.8.0 调档 · Balance 消除被支配的 Neon/M，Quality 保持 Neon/H (+7.6pp)',
+    noteEn: 'v0.8.0 switch · Balance replaces dominated Neon/M; Quality keeps Neon/H (+7.6pp)',
+    evidenceZh: 'Terminal-Bench 4.1 上 Hydrogen/H (56.1%/$2.80/11.5m) 严格支配 Neon/M (55.1%/$2.92/10.4m) 并赢得 Balance 平方/线性损失；Quality 保留 Neon/H (63.6%/$4.92/18.6m)。',
+    evidenceEn: 'On Terminal-Bench 4.1, Hydrogen/H (56.1%/$2.80/11.5m) strictly dominates Neon/M (55.1%/$2.92/10.4m) and wins Balance; Quality keeps Neon/H (63.6%/$4.92/18.6m).',
   },
   {
     id: 'review',
-    conditionZh: '取证判断、冲突记录重构、独立 Diff / 风险盲审',
-    conditionEn: 'Evidence judgment, conflicting-record reconstruction, or independent blind review',
+    conditionZh: '取证与规则判断、冲突记录重构、独立 Diff / 风险盲审',
+    conditionEn: 'Evidence & rule judgment, conflicting-record reconstruction, or independent blind review',
     roles: 'analyst · reviewer',
     readOnly: true,
     balanceSwarmZh: 'Neon/M',
@@ -203,31 +223,31 @@ const TREE_BRANCHES: TreeBranch[] = [
     subagentEn: 'inherit',
     noteZh: '严格只读 · 盲审仅传目标、验收标准与实际 Diff',
     noteEn: 'Strict read-only · blind review hides prior verdicts & rationale',
-    evidenceZh: '6 项 AA 行业能力指数与 Omniscience (53.77, 13.9% 幻觉) 共享 Neon/M → Neon/H Pareto 主干。',
-    evidenceEn: 'All 6 AA Capability Indexes and Omniscience (53.77, 13.9% hallucination) share the Neon/M → Neon/H Pareto spine.',
+    evidenceZh: 'Neon/M 赢得 Balance 下 Omniscience 与 6/6 行业指数；Quality 下 Neon/H 赢得 4/6 线性与 5/6 去端点检验，Omniscience 达 53.77 ($0.047) 且幻觉率降至 13.9%。',
+    evidenceEn: 'Neon/M wins Balance across Omniscience & 6/6 indexes; Neon/H wins Quality linear (4/6) & skip_anchor (5/6) across indexes plus both on Omniscience (53.77/$0.047, 13.9% hallucination).',
   },
   {
     id: 'e2e',
-    conditionZh: '探索式工具恢复、科学数值验证或跨模块端到端集成',
-    conditionEn: 'Exploratory recovery, scientific validation, or demanding cross-module E2E integration',
-    roles: 'implementer',
+    conditionZh: '非终端探索恢复、可编辑成品、科学数值验证或跨模块端到端集成',
+    conditionEn: 'Non-terminal recovery, editable deliverables, scientific validation, or cross-module E2E',
+    roles: 'implementer · critical',
     readOnly: false,
-    balanceSwarmZh: 'Neon/M (E2E 用 Neon/H)',
-    balanceSwarmEn: 'Neon/M (Neon/H for E2E)',
+    balanceSwarmZh: 'Neon/M (E2E/误差界用 Neon/H)',
+    balanceSwarmEn: 'Neon/M (Neon/H for E2E / error bounds)',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
     subagentZh: 'inherit',
     subagentEn: 'inherit',
-    noteZh: '跨模块 E2E 单一负责人 · 并行切片互不重叠',
-    noteEn: 'Single E2E owner · disjoint vertical slices from turn 1',
-    evidenceZh: 'FrontierCode 2.0 上 Neon/H (43.3%/$4.91) 支配 Carbon/H (40.6%/$12.02)；TB 4.1 达 63.6%。',
-    evidenceEn: 'Neon/H (43.3%/$4.91) dominates Carbon/H (40.6%/$12.02) on FrontierCode 2.0 and reaches 63.6% on TB 4.1.',
+    noteZh: '跨模块 E2E 单一负责人 · 科学计算若误差/稳定性决定验收，Balance 升 Neon/H',
+    noteEn: 'Single E2E owner · Balance escalates to Neon/H when error bounds/stability govern',
+    evidenceZh: 'FrontierCode 2.0 上 Neon/H (43.3%/$4.91/13.8m) 赢得 Quality 平方/线性并压制 Carbon/H (40.6%/$12.02/31.3m)；TB-Science 上 Neon/H 达 65.7% (+11.0pp)。',
+    evidenceEn: 'Neon/H (43.3%/$4.91/13.8m) wins FrontierCode 2.0 Quality and dominates Carbon/H (40.6%/$12.02/31.3m); hits 65.7% (+11.0pp) on TB-Science.',
   },
   {
     id: 'critical',
-    conditionZh: '系统契约、原创架构、困难固定答案推理或持续证明',
-    conditionEn: 'System contracts, original architecture, hard fixed-answer QA, or sustained proofs',
-    roles: 'critical · Primary',
+    conditionZh: '系统契约、原创架构、视觉/交互方案、困难固定答案推理或持续证明',
+    conditionEn: 'System contracts, original architecture, visual/interaction design, hard QA, or proofs',
+    roles: 'analyst · critical · Primary',
     readOnly: false,
     balanceSwarmZh: 'Neon/H (困难固定答案 QA 用 Neon/M)',
     balanceSwarmEn: 'Neon/H (Neon/M for hard fixed-answer QA)',
@@ -237,8 +257,8 @@ const TREE_BRANCHES: TreeBranch[] = [
     subagentEn: 'inherit / primary',
     noteZh: 'Worker 封顶 Neon/H · 平衡档困难固定答案 QA 用 Neon/M · 主对话保留 Neon/X',
     noteEn: 'Workers cap at Neon/H · Balance uses Neon/M for hard fixed-answer QA · primary keeps Neon/X',
-    evidenceZh: 'Antigravity CLI v2.1 上 Neon/X 58.6% ($6.86) 全面领先 Carbon/H 55.5% ($9.75)；Worker 止步 Neon/H 避免耗时翻倍。',
-    evidenceEn: 'Neon/X leads Antigravity CLI v2.1 (58.6%/$6.86 vs Carbon/H 55.5%/$9.75); capping workers at Neon/H avoids 1.4–1.9× cost bloat.',
+    evidenceZh: 'Antigravity CLI v2.1 上 Neon/X 58.6% ($6.86, 30.5m) 全面领先且快于 Carbon/H (55.5%, $9.75, 33.6m)；v0.8.0 公式中 Neon/X 与 Carbon 赢得 0/10 核心基准。',
+    evidenceEn: 'Neon/X leads Antigravity CLI v2.1 (58.6%/$6.86/30.5m vs Carbon/H 55.5%/$9.75/33.6m); in v0.8.0 replay, Neon/X and Carbon win 0/10 core benchmarks.',
   },
 ];
 
@@ -330,11 +350,14 @@ const COPY = {
     rolesSummary: (ro: number, rw: number) =>
       `${ro} 个严格只读角色（无写/命令权限） · ${rw} 个读写执行角色`,
     takeaways: [
+      { title: 'v0.8.0 公式验证封顶', body: 'dQ²+w·dC² 中 Neon/X 与 Carbon 赢得 0/10 核心与 0/6 指数' },
       { title: 'Hydrogen/X 被支配', body: '8/10 核心基准 & 0/6 行业指数，因此避开 "pro"' },
-      { title: 'Carbon 被 Neon 压制', body: '8/10 核心 & Antigravity CLI v2.1 全败于 Neon' },
-      { title: 'Neon/M → H 黄金区间', body: 'Worker 封顶 Neon/H，主对话按需保持 Neon/X' },
+      { title: '终端恢复 Balance 调优', body: 'Hydrogen/H (56.1%/$2.80) 严格支配 Neon/M (55.1%/$2.92)' },
     ],
-    benchFooter: 'AA 2026-12-10 · 169/169 费用核对通过',
+    benchFooter: 'AA 2026-12-10 · 得分 / 单题费 / 均时 · 169/169 核对',
+    benchFormula: (b: string, q: string) =>
+      `<span class="formula-label">v0.8.0 平方损失 (dQ²+w·dC²)</span><span class="formula-chip">Balance <code>${esc(b)}</code></span><span class="formula-chip">Quality <code>${esc(q)}</code></span>`,
+    violUnit: (n: number) => `${n} 违规`,
     pareto: '前沿',
     dominated: '被支配',
     toastRefreshed: '已刷新实时插件状态。',
@@ -434,11 +457,14 @@ const COPY = {
     rolesSummary: (ro: number, rw: number) =>
       `${ro} strict read-only roles (no write/shell tools) · ${rw} execution roles`,
     takeaways: [
+      { title: 'v0.8.0 formula confirms cap', body: 'Neon/X & Carbon win 0/10 core & 0/6 indexes under dQ²+w·dC²' },
       { title: 'Hydrogen/X off frontier', body: 'Dominated on 8/10 core & 0/6 indexes — avoid "pro"' },
-      { title: 'Carbon trails Neon', body: 'Dominated on 8/10 core & loses Antigravity CLI v2.1' },
-      { title: 'Neon/M → H sweet spot', body: 'Cap workers at Neon/H; keep primary on Neon/X' },
+      { title: 'Terminal recovery tuned', body: 'Hydrogen/H (56.1%/$2.80) strictly dominates Neon/M (55.1%/$2.92)' },
     ],
-    benchFooter: 'AA 2026-12-10 · 169/169 cost-checked',
+    benchFooter: 'AA 2026-12-10 · Score / Cost / Time · 169/169 checked',
+    benchFormula: (b: string, q: string) =>
+      `<span class="formula-label">v0.8.0 squared-loss (dQ²+w·dC²)</span><span class="formula-chip">Balance <code>${esc(b)}</code></span><span class="formula-chip">Quality <code>${esc(q)}</code></span>`,
+    violUnit: (n: number) => `${n} viol`,
     pareto: 'Pareto',
     dominated: 'Dom',
     toastRefreshed: 'Refreshed live plugin state.',
@@ -453,7 +479,7 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.7.3.1' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.8.0' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;
@@ -535,6 +561,13 @@ function formatCost(c: number | null): string {
   if (c === null || Number.isNaN(c)) return '—';
   if (c < 0.1) return `$${c.toFixed(3)}`;
   return `$${c.toFixed(2)}`;
+}
+
+function formatTime(sec?: number | null): string {
+  if (sec === undefined || sec === null || Number.isNaN(sec)) return '';
+  const rounded = Math.round(sec);
+  if (rounded < 60) return `${rounded}s`;
+  return `${(sec / 60).toFixed(1)}m`;
 }
 
 async function switchProfile(profile: 'balance' | 'quality') {
@@ -1011,6 +1044,8 @@ function renderBenchmarksTab(s: PresetState): string {
     )
     .join('');
 
+  const hasViol = panel.points.some((p) => p.violations != null);
+
   const barsHtml = panel.points
     .map((pt) => {
       const pct = Math.max(
@@ -1028,6 +1063,7 @@ function renderBenchmarksTab(s: PresetState): string {
             ? 'bar-hydro'
             : 'bar-carbon'
         : 'bar-dom';
+      const timeStr = formatTime(pt.seconds);
       return `
         <div class="bench-row ${isExcluded ? 'bench-excluded' : ''}">
           <div class="bench-label">
@@ -1044,10 +1080,17 @@ function renderBenchmarksTab(s: PresetState): string {
           <div class="bench-val">
             <strong>${formatScore(pt.quality, panel.unit)}</strong>
             <span class="bench-cost">${formatCost(pt.usd_per_task)}</span>
+            ${timeStr ? `<span class="bench-time">${esc(timeStr)}</span>` : ''}
+            ${pt.violations != null ? `<span class="bench-viol">${esc(t.violUnit(pt.violations))}</span>` : ''}
           </div>
         </div>`;
     })
     .join('');
+
+  const formulaBar =
+    panel.v080?.balance && panel.v080?.quality
+      ? `<div class="bench-formula">${t.benchFormula(panel.v080.balance, panel.v080.quality)}</div>`
+      : '';
 
   return `
     <div class="takeaways-grid">${takeawaysHtml}</div>
@@ -1057,7 +1100,8 @@ function renderBenchmarksTab(s: PresetState): string {
         <span><strong>${esc(panel.label)}</strong> <span class="muted-note">(${esc(panel.unit)})</span></span>
         <span class="muted-note">${esc(t.benchFooter)}</span>
       </div>
-      <div class="bench-list">${barsHtml}</div>
+      ${formulaBar}
+      <div class="bench-list ${hasViol ? 'has-viol' : ''}">${barsHtml}</div>
     </div>`;
 }
 

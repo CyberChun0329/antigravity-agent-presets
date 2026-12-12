@@ -1,0 +1,29 @@
+tier,id,task,main,n,initial,status,margin,linear,worker_pool_pick,reviewed,by_panel
+balance,03,Document synthesis (stated facts),gdp-pdf,8,Hydrogen/M / Neon/H,tie,0.000000,Hydrogen/M / Neon/H,Hydrogen/M / Neon/H,Hydrogen/M,gdp-pdf=Hydrogen/M / Neon/H | mlcr-aa=Hydrogen/H
+balance,04,Single-path trace & fixed-reference review,terminalbench-4-1,8,Hydrogen/H,conditional,0.030134,Hydrogen/H,Hydrogen/H,Hydrogen/H,terminalbench-4-1=Hydrogen/H | mlcr-aa=Hydrogen/H
+balance,05,Settled writing & editing,aa-briefcase,8,Hydrogen/H,conditional,0.036505,Hydrogen/H,Hydrogen/H,Hydrogen/H,aa-briefcase=Hydrogen/H | briefcase-presentation=Neon/M | briefcase-rubric=Hydrogen/H
+balance,06,"Build, test, ABI & verification gates",terminalbench-4-1,8,Hydrogen/H,conditional,0.030134,Hydrogen/H,Hydrogen/H,Hydrogen/H,terminalbench-4-1=Hydrogen/H | terminalbench-4-0=Hydrogen/H
+balance,07,Ordinary single-component feature/fix/refactor,frontiercode-2-0,8,Neon/M,conditional,0.044597,Neon/H,Neon/M,Neon/M,frontiercode-2-0=Neon/M | artificial-analysis-intelligence-index=Neon/M
+balance,08,State- or permission-constrained workflows,automation-strict,8,Neon/M,conditional,0.246542,Neon/M,Neon/M,Neon/M,automation-strict=Neon/M | automationbench-aa=Neon/M
+balance,09,Evidence & rule judgment; independent blind review,omniscience,8,Neon/M,conditional,0.078554,Neon/M,Neon/M,Neon/M,omniscience=Neon/M | IDX:Engineering Index=Neon/M | IDX:Legal Index=Neon/M | IDX:Finance & Accounting Index=Neon/M
+balance,10,Conflicting-record or multi-component reconstruction,mlcr-aa,8,Hydrogen/H,conditional,0.143889,Hydrogen/H,Hydrogen/H,Neon/M,mlcr-aa=Hydrogen/H | gdp-pdf=Hydrogen/M / Neon/H | omniscience=Neon/M
+balance,11,Terminal-led environment recovery,terminalbench-4-1,8,Hydrogen/H,conditional,0.030134,Hydrogen/H,Hydrogen/H,Hydrogen/H,terminalbench-4-1=Hydrogen/H | terminalbench-4-0=Hydrogen/H
+balance,12,Non-terminal exploratory workflows; editable/visual deliverables,briefcase-presentation automation-strict,8,Neon/M,conditional,0.193208,Neon/M,Neon/M,Neon/M,briefcase-presentation=Neon/M | automation-strict=Neon/M | aa-briefcase=Hydrogen/H | mka=Neon/H
+balance,13,Demanding cross-component E2E integration,frontiercode-2-0,8,Neon/M,conditional,0.044597,Neon/H,Neon/M,Neon/H,frontiercode-2-0=Neon/M | terminalbench-4-1=Hydrogen/H | IDX:Engineering Index=Neon/M
+balance,14,Scientific computation & numerical validation,terminal-bench-science,8,Neon/M,conditional,0.219957,Neon/M,Neon/M,Neon/M,terminal-bench-science=Neon/M | hle-diamond=Neon/M
+balance,15,Hard fixed-answer reasoning (independent solving),hle-diamond,8,Neon/M,conditional,0.240210,Neon/M,Neon/M,Neon/M,hle-diamond=Neon/M | omniscience=Neon/M
+balance,16,Offline research physics (CritPt-like tools),critpt-v2,8,Hydrogen/X,conditional,0.260226,Carbon/M / Hydrogen/M,Hydrogen/H / Hydrogen/M,Hydrogen/M,critpt-v2=Hydrogen/X | critpt-v2-hard=Hydrogen/X
+quality,03,Document synthesis (stated facts),gdp-pdf,8,Neon/H,conditional,0.500000,Neon/H,Neon/H,Neon/H,gdp-pdf=Neon/H | mlcr-aa=Hydrogen/H
+quality,04,Single-path trace & fixed-reference review,terminalbench-4-1,8,Hydrogen/H,conditional,0.022534,Neon/H,Hydrogen/H,Hydrogen/H,terminalbench-4-1=Hydrogen/H | mlcr-aa=Hydrogen/H
+quality,05,Settled writing & editing,aa-briefcase,8,Neon/M,conditional,0.003159,Neon/X,Hydrogen/H,Hydrogen/H,aa-briefcase=Neon/M | briefcase-presentation=Neon/M | briefcase-rubric=Hydrogen/X
+quality,06,"Build, test, ABI & verification gates",terminalbench-4-1,8,Hydrogen/H,conditional,0.022534,Neon/H,Hydrogen/H,Hydrogen/H,terminalbench-4-1=Hydrogen/H | terminalbench-4-0=Neon/M
+quality,07,Ordinary single-component feature/fix/refactor,frontiercode-2-0,8,Neon/H,conditional,0.139913,Neon/H,Neon/M,Neon/M,frontiercode-2-0=Neon/H | artificial-analysis-intelligence-index=Neon/M
+quality,08,State- or permission-constrained workflows,automation-strict,8,Neon/M,conditional,0.115093,Neon/H,Neon/M,Neon/H,automation-strict=Neon/M | automationbench-aa=Neon/M
+quality,09,Evidence & rule judgment; independent blind review,omniscience,8,Neon/M,conditional,0.001692,Neon/H,Neon/M,Neon/H,omniscience=Neon/M | IDX:Engineering Index=Neon/M | IDX:Legal Index=Neon/M | IDX:Finance & Accounting Index=Neon/M
+quality,10,Conflicting-record or multi-component reconstruction,mlcr-aa,8,Hydrogen/H,conditional,0.003917,Neon/M,Hydrogen/H,Neon/H,mlcr-aa=Hydrogen/H | gdp-pdf=Neon/H | omniscience=Neon/M
+quality,11,Terminal-led environment recovery,terminalbench-4-1,8,Hydrogen/H,conditional,0.022534,Neon/H,Hydrogen/H,Neon/H,terminalbench-4-1=Hydrogen/H | terminalbench-4-0=Neon/M
+quality,12,Non-terminal exploratory workflows; editable/visual deliverables,briefcase-presentation automation-strict,8,Neon/M,conditional,0.110598,Neon/H,Neon/M,Neon/H,briefcase-presentation=Neon/M | automation-strict=Neon/M | aa-briefcase=Neon/M | mka=Neon/H
+quality,13,Demanding cross-component E2E integration,frontiercode-2-0,8,Neon/H,conditional,0.139913,Neon/H,Neon/M,Neon/H,frontiercode-2-0=Neon/H | terminalbench-4-1=Hydrogen/H | IDX:Engineering Index=Neon/M
+quality,14,Scientific computation & numerical validation,terminal-bench-science,8,Neon/M,conditional,0.115641,Neon/H,Neon/M,Neon/H,terminal-bench-science=Neon/M | hle-diamond=Neon/M
+quality,15,Hard fixed-answer reasoning (independent solving),hle-diamond,8,Neon/M,conditional,0.074428,Neon/H,Neon/M,Neon/H,hle-diamond=Neon/M | omniscience=Neon/M
+quality,16,Offline research physics (CritPt-like tools),critpt-v2,8,Hydrogen/X,conditional,0.059801,Carbon/M,Hydrogen/H,Hydrogen/M,critpt-v2=Hydrogen/X | critpt-v2-hard=Hydrogen/X

@@ -36,8 +36,8 @@ except ImportError:
 
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
-DEFAULT_PLUGIN_VERSION = "0.7.3.1"
-DEFAULT_UPSTREAM_VERSION = "0.7.3"
+DEFAULT_PLUGIN_VERSION = "0.8.0"
+DEFAULT_UPSTREAM_VERSION = "0.8.0"
 PLUGIN_REPO = "CyberChun0329/antigravity-agent-presets"
 DEFAULT_UPSTREAM_REPO = "CyberChun0329/codex-agent-presets"
 ALLOWED_ARCHIVE_HOSTS = frozenset(
@@ -950,6 +950,11 @@ def load_antigravity_cli_panel(root: Path) -> dict[str, Any] | None:
                 cost = float(row["index_mean_api_usd_per_task"])
             except (KeyError, TypeError, ValueError):
                 continue
+            raw_sec = row.get("index_mean_agent_wall_time_seconds", "")
+            try:
+                seconds = round(float(raw_sec), 1) if raw_sec not in ("", None) else None
+            except ValueError:
+                seconds = None
             raw_points.append(
                 {
                     "pair": f"{family}/{effort}",
@@ -957,6 +962,7 @@ def load_antigravity_cli_panel(root: Path) -> dict[str, Any] | None:
                     "effort": effort,
                     "quality": quality,
                     "usd_per_task": cost,
+                    "seconds": seconds,
                     "pareto": True,
                 }
             )
@@ -978,6 +984,38 @@ def load_antigravity_cli_panel(root: Path) -> dict[str, Any] | None:
     }
 
 
+def _load_v080_picks(root: Path) -> dict[str, dict[str, str]]:
+    sens_path = root / "benchmarks" / "results" / "sensitivity-v0.8.0.csv"
+    picks: dict[str, dict[str, str]] = {}
+    if not sens_path.is_file():
+        return picks
+    with sens_path.open("r", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            panel = row.get("panel", "")
+            tier = row.get("tier", "")
+            pick = row.get("pick", "")
+            if panel and tier in ("balance", "quality") and pick:
+                picks.setdefault(panel, {})[tier] = pick
+    return picks
+
+
+def _load_automation_violations(root: Path) -> dict[str, int]:
+    comp_path = root / "benchmarks" / "data" / "components.csv"
+    violations: dict[str, int] = {}
+    if not comp_path.is_file():
+        return violations
+    with comp_path.open("r", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            pair = row.get("pair", "")
+            raw_v = row.get("automation_violations_total", "")
+            if pair and raw_v:
+                try:
+                    violations[pair] = int(round(float(raw_v)))
+                except ValueError:
+                    pass
+    return violations
+
+
 def load_benchmarks(root: Path) -> list[dict[str, Any]]:
     panels: list[dict[str, Any]] = []
     cli_panel = load_antigravity_cli_panel(root)
@@ -987,6 +1025,8 @@ def load_benchmarks(root: Path) -> list[dict[str, Any]]:
     comp_path = root / "benchmarks" / "results" / "comparisons.csv"
     if not comp_path.is_file():
         return panels
+    v080_picks = _load_v080_picks(root)
+    auto_violations = _load_automation_violations(root)
     by_bench: dict[str, dict[str, Any]] = {}
     with comp_path.open("r", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
@@ -1003,6 +1043,11 @@ def load_benchmarks(root: Path) -> list[dict[str, Any]]:
                 cost = float(raw_cost) if raw_cost not in ("", None) else None
             except ValueError:
                 cost = None
+            raw_sec = row.get("eval_time_per_task_sec", "")
+            try:
+                seconds = round(float(raw_sec), 1) if raw_sec not in ("", None) else None
+            except ValueError:
+                seconds = None
             entry = by_bench.setdefault(
                 slug,
                 {
@@ -1010,27 +1055,32 @@ def load_benchmarks(root: Path) -> list[dict[str, Any]]:
                     "points_map": {},
                 },
             )
-            entry["points_map"][pair] = {
+            pt: dict[str, Any] = {
                 "pair": pair,
                 "model": row.get("model", ""),
                 "effort": row.get("effort", ""),
                 "quality": quality,
                 "usd_per_task": cost,
+                "seconds": seconds,
                 "pareto": str(row.get("pareto_observed_set", "")).lower() == "true",
             }
+            if slug == "automation-strict" and pair in auto_violations:
+                pt["violations"] = auto_violations[pair]
+            entry["points_map"][pair] = pt
     for slug, label in BENCHMARK_PANELS:
         info = by_bench.get(slug)
         if not info:
             continue
         points = [info["points_map"][p] for p in KEY_PAIRS if p in info["points_map"]]
-        panels.append(
-            {
-                "slug": slug,
-                "label": label,
-                "unit": info["unit"],
-                "points": points,
-            }
-        )
+        panel_obj: dict[str, Any] = {
+            "slug": slug,
+            "label": label,
+            "unit": info["unit"],
+            "points": points,
+        }
+        if slug in v080_picks:
+            panel_obj["v080"] = v080_picks[slug]
+        panels.append(panel_obj)
     return panels
 
 
@@ -1106,8 +1156,8 @@ def get_tools_list() -> list[dict[str, Any]]:
             "description": (
                 "Open the interactive Gemini 4 Presets panel to switch between Quality "
                 "and Balance profiles, toggle Auto-Swarm Mode, inspect the live decision "
-                "tree, 15-row routing matrix, 8 least-privilege roles, AA Pareto benchmarks, "
-                "and check/apply updates."
+                "tree, 17-row routing matrix, 8 least-privilege roles, AA Pareto benchmarks "
+                "(score, cost, time & violations), and check/apply updates."
             ),
             "inputSchema": {
                 "type": "object",

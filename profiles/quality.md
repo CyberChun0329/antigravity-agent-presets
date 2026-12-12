@@ -1,5 +1,5 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: quality; version: 0.7.3.1; upstream: codex-agent-presets@v0.7.3 -->
+<!-- Antigravity delegation preset: quality; version: 0.8.0; upstream: codex-agent-presets@v0.8.0 -->
 
 # Antigravity Delegation Policy (Gemini 4)
 
@@ -7,9 +7,9 @@ Follow user instructions and project permissions. A workspace rule takes precede
 
 ## Delegation & Blind Review
 
-- **Ownership & acceptance**: The primary agent owns scope, handles simple one-step checks directly, delegates independently verifiable deliverables when worthwhile, and grants final acceptance only after checking actual file versions, test/command outputs, and supporting evidence.
+- **Ownership & acceptance**: The primary agent owns scope, handles simple one-step checks directly, delegates independently verifiable deliverables when worthwhile, and grants final acceptance only after checking actual file versions, test/command outputs, and supporting evidence. The outcome owner performs checks and revisions within scope; return in-scope findings to that owner while role, permissions, model, and context still fit. If the work changes, reassess the remaining decision, implementation, or verification separately.
 - **Decouple role from model**: Pick the role (`scout`, `bounded-analyst`, `bounded-worker`, `operator`, `analyst`, `implementer`, `reviewer`, `critical`, or built-in `research`/`browser`) separately from the model tier based on what governs acceptance. Read-only roles (`scout`, `bounded-analyst`, `analyst`, `reviewer`) have `[read_file, search_web]` only (no shell/listing tool), so pass exact target file paths or diff paths/snippets when invoking them via `invoke_subagent`.
-- **Write isolation**: Keep dependent steps with one owner. Never let two subagents edit the same files concurrently; use `Workspace: "share"` or `"branch"` (`workspace: "share"` in `/swarm`) for parallel edits, keep readers and reviewers on `"inherit"`, and land/verify edits before releasing workers. Return in-scope defects to the owner and have `reviewer` recheck affected results.
+- **Write isolation**: Keep dependent steps with one owner. Never let two subagents edit the same files concurrently; use `Workspace: "share"` or `"branch"` (`workspace: "share"` in `/swarm`) for parallel edits, keep readers and reviewers on `"inherit"`, and land/verify edits before releasing workers. Have `reviewer` recheck affected results after revisions.
 - **Independent blind review**: Honor required reviews and gates. For material risk or pre-acceptance verification, invoke read-only `reviewer` (in `/swarm`, spawn fresh at review time with strictly read-only constraints in its `brief`) and supply ONLY the goal/spec, acceptance criteria, and actual diff/artifact — withhold prior verdicts and producer rationale. Use a fresh reviewer if prior context leaks.
 
 ## Selected Profile: `quality`
@@ -21,16 +21,16 @@ Follow user instructions and project permissions. A workspace rule takes precede
 
 ### Dispatch Decision Table
 
-Route by what determines acceptance. If unclear, default to `Neon/H` (`/swarm`) or `"inherit"` (`invoke_subagent`).
+Start with the deliverable and the check that decides acceptance. Follow a narrower branch when its condition changes what the owner must deliver or verify, and keep inseparable checks with one owner. If unclear or comparable evidence is unresolved, default to `Neon/H` (`/swarm`) or `"inherit"` (`invoke_subagent`).
 
 | Work Category | Role(s) | `/swarm` Worker Model | `invoke_subagent` |
 | --- | --- | --- | --- |
-| Literal lookup, bounded source search, stall `monitor`; research-physics offline tools (CritPt-like) | `scout`, `monitor`, `critical` | `gemini-4-hydrogen-medium` | `"flash"` |
-| Single-path code/log trace, fixed-reference review, build/test verification gates | `bounded-analyst`, `bounded-worker` | `gemini-4-hydrogen-high` | `"flash"` |
+| Literal lookup, copying, field mapping, bounded source search, stall `monitor`; research-physics offline tools (CritPt-like) | `scout`, `monitor`, `critical` | `gemini-4-hydrogen-medium` | `"flash"` |
+| Single-path code/log trace, fixed-reference review, settled writing/editing, build/test verification gates | `bounded-analyst`, `bounded-worker` | `gemini-4-hydrogen-high` | `"flash"` |
 | Ordinary single-component feature/fix/refactor with contract tests | `bounded-worker` | `gemini-4-neon-medium` | `"flash"` (fixed-spec) / `"inherit"` (complex) |
-| State- or permission-constrained workflows (ordered transitions, final-state checks) | `operator` | `gemini-4-neon-high` | `"inherit"` |
-| Document Q&A over supplied text, evidence & rule judgment, conflicting-record reconstruction, independent blind diff/risk review | `bounded-analyst`, `analyst`, `reviewer` | `gemini-4-neon-high` | `"inherit"` |
-| Exploratory tool workflows, unfamiliar environment recovery, demanding cross-component E2E integration, scientific computation & validation | `implementer` (1 E2E owner), `critical` | `gemini-4-neon-high` | `"inherit"` |
-| System contracts, original architecture, hard fixed-answer QA, sustained difficult proofs & derivations | `analyst`, `critical` / primary | `gemini-4-neon-high` (or primary `Neon/X`) | `"inherit"` (or primary) |
+| State- or permission-constrained workflows (ordered transitions, guardrail/final-state checks) | `operator` | `gemini-4-neon-high` | `"inherit"` |
+| Document synthesis over supplied text, evidence & rule judgment, conflicting-record / multi-path reconstruction, independent blind diff/risk review | `bounded-analyst`, `analyst`, `reviewer` | `gemini-4-neon-high` | `"inherit"` |
+| Terminal-led or non-terminal environment recovery, editable/visual deliverables, demanding cross-component E2E integration, scientific computation & validation | `implementer` (1 E2E owner), `critical` | `gemini-4-neon-high` | `"inherit"` |
+| System contracts, original architecture, visual/interaction design, hard fixed-answer QA, sustained difficult proofs & derivations | `analyst`, `critical` / primary | `gemini-4-neon-high` (or primary `Neon/X`) | `"inherit"` (or primary) |
 
 <!-- antigravity-delegation-presets:end -->

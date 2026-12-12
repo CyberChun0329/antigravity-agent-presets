@@ -15,11 +15,15 @@ Offline, reproducible Artificial Analysis (AA) benchmark snapshot captured on **
 | [data/sources.json](data/sources.json) | — | Snapshot date, source URLs, SHA-256 digests of all fetched payloads/API responses, nominal task counts, cost formula, and caveats |
 | [aa-capability-indexes.csv](aa-capability-indexes.csv) | 66 | All 6 AA Capability Indexes × 11 Gemini 4 variants with AA weighted USD/task, sub-scores, Pareto status, and exact `v` intervals |
 | [antigravity-agent-2.1.csv](antigravity-agent-2.1.csv) | 4 | AA Coding Agent Index v2.1 results for the `antigravity-cli` harness (`SWE-Atlas-QnA`, `Terminal-Bench 4.1`, `FrontierCode 2.0`, cost, wall time) |
-| [evaluate.py](evaluate.py) | — | Pure Python standard-library offline evaluator |
+| [evaluate.py](evaluate.py) | — | Pure Python standard-library offline evaluator (Pareto + `v0.8.0` squared-loss & sensitivity replay) |
+| [routing-0.8.0.csv](routing-0.8.0.csv) | 17 | Active `v0.8.0` Gemini 4 routing table (dual control surfaces + AA evidence notes) |
+| [routing-0.7.3.csv](routing-0.7.3.csv) | 15 | Archived `v0.7.3` routing table |
+| [results/selection-v0.8.0.csv](results/selection-v0.8.0.csv) | 28 | `v0.8.0` task-level squared-loss (`dQ² + w × dC²`), linear check, worker-pool pick, and reviewed routes |
+| [results/sensitivity-v0.8.0.csv](results/sensitivity-v0.8.0.csv) | 52 | Per-panel `v0.8.0` squared-loss picks, linear cross-checks, and `skip_anchor` endpoint leave-one-out sensitivity |
 | [results/comparisons.csv](results/comparisons.csv) | 194 | Observed Pareto frontiers and exact `v_min`/`v_max` preference intervals across all 11 Gemini 4 variants |
 | [results/comparisons-no-carbon.csv](results/comparisons-no-carbon.csv) | 143 | Observed Pareto frontiers and exact preference intervals across the 8 Hydrogen + Neon variants |
 | [results/cost-checks.csv](results/cost-checks.csv) | 170 | Verification of reconstructed USD totals & per-task costs against AA reported `evalCost` (`169 match`, `0 mismatch`, `1 unknown`) |
-| [results/summary.json](results/summary.json) | — | Input SHA-256 manifest, cost-check summary, and Pareto frontier lists |
+| [results/summary.json](results/summary.json) | — | Input SHA-256 manifest, cost-check summary, `v0.8.0` selection picks, and Pareto frontier lists |
 
 ## Recompute Offline
 
@@ -29,7 +33,7 @@ From the repository root:
 python3 benchmarks/evaluate.py
 ```
 
-The script uses only the Python standard library, performs no network requests, verifies exact token-to-cost reconstruction against AA's reported `evalCost`, and writes all outputs under `benchmarks/results/`.
+The script uses only the Python standard library, performs no network requests, verifies exact token-to-cost reconstruction against AA's reported `evalCost`, runs the `v0.8.0` normalized squared-loss (`dQ² + w × dC²`) and `skip_anchor` sensitivity replay, asserts `routing-0.8.0.csv` consistency, and writes all outputs under `benchmarks/results/`.
 
 ## Key Empirical Findings (2026-12-10 Snapshot)
 

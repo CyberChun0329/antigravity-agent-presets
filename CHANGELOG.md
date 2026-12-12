@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.0 — 2026-12-12
+
+- Synced with `codex-agent-presets@v0.8.0` (`a48fc72`): added normalized squared-loss (`dQ² + w × dC²`) and `skip_anchor` sensitivity replay in [benchmarks/evaluate.py](benchmarks/evaluate.py).
+- Refined Gemini 4 routing ([routing-0.8.0.csv](benchmarks/routing-0.8.0.csv)): split terminal-led recovery (`Balance` → `Hydrogen/H`, `Quality` keeps `Neon/H`), added settled writing/editing (`Hydrogen/H`) and Balance error-bound escalation, and tightened acceptance-first reassessment rules.
+- Updated the MCP App UI to show per-task average time, `AutomationBench` violations, `v0.8.0` formula picks, and the refreshed decision tree and 17-row routing table.
+
 ## v0.7.3.1 — 2026-12-11
 
 - Added default-ON **Auto-Swarm Mode** ([skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md), [profiles/auto-swarm.md](profiles/auto-swarm.md), UI toggle) to automatically start a swarm on non-trivial engineering tasks while keeping Q&A and small 1–2 file edits in normal chat.

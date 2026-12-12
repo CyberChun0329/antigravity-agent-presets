@@ -2,7 +2,16 @@
 
 [简体中文](EVIDENCE.zh-CN.md)
 
-All numbers below come from the **2026-12-10** Artificial Analysis (AA) offline snapshot in [benchmarks/](benchmarks/README.md), covering all **11 Gemini 4 variants** (`Hydrogen` low/medium/high/xhigh, `Neon` low/medium/high/xhigh, `Carbon` low/medium/high), all **6 AA Capability Indexes**, and **AA Coding Agent Index v2.1** (`antigravity-cli`). Every token-to-cost calculation was independently verified offline (`169/169` exact matches via `python3 benchmarks/evaluate.py`).
+All numbers below come from the **2026-12-10** Artificial Analysis (AA) offline snapshot in [benchmarks/](benchmarks/README.md), covering all **11 Gemini 4 variants** (`Hydrogen` low/medium/high/xhigh, `Neon` low/medium/high/xhigh, `Carbon` low/medium/high), all **6 AA Capability Indexes**, and **AA Coding Agent Index v2.1** (`antigravity-cli`). Every token-to-cost calculation and `v0.8.0` selection replay was independently verified offline (`169/169` exact cost matches, 28 task selection rows, 52 sensitivity rows via `python3 benchmarks/evaluate.py`).
+
+## v0.8.0 Selection Method & Decisions
+
+Aligned with upstream `codex-agent-presets@v0.8.0`, each matched benchmark panel evaluates all **8 non-low Gemini 4 variants** (`Hydrogen/M,H,X`, `Neon/M,H,X`, `Carbon/M,H`, excluding collapsed `low` anchors) by normalizing quality gap `dQ = (Q_H − Q) / (Q_H − Q_L)` and log2 cost gap `dC = log2(C / C_L) / log2(C_H / C_L)`, then minimizing **`dQ² + w × dC²`** (`Balance: w = 1.0`, `Quality: w = 0.5`). Each initial pick is cross-checked against linear loss (`dQ + w × dC`), endpoint leave-one-out sensitivity (`skip_anchor`), guardrail violations, and average per-task time ([selection-v0.8.0.csv](benchmarks/results/selection-v0.8.0.csv) · [sensitivity-v0.8.0.csv](benchmarks/results/sensitivity-v0.8.0.csv)).
+
+- **Mathematical proof of the worker cap**: Across all 8 non-low candidates, **`Neon/xhigh` and `Carbon/medium|high` win 0 of 10 core benchmarks and 0 of 6 AA Capability Indexes** in both Balance and Quality squared-loss replays.
+- **Terminal-led recovery split (`routing-0.8.0.csv` row `11`)**: Separating terminal-led environment recovery from non-terminal exploratory workflows reveals that on `Terminal-Bench 4.1`, **`Hydrogen/high` (`56.1%`, `$2.80`, `11.5 min`) strictly dominates our previous Balance default `Neon/medium` (`55.1%`, `$2.92`, `10.4 min`)** and wins Balance squared/linear loss outright (`0.166` / `0.575`). Balance therefore switches terminal-led recovery to **`Hydrogen/high`**, while Quality keeps **`Neon/high`** (`63.6%`, `$4.92`, `18.6 min`, +7.6 pp, winning linear Quality & `skip_anchor`).
+- **Guardrail-checked operations & error-bound science (`rows 08 & 14`)**: On `AutomationBench Strict`, `Neon/medium` wins squared loss (`53.6%`, `$0.60`, `191` violations), while Quality keeps `Neon/high` (`55.3%`, `$0.94`, `5.2 min`) because it wins linear Quality and achieves the **lowest guardrail violation count** across all 11 variants (`173` events, `0.263/task`, vs `177` for `Neon/xhigh`). On `Terminal-Bench Science`, Balance uses `Neon/medium` (`54.8%`, `$4.93`, `$9.00/pass`) and escalates to `Neon/high` (`65.7%`, `$10.15`, +11.0 pp) when numerical error bounds or stability govern acceptance.
+- **Settled writing/editing (`row 05`) & honest data gaps**: Settled wording/copy-editing routes to `Hydrogen/high` across both profiles (winning Balance squared/linear on `AA-Briefcase`, `$1.73`, `10.3 min`). Codex-only `v0.8.0` splits lacking per-effort Gemini 4 data (`SWE-Atlas-QnA`, `Vals Migration`, `MMMU-Pro`) are **not** extrapolated; multi-path repository Q&A stays with reconstruction until per-effort Gemini 4 rows are published on AA.
 
 ## Official API Pricing & Speed Baseline
 
@@ -50,7 +59,7 @@ Accordingly, both `balance` and `quality` cap `/swarm` workers at `Neon/high` (k
 
 ### 4. Exact Role Split Among the Four Worker Pareto Winners
 - **`Hydrogen/medium`**: Ultra-cheap watchdog (`monitor`), literal lookup (`scout`), and low-budget supplied-text Q&A (`GDP.pdf` **32.8%**, $0.17).
-- **`Hydrogen/high`**: Best low-cost terminal & verification gate (`Terminal-Bench 4.1` **56.1%**, $2.80 — beats both `Hydrogen/xhigh` and `Neon/medium`!) and low-cost MLCR (**27.2%**, $0.099).
+- **`Hydrogen/high`**: Best low-cost terminal, recovery (Balance), settled editing, and verification gate (`Terminal-Bench 4.1` **56.1%**, $2.80, `11.5 min` — strictly dominates both `Hydrogen/xhigh` and `Neon/medium`!) and low-cost MLCR (**27.2%**, $0.099, `0.4 min`).
 - **`Neon/medium`**: High-efficiency mid-tier workhorse — strictly dominates `Hydrogen/high` on FrontierCode 2.0 (**36.9%**, $2.42 vs 36.3%, $2.58), TB-Science (**54.8%**, $4.93 vs 41.4%, $5.27), HLE-Diamond (**63.6%**, $0.28 vs 54.9%, $0.37), and Omniscience (**51.1**, $0.019).
 - **`Neon/high`**: Primary complex worker — FrontierCode 2.0 (**43.3%**, $4.91), Terminal-Bench 4.1 (**63.6%**, $4.92), lowest AutomationBench guardrail violations (**0.263/task**), peak GDP.pdf (**33.4%**, $0.47), and AA-Briefcase (**1631.4 Elo**, 58.2% rubric pass).
 
