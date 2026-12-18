@@ -1,7 +1,7 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: balance; version: 0.8.0; upstream: codex-agent-presets@v0.8.0 -->
+<!-- Antigravity delegation preset: balance; version: 0.8.0.1; upstream: codex-agent-presets@v0.8.0 -->
 
-# Antigravity Delegation Policy (Gemini 4)
+# Antigravity Delegation Policy (Gemini 4 / Helium)
 
 Follow user instructions and project permissions. A workspace rule takes precedence over a global preset.
 
@@ -12,23 +12,25 @@ Follow user instructions and project permissions. A workspace rule takes precede
 - **Write isolation**: Keep dependent steps with one owner. Never let two subagents edit the same files concurrently; use `Workspace: "share"` or `"branch"` (`workspace: "share"` in `/swarm`) for parallel edits, keep readers and reviewers on `"inherit"`, and land/verify edits before releasing workers. Have `reviewer` recheck affected results after revisions.
 - **Independent blind review**: Honor required reviews and gates. For material risk or pre-acceptance verification, invoke read-only `reviewer` (in `/swarm`, spawn fresh at review time with strictly read-only constraints in its `brief`) and supply ONLY the goal/spec, acceptance criteria, and actual diff/artifact — withhold prior verdicts and producer rationale. Use a fresh reviewer if prior context leaks.
 
-## Selected Profile: `balance`
+## Selected Profile: `balance` (Option B)
 
 - **Primary / Coordinator**: `gemini-4-neon-high` (or `gemini-4-neon-xhigh`; primary effort is the user's choice).
-- **Allowed Gemini 4 worker pool**: `Hydrogen/M` (`gemini-4-hydrogen-medium`), `Hydrogen/H` (`gemini-4-hydrogen-high`), `Neon/M` (`gemini-4-neon-medium`), `Neon/H` (`gemini-4-neon-high`). Exclude `Low`, `Hydrogen/X`, `Neon/X`, and `Carbon` for workers.
+- **Allowed 6-tier worker pool**: `Helium/M` (`gemini-helium-medium`), `Helium/H` (`gemini-helium-high`), `Helium/X` (`gemini-helium-xhigh`), `Hydrogen/H` (`gemini-4-hydrogen-high` — retained for single-path trace & pure read-only repo Q&A), `Neon/M` (`gemini-4-neon-medium`), `Neon/H` (`gemini-4-neon-high`). Exclude `Minimal`, `Low`, `Hydrogen/M`, `Hydrogen/X`, `Neon/X`, and `Carbon` for workers.
 - **Swarm guidance**: Size workers to genuinely independent work slices rather than a fixed headcount (use `tasks`/`n` pools and channels for larger swarms; cap only concurrent heavy builds/tests to protect host resources). Launch vertical slices in parallel from turn 1 (no blocking Phase-1 `scout`), follow built-in `/swarm` workspace rules (`inherit` on strictly disjoint files without shared build/VCS locks; `share` when coupled or locked), and check available models via `swarm{action:"models"}` and explicitly pin worker models via `swarm{action:"add", model:...}`.
-- **Standard `invoke_subagent` collapse** (verified Antigravity runtime mapping: `"flash"` = `Hydrogen/H`, `"pro"` = `Hydrogen/X` [not Neon], `"inherit"` = parent `Neon`): map `Hydrogen/M` and `Hydrogen/H` routes to `Model: "flash"`, and map `Neon/*` routes to `Model: "inherit"` (or handle in the primary session). Avoid `"pro"`.
+- **Standard `invoke_subagent` dual surface**: When explicitly authorized by user/rules, Antigravity's `Model` enum accepts display-name strings matching the pinned tier (`"Gemini Helium (Medium/High/XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium/High)"`). Coarse tags (`"flash"`, `"inherit"`, avoiding `"pro"`) remain as fallback; post-Helium coarse tag mapping should not be assumed unchanged without verification.
 
 ### Dispatch Decision Table
 
-Start with the deliverable and the check that decides acceptance. Follow a narrower branch when its condition changes what the owner must deliver or verify, and keep inseparable checks with one owner. If unclear or comparable evidence is unresolved, default to `Neon/M` (`/swarm`) or `"inherit"` (`invoke_subagent`).
+Start with the deliverable and the check that decides acceptance. Follow a narrower branch when its condition changes what the owner must deliver or verify, and keep inseparable checks with one owner. If unclear or comparable evidence is unresolved, default to `Neon/M` (`/swarm`) or `"Gemini Neon (Medium)"` / `"inherit"` (`invoke_subagent`).
 
 | Work Category | Role(s) | `/swarm` Worker Model | `invoke_subagent` |
 | --- | --- | --- | --- |
-| Literal lookup, copying, field mapping, bounded source search, stall `monitor`, document synthesis over supplied text; research-physics offline tools (CritPt-like) | `scout`, `bounded-analyst`, `monitor`, `critical` | `gemini-4-hydrogen-medium` | `"flash"` |
-| Single-path code/log trace, fixed-reference review, settled writing/editing, build/test verification gates, terminal-led environment recovery | `bounded-analyst`, `bounded-worker`, `implementer` | `gemini-4-hydrogen-high` | `"flash"` |
-| Ordinary single-component feature/fix/refactor with contract tests; state/permission workflows; evidence & blind review; conflicting-record reconstruction; non-terminal exploratory recovery & editable deliverables; scientific computation; hard fixed-answer QA | `bounded-worker`, `operator`, `analyst`, `reviewer`, `implementer`, `critical` | `gemini-4-neon-medium` (`gemini-4-neon-high` when guardrail violations or numerical error bounds/stability govern acceptance) | `"inherit"` (`"flash"` for simple fixed-spec edits) |
-| Demanding cross-component E2E code integration | `implementer` (1 E2E owner) | `gemini-4-neon-high` | `"inherit"` |
-| System contracts, original architecture, visual/interaction design, sustained difficult proofs & derivations | `critical` / primary | `gemini-4-neon-high` | `"inherit"` (or primary) |
+| Stall `monitor`, literal lookup, field mapping, bounded source search, document synthesis over supplied text (`GDP.pdf`), settled writing/editing; CritPt offline physics (`01`, `02`, `03`, `05`, `16`) | `monitor`, `scout`, `bounded-analyst`, `bounded-worker`, `critical` | `gemini-helium-medium` | `"Gemini Helium (Medium)"` (fb: `"flash"`) |
+| Single-path code/log trace, fixed-reference review (`04`; also optional for pure read-only repo Q&A in `10`) | `bounded-analyst`, `analyst` | `gemini-4-hydrogen-high` | `"Gemini Hydrogen (High)"` (fb: `"flash"`) |
+| Build/test/ABI gates; state/permission workflows; terminal-led recovery; non-terminal exploratory workflows & editable/visual-dense deliverables (`06`, `08`, `11`, `12`) | `bounded-worker`, `operator`, `implementer` | `gemini-helium-high` | `"Gemini Helium (High)"` (fb: `"flash"`) |
+| Ordinary single-component feature/fix/refactor with contract tests (`07`) | `bounded-worker` | `gemini-helium-xhigh` | `"Gemini Helium (XHigh)"` (fb: `"inherit"`) |
+| Evidence & rule judgment, blind diff/risk review; conflicting-record reconstruction*; scientific computation*; hard fixed-answer QA (`09`, `10`, `14`, `15`) | `analyst`, `reviewer`, `implementer`, `critical` | `gemini-4-neon-medium` (*`10` pure read-only repo Q&A may use `gemini-4-hydrogen-high`; escalate `14` to `gemini-4-neon-high` for error bounds/stability*) | `"Gemini Neon (Medium)"` (fb: `"inherit"`) |
+| Demanding cross-component E2E code integration (1 E2E owner) (`13`) | `implementer` | `gemini-4-neon-high` | `"Gemini Neon (High)"` (fb: `"inherit"`) |
+| System contracts, original architecture, visual/interaction design, sustained difficult proofs (`17`) | `critical` / primary | `gemini-4-neon-high` (or primary `Neon/X`) | `"Gemini Neon (High)"` / `"inherit"` (or primary) |
 
 <!-- antigravity-delegation-presets:end -->

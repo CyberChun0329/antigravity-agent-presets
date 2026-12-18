@@ -36,7 +36,7 @@ except ImportError:
 
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
-DEFAULT_PLUGIN_VERSION = "0.8.0"
+DEFAULT_PLUGIN_VERSION = "0.8.0.1"
 DEFAULT_UPSTREAM_VERSION = "0.8.0"
 PLUGIN_REPO = "CyberChun0329/antigravity-agent-presets"
 DEFAULT_UPSTREAM_REPO = "CyberChun0329/codex-agent-presets"
@@ -65,7 +65,7 @@ MANAGED_DIRS = ("agents", "assets", "benchmarks", "bin", "profiles", "skills", "
 FALLBACK_AUTO_SWARM_BLOCK = """<!-- antigravity-auto-swarm:start -->
 ## Auto-Swarm Mode (Enabled)
 
-- **Default to swarm for non-trivial engineering work**: When no swarm is active and the user did not ask to skip swarm, automatically read the `auto-swarm` skill and start a swarm via the `swarm` tool (applying the active profile's exact Gemini 4 worker pinning above) for any task involving 3+ files, 2+ independent modules/workstreams, multi-step debugging/optimization/auditing, or implementation paired with independent testing or blind review — **before** editing files or starting a long inline investigation (at most 1–2 quick read-only lookups to orient).
+- **Default to swarm for non-trivial engineering work**: When no swarm is active and the user did not ask to skip swarm, automatically read the `auto-swarm` skill and start a swarm via the `swarm` tool (applying the active profile's exact Gemini worker pinning above) for any task involving 3+ files, 2+ independent modules/workstreams, multi-step debugging/optimization/auditing, or implementation paired with independent testing or blind review — **before** editing files or starting a long inline investigation (at most 1–2 quick read-only lookups to orient).
 - **Skip swarm only when clearly exempt**: Pure Q&A or discussion, a 1–2 step read-only lookup, a small edit strictly within 1–2 files needing no separate verification/blind review, or missing requirements that need user clarification first.
 <!-- antigravity-auto-swarm:end -->"""
 
@@ -87,8 +87,8 @@ ROLE_ORDER = [
 BENCHMARK_PANELS = [
     ("frontiercode-2-0", "FrontierCode 2.0"),
     ("terminalbench-4-1", "Terminal-Bench 4.1"),
-    ("artificial-analysis-intelligence-index", "AA Intelligence Index v5"),
-    ("automation-strict", "AutomationBench Strict"),
+    ("artificial-analysis-intelligence-index", "AA Intelligence Index v5.1"),
+    ("automationbench-aa", "AutomationBench v1.5"),
     ("terminal-bench-science", "Terminal-Bench Science"),
     ("gdp-pdf", "GDP.pdf Doc QA"),
     ("mlcr-aa", "AA-MLCR"),
@@ -97,6 +97,9 @@ BENCHMARK_PANELS = [
     ("aa-briefcase", "AA-Briefcase"),
 ]
 KEY_PAIRS = [
+    "Helium/medium",
+    "Helium/high",
+    "Helium/xhigh",
     "Hydrogen/medium",
     "Hydrogen/high",
     "Hydrogen/xhigh",
@@ -908,10 +911,23 @@ def load_roles(root: Path) -> list[dict[str, Any]]:
     return ordered
 
 
-def load_routing(root: Path, upstream_version: str) -> list[dict[str, Any]]:
+def load_routing(
+    root: Path,
+    version: str = DEFAULT_PLUGIN_VERSION,
+    upstream_version: str = DEFAULT_UPSTREAM_VERSION,
+) -> list[dict[str, Any]]:
+    sorted_routing = sorted(
+        (root / "benchmarks").glob("routing-*.csv"),
+        key=lambda p: (
+            parse_version_tuple(p.stem.removeprefix("routing-")) or (0,),
+            p.name,
+        ),
+        reverse=True,
+    )
     candidates = [
+        root / "benchmarks" / f"routing-{version}.csv",
         root / "benchmarks" / f"routing-{upstream_version}.csv",
-        *sorted((root / "benchmarks").glob("routing-*.csv"), reverse=True),
+        *sorted_routing,
     ]
     csv_path = next((p for p in candidates if p.is_file()), None)
     if not csv_path:
@@ -944,7 +960,7 @@ def load_antigravity_cli_panel(root: Path) -> dict[str, Any] | None:
         for row in csv.DictReader(f):
             model = row.get("model", "")
             effort = row.get("effort", "")
-            family = model.replace("gemini-4-", "").capitalize()
+            family = model.replace("gemini-4-", "").replace("gemini-", "").capitalize()
             try:
                 quality = float(row["index_v2_1_score_fraction"])
                 cost = float(row["index_mean_api_usd_per_task"])
@@ -984,10 +1000,15 @@ def load_antigravity_cli_panel(root: Path) -> dict[str, Any] | None:
     }
 
 
-def _load_v080_picks(root: Path) -> dict[str, dict[str, str]]:
-    sens_path = root / "benchmarks" / "results" / "sensitivity-v0.8.0.csv"
+def _load_v080_picks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> dict[str, dict[str, str]]:
+    results_dir = root / "benchmarks" / "results"
+    candidates = [
+        results_dir / f"sensitivity-v{version}.csv",
+        results_dir / "sensitivity-v0.8.0.csv",
+    ]
+    sens_path = next((p for p in candidates if p.is_file()), None)
     picks: dict[str, dict[str, str]] = {}
-    if not sens_path.is_file():
+    if sens_path is None:
         return picks
     with sens_path.open("r", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
@@ -1016,16 +1037,18 @@ def _load_automation_violations(root: Path) -> dict[str, int]:
     return violations
 
 
-def load_benchmarks(root: Path) -> list[dict[str, Any]]:
+def load_benchmarks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> list[dict[str, Any]]:
     panels: list[dict[str, Any]] = []
+    v080_picks = _load_v080_picks(root, version)
     cli_panel = load_antigravity_cli_panel(root)
     if cli_panel:
+        if "CLI:Index" in v080_picks:
+            cli_panel["v080"] = v080_picks["CLI:Index"]
         panels.append(cli_panel)
 
     comp_path = root / "benchmarks" / "results" / "comparisons.csv"
     if not comp_path.is_file():
         return panels
-    v080_picks = _load_v080_picks(root)
     auto_violations = _load_automation_violations(root)
     by_bench: dict[str, dict[str, Any]] = {}
     with comp_path.open("r", encoding="utf-8", newline="") as f:
@@ -1064,11 +1087,15 @@ def load_benchmarks(root: Path) -> list[dict[str, Any]]:
                 "seconds": seconds,
                 "pareto": str(row.get("pareto_observed_set", "")).lower() == "true",
             }
-            if slug == "automation-strict" and pair in auto_violations:
+            if slug in ("automationbench-aa", "automation-strict") and pair in auto_violations:
                 pt["violations"] = auto_violations[pair]
             entry["points_map"][pair] = pt
     for slug, label in BENCHMARK_PANELS:
         info = by_bench.get(slug)
+        if slug == "automationbench-aa" and not info and "automation-strict" in by_bench:
+            slug = "automation-strict"
+            label = "AutomationBench Strict"
+            info = by_bench[slug]
         if not info:
             continue
         points = [info["points_map"][p] for p in KEY_PAIRS if p in info["points_map"]]
@@ -1100,8 +1127,8 @@ def build_state(root: Path, message: str | None = None) -> dict[str, Any]:
         "rulesUri": rules_uri,
         "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "roles": load_roles(root),
-        "routing": load_routing(root, upstream_version),
-        "benchmarks": load_benchmarks(root),
+        "routing": load_routing(root, version, upstream_version),
+        "benchmarks": load_benchmarks(root, version),
     }
     if message:
         state["message"] = message
@@ -1154,10 +1181,11 @@ def get_tools_list() -> list[dict[str, Any]]:
             "name": "open_presets",
             "title": "Gemini 4 Presets",
             "description": (
-                "Open the interactive Gemini 4 Presets panel to switch between Quality "
-                "and Balance profiles, toggle Auto-Swarm Mode, inspect the live decision "
-                "tree, 17-row routing matrix, 8 least-privilege roles, AA Pareto benchmarks "
-                "(score, cost, time & violations), and check/apply updates."
+                "Open the interactive Gemini 4 & Helium Presets panel to switch between Quality "
+                "and Balance profiles (Option B 6-tier pool: Helium/M,H,X + Hydrogen/H + Neon/M,H), "
+                "toggle Auto-Swarm Mode, inspect the live decision tree, 17-row routing matrix, "
+                "8 least-privilege roles, AA Pareto benchmarks (score, cost, time & violations), "
+                "and check/apply updates."
             ),
             "inputSchema": {
                 "type": "object",

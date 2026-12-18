@@ -1,69 +1,63 @@
-# Gemini 4 评测依据与预设设计
+# Gemini 4 / Helium 评测依据与预设设计
 
 [English](EVIDENCE.md)
 
-下文所有数据均取自 [benchmarks/](benchmarks/README.zh-CN.md) 中 **2026-12-10** 的 Artificial Analysis（AA）离线快照，覆盖 **Gemini 4 全部 11 个档位**（Hydrogen `low/medium/high/xhigh`、Neon `low/medium/high/xhigh`、Carbon `low/medium/high`）、**6 大 AA 行业能力指数**，以及 **AA Coding Agent Index v2.1** 中的 `antigravity-cli` 实测行。全部费用与 `v0.8.0` 选型公式均经 `python3 benchmarks/evaluate.py` 离线复算核对（`169/169` 费用完全一致，输出 28 行任务选型与 52 行端点敏感性表）。
+下文所有数据均取自 [benchmarks/](benchmarks/README.zh-CN.md) 中 **2026-12-19** 的 Artificial Analysis（AA）同口径离线快照，覆盖 **16 个 Gemini 变体**（`Helium` minimal/low/medium/high/xhigh、`Hydrogen` low/medium/high/xhigh、`Neon` low/medium/high/xhigh、`Carbon` low/medium/high）、**AutomationBench v1.5**（`300` 题）、刷新口径的 **`gdp-pdf`**，以及 **AA Coding Agent Index v2.1**（`10` 行原生 `antigravity-cli` 实测）。选型复算沿用上游 `codex-agent-presets@v0.8.0` 的归一化平方损失框架（`dQ² + w × dC²`，Balance `w = 1.0`、Quality `w = 0.5`），并交叉核对线性损失、`skip_anchor` 端点留一敏感性、护栏违规数与单题平均耗时（[selection-v0.8.0.1.csv](benchmarks/results/selection-v0.8.0.1.csv) · [sensitivity-v0.8.0.1.csv](benchmarks/results/sensitivity-v0.8.0.1.csv)）。
 
-## v0.8.0 选型数学模型与关键调整
+> [!NOTE]
+> 2026-12-19 快照将 `AutomationBench` 更新至 **v1.5（300 题）**并刷新了各家族 `gdp-pdf` 得分；下文所有横向对比均严格限定在本次同口径快照内，不与 2026-12-10 旧数字混比。
 
-对齐上游 `codex-agent-presets@v0.8.0`，每个评测视图在全部 **8 个非 Low Gemini 4 候选**（`Hydrogen/M,H,X`、`Neon/M,H,X`、`Carbon/M,H`，剔除得分塌陷的 `low` 端点以免扭曲归一化）上计算质量差距 `dQ = (Q_H − Q) / (Q_H − Q_L)` 与对数成本差距 `dC = log2(C / C_L) / log2(C_H / C_L)`，最小化 **`dQ² + w × dC²`**（`Balance: w = 1.0`、`Quality: w = 0.5`），并交叉核对线性损失（`dQ + w × dC`）、端点留一敏感性（`skip_anchor`）、护栏违规事件数与平均单题耗时（[selection-v0.8.0.csv](benchmarks/results/selection-v0.8.0.csv) · [sensitivity-v0.8.0.csv](benchmarks/results/sensitivity-v0.8.0.csv)）。
-
-- **数学验证 Worker 封顶**：在 8 个非 Low 候选中，**`Neon/xhigh` 与 `Carbon/medium|high` 在 Balance 和 Quality 平方损失复算中均赢得 0/10 核心基准与 0/6 行业指数**，直接证明常规 Worker 封顶 `Neon/H` 的合理性。
-- **拆分终端主导环境恢复（`routing-0.8.0.csv` 第 `11` 行）**：借鉴上游 `v0.8.0` 将终端环境恢复从非终端探索操作中拆出后，在 `Terminal-Bench 4.1` 上 **`Hydrogen/high`（56.1%、$2.80、11.5m）在分数与费用上严格支配旧版 Balance 默认的 `Neon/medium`（55.1%、$2.92、10.4m）**，并赢得 Balance 平方/线性损失（`0.166` / `0.575`）；因此 Balance 终端恢复改为 **`Hydrogen/high`**，Quality 保留 **`Neon/high`**（63.6%、$4.92、18.6m，+7.6pp，赢得线性与去端点检验）。
-- **护栏违规与数值误差边界复核（第 `08`、`14` 行）**：`AutomationBench Strict` 上 `Neon/medium` 赢得平方损失（53.6%、$0.60、191 次违规），但 Quality 保留 `Neon/high`（55.3%、$0.94、5.2m）——赢得线性 Quality 且违规事件全家族最低（**173 次 / 0.263 次/题**，低于 `Neon/xhigh` 的 177 次）。`Terminal-Bench Science` 上 Balance 用 `Neon/medium`（54.8%、$4.93、$9.00/次通过），误差界或稳定性决定验收时升 `Neon/high`（65.7%、$10.15、+11.0pp）。
-- **已定主张文字表达（第 `05` 行）与诚实保留缺口**：主张已定的改写润色统一用 `Hydrogen/high`（在 `AA-Briefcase` 上赢得 Balance 平方/线性损失，$1.73、10.3m）；对于 Gemini 4 在 AA 尚缺分档实测的上游 `v0.8.0` 分支（如缺少分档实测的 `SWE-Atlas-QnA`、`Vals Migration`、`MMMU-Pro`），**不作无依据外推**，多路径仓库问答继续沿用重构默认。
-
-## 官方 API 价目与成本结构
+## 官方 API 价目与输出效率
 
 | 模型家族 | 输入（$/1M） | 输出（$/1M） | 缓存命中（$/1M） | 上下文窗口 |
 | --- | ---: | ---: | ---: | ---: |
+| `gemini-helium` | $1.50 | $7.50 | $0.075 | 1,000,000 |
 | `gemini-4-hydrogen` | $1.50 | $7.50 | $0.075 | 1,000,000 |
 | `gemini-4-neon` | $3.00 | $15.00 | $0.150 | 1,000,000 |
 | `gemini-4-carbon` | $4.00 | $20.00 | $0.200 | 1,000,000 |
 
-Neon 的标价仅为 Hydrogen 的 **2 倍**（且比 Carbon 便宜 25%）。由于 Neon 达到同等以上正确率所需的推理 token 远少于 `Hydrogen/xhigh`，**`Neon/medium` 往往以接近甚至低于 `Hydrogen/high` 的单题费用拿到显著更高的得分**。
+Gemini Helium（`2026-12-18` 发布；Antigravity IDE/UI 默认 `High` 思考，而 AA 不带后缀的 `gemini-helium` 默认 slug 对应 `Xhigh`，与 `Hydrogen/xhigh`、`Neon/xhigh` 一致）API 标价与 Hydrogen 完全一致（`$1.50 / $7.50 / $0.075` / 1M）。在编码和 CLI 任务中，Helium 大幅压缩输出 token（`Antigravity CLI`：`Helium/H` `57.9k` vs `Hydrogen/H` `92.8k` = **-38%**，`Helium/X` `82.9k` vs `Hydrogen/X` `199.1k` = **-58%**；`FrontierCode 2.0`：`Helium/X` 输出成本 **-33.8%**），速度提升可达 **2.0 倍**（`FrontierCode 2.0` `6.9m` vs `13.8m`；`HLE-Diamond` `Helium/H` `1.8m` vs `3.6m`）。而在 `GDP.pdf`、`AA-Briefcase` 以及 `Omniscience` 的 `High`/`Xhigh` 档上，Helium 输出反而多于 Hydrogen（`6.90M` vs `5.52M`；`88.12M` vs `63.23M`），但 `Helium/M`（`1.59M`）不到 `Hydrogen/M`（`3.39M`）的一半——这也强化了不作盲目 1:1 替换的理由。
 
-## 支撑两档设计的 4 项核心实证结论
+## 为什么选择 Option B（6 档 Worker 池），而非盲目 1:1 替换
 
-### 1. 为什么两档预设全面排除 `Hydrogen/xhigh`
-在 **10 项核心基准中的 8 项** 以及 **6 项 AA 行业指数中的全部 6 项** 上，`Hydrogen/xhigh` 均严格**跌出 Pareto 前沿**：
-- **AA Intelligence Index v5**：`Neon/medium` 得 **54.91**、单题 **$1.90**，直接高于且便宜 40% 于 `Hydrogen/xhigh` 的 **54.07**、**$3.16**。
-- **Terminal-Bench 4.1**：连 `Hydrogen/high`（**56.1%**，$2.80）都直接反超 `Hydrogen/xhigh`（**55.1%**，$3.66）。
-- **GDP.pdf 全项通过率**：`Hydrogen/medium`（**32.8%**，$0.17）和 `Hydrogen/high`（**30.0%**，$0.20）双双击败 `Hydrogen/xhigh`（**27.6%**，$0.44）。
-- **MLCR 综合**：`Hydrogen/high`（**27.2%**，$0.099）以一半费用领先 `Hydrogen/xhigh`（**21.1%**，$0.19）达 6.1 个百分点。
-- **Terminal-Bench Science**：`Neon/medium`（**54.8%**，$4.93）高出 `Hydrogen/xhigh`（**49.5%**，$8.30）5.3 个百分点且便宜 41%。
-- **HLE-Diamond**：`Neon/medium`（**63.6%**，$0.28）高出 `Hydrogen/xhigh`（**58.8%**，$1.29）4.8 个百分点且便宜 4.6 倍。
-- **Omniscience**：`Neon/medium`（**51.10**，$0.019）高出 `Hydrogen/xhigh`（**46.27**，$0.17）4.83 分且便宜 8.8 倍。
+Option B 启用 **`Helium/M`**、**`Helium/H`**、**`Helium/X`**、**`Hydrogen/H`**、**`Neon/M`**、**`Neon/H`**，排除 `Minimal`、`Low`、`Hydrogen/M`、`Hydrogen/X`、`Neon/X`（仅主对话）及 `Carbon`（仅手动 CritPt 特例）。支撑该划分的 3 条关键非直觉结论如下：
 
-这也是普通对话里必须避开 `invoke_subagent(Model: "pro")` 的核心证据（Antigravity 当前把 `"pro"` 固定映射到了 `gemini-4-hydrogen-tiered-xhigh`）。
+### 1. `Helium/M` 编码骤降——仅限非编码低成本场景
+- **FrontierCode 2.0**：`Helium/M` **23.8%**（`$1.32`、`1.9m`）落后 `Hydrogen/M` **31.5%**（`$0.96`、`3.5m`）达 **-7.8 pp**。
+- **Antigravity CLI v2.1**：`Helium/M` 综合仅 **33.79%**（`FC` `23.8%`、`QA` `30.6%`、`TB` `47.0%`、`$0.63`、`500 s`）。
+- **`Helium/M` 胜出场景**：卡死看门狗 `monitor`（`01`）、字面查找/字段整理（`02`）、已定主张改写（`05`，`AA-Briefcase` **1518.1 Elo** / `1750` 呈现分 / `$0.92` / `5.3m`，远超 `Hydrogen/M` `1295.0 Elo`）、Balance `GDP.pdf`（`03`，**42.0%** / `$0.16` / `0.7m`）及 `CritPt v2` / `Hard`（`16`，**78.6%** / `$0.24` / `1.6m` 与 **62.5%** / `$0.30` / `1.9m`，全面压制 `Hydrogen/M`）。
 
-### 2. 为什么拉全 `Carbon` 后确认常规分工不选 `Carbon`
-拉齐 `Carbon` 全部三档（`low` / `medium` / `high`）后，数据证明 **`Neon` 在软件工程与通用代理任务上全面压制 `Carbon`**：
-- **6 大 AA 行业指数**：`Carbon` **0 次**进入 Pareto 前沿（金融、运营、法律、医疗、工程、经济学全被 `Neon` 支配）。
-- **FrontierCode 2.0**：`Neon/high`（**43.3%**，$4.91）以 41% 的费用领先 `Carbon/high`（**40.6%**，$12.02）2.7 个百分点。
-- **Terminal-Bench Science**：`Neon/high`（**65.7%**，$10.15）以一半费用超过 `Carbon/high`（**64.8%**，$19.97）；`Neon/xhigh` 达 **70.0%**（$18.38）。
-- **AutomationBench 严格通过率与违规次数**：`Neon/high` 严格通过率打平 `Carbon/high`（**55.3%**），违规次数更低（**0.263** vs **0.309 次/题**），费用仅一半（**$0.94** vs **$1.89**）。
-- **MLCR 与 GDP.pdf**：`Neon/high` 为 **28.9%** / **33.4%**，大幅领先 `Carbon/high` 的 **19.4%** / **28.4%**。
-- **AA Coding Agent Index v2.1（`antigravity-cli`）**：`Neon/xhigh` 三项全胜 `Carbon/high` —— **58.64%**（SWE-Atlas-QnA 67.7%、TermBench 4.1 65.2%、FrontierCode 2.0 43.0%，单题 **$6.86**、1,829 秒）vs `Carbon/high` **55.47%**（63.7% / 64.6% / 38.0%，单题 **$9.75**、2,015 秒）。
-- **唯一窄例外（按需手动切换）**：**CritPt v2 / Hard** 离线研究级物理题上，`Carbon/medium` 拿到 **82.3% / 69.0%**（$2.33 / $3.09），打平 `Carbon/high` 且便宜 23%，优于 `Neon`。为这一个窄物理题单开一整套档位没有必要，做这类题时手动选用 `Carbon/medium` 即可。
+### 2. `Helium/Xhigh` 不再被支配（与旧版 `Hydrogen/Xhigh` 截然不同）
+- **FrontierCode 2.0（`07`）**：`Helium/X` 达 **40.2%**（`$3.32`、`6.9m`，比 `Hydrogen/X` `39.0%` / `$4.47` / `13.8m` 快 **2.0 倍**且更便宜）；原生 `Antigravity CLI v2.1` 上达 **39.7%**（100% 缓存命中估算 `$0.95`；CLI 综合均值 `$1.75`、`800 s`）。
+- **AutomationBench v1.5（300 题，`08`）**：`Helium/H`（**80.5%**、`$0.20`、`1.8m`、`102` 次违规）赢下 Balance；`Helium/X`（**85.2%**、`$0.32`、`2.9m`、**`49` 次违规 / `0.163/题`**）赢下 Quality——违规数比 `Neon/H`（`69` 次 / `0.230/题`）**低 29%**，费用仅 64%（`Neon/H` 得分 `87.3%` / `$0.50`，仅在最高完成率压倒成本时升级）。
+- **AA-Briefcase 与 MKA（`12`）**：`Helium/X` 斩获 **`1752.8 Elo`**（`1884` 呈现分、`60.1%` 评分项通过、**`$3.10`**、`15.8m`），以 **46% 的成本领先 `Neon/X`（`1692.5 Elo`、`$6.69`）+60 Elo**，且 `MKA` 达 **`53.8%`**（`$2.11`、`8.1m`）；Balance 选 `Helium/H`（`1652.5 Elo` / `$2.08`）。
+- **Terminal-Bench 4.1（`06`、`11`）**：`Helium/H` 达 **58.1%**（`$2.45`、`7.3m`），击败 `Hydrogen/H`（`56.1%`、`$2.80`、`10.8m`）和 `Neon/M`（`55.1%`、`$2.92`、`8.8m`）；原生 CLI 与 `Hydrogen/H` 打平 **59.1%**（100% 缓存命中 `$1.13` / CLI 均值 `$1.27`）。
 
-### 3. 为什么 `Neon/high` 是 worker 绝对甜点（`quality` 封顶 `Neon/high`）
-worker 从 `Neon/high` 升到 `Neon/xhigh` 边际收益急剧衰减，并在两项任务出现倒退：
-- **FrontierCode 2.0**：仅增 +1.1pp（43.3% → 44.4%），费用涨 **1.76 倍**（$4.91 → $8.65）。
-- **Terminal-Bench 4.1**：仅增 +1.5pp（63.6% → 65.2%），费用涨 **1.36 倍**（$4.92 → $6.70）。
-- **AutomationBench**：严格通过率增 +1.4pp（55.3% → 56.6%），费用涨 **1.55 倍**（$0.94 → $1.45），但防护违规次数反而从 **0.263** 微升到 **0.269 次/题**。
-- **GDP.pdf**：**直接倒退 -5.4pp**（33.4% → 28.0%），费用反而涨 **1.87 倍**（$0.47 → $0.87）。
-- **Omniscience**：仅增 +1.0 分（53.77 → 54.77），费用暴涨 **8.3 倍**（$0.047 → $0.395）。
+### 3. Helium 的两项实测短板——保留 `Hydrogen/H` 与 `Neon/M–H`
+- **只读仓库问答（`SWE-Atlas-QnA`，`04` & `10`）**：原生 `Antigravity CLI v2.1` 上 `Helium/H`（**46.0%**）与 `Helium/X`（**50.8%**）分别落后 **`Hydrogen/H`（`54.6%`）** 达 **-8.6 pp / -3.8 pp**，而 `Neon/H` 达 **59.4%**（`Neon/X` **67.7%**）。因此 Option B 保留 `Hydrogen/H` 专责单路径追踪/对照参照复核（`04`）及 Balance 纯只读仓库问答可选项（`10`）。
+- **知识幻觉与 `GDP.pdf` 中高档回退（`03` & `09`）**：`Omniscience` 上 Helium 幻觉率 **15.8–19.9%**（`Helium/M` `43.5` / `19.9%`、`Helium/H` `46.5` / `15.8%`、`Helium/X` `48.0` / `18.1%`），显著高于 **`Hydrogen/H` `8.7%`**（`43.7`）与 **`Neon/H` `13.9%`**（`53.8` / `$0.047`；`Neon/M` `51.1` / `16.2%` / `$0.019`）。刷新口径的 `GDP.pdf` 上，`Helium/H`（**36.4%**）和 `Helium/X`（**37.4%**）相对 `Helium/M`（`42.0%`）回退 **-5.6 pp / -4.6 pp**，因此 Quality `03` 走 **`Neon/M`（`43.2%`、`$0.35`、`1.7m`）**。
+- **`Neon/M–H` 仍具决定性优势的场景（`13`、`14`、`15`、`17`）**：
+  - **困难端到端集成（`13`）**：`Neon/H` 领跑 II `FC2.0`（**43.3%**、`$4.91`）及原生 CLI（**55.16%**、`FC` `41.4%`、`TB` `64.6%`、`$4.10`）。
+  - **科学计算（`14`）**：`TB-Science` `Neon/M`（**54.8%**、`$4.93`、`16.1m`）与 `Neon/H`（**65.7%**、`$10.15`、`28.2m`）领先 `Helium/H`（`50.0%`、`$6.09`）与 `Helium/X`（`59.0%`、`$10.83`）。
+  - **困难固定答案推理（`15`）**：`HLE-Diamond` 上，`Neon/H`（**68.4%**、`$0.74`、`5.7m`）严格支配 `Helium/X`（`64.7%`、`$1.35`）；`Neon/M`（**63.6%**、`$0.28`、`2.3m`）以 `+$0.05` 领先位于 Pareto 前沿的 `Helium/H`（`57.1%`、`$0.23`）达 **+6.5 pp**，并赢得 Balance（Quality 选 `Neon/H`）。
+- **`Carbon` 与 `Neon/X` Worker 封顶**：`Carbon` 在软件工程与代理任务上仍全面落后（`FC2.0` `40.6%`/`$12.02`、`AutomationBench v1.5` `77.5%`/`144` 次违规、CLI `55.47%`/`$9.75`）；`Carbon/M`（`CritPt v2 / Hard` `82.3% / 69.0%`）保持手动特例。`Neon/X` 仍仅作主对话/Coordinator。
 
-因此 `balance` 与 `quality` 两档均将 `/swarm` worker 封顶在 `Neon/high`（`quality` 主对话 / Coordinator 保留 `Neon/xhigh`，`balance` 以 `Neon/medium` 为 worker 主力），无需再为凑数保留 `economy` 或 `extra-quality`。
+## Antigravity CLI v2.1 全量实测（全部 10 行，`2026-12-19`）
 
-### 4. 四个 Pareto 胜者 worker 的精确分工边界
-- **`Hydrogen/medium`**：极低成本看门狗（`monitor`）、字面查找（`scout`）与低预算文档明示事实问答（GDP.pdf **32.8%**，$0.17）。
-- **`Hydrogen/high`**：终端执行、Balance 档终端环境恢复、已定主张文字改写与验证门禁首选（Terminal-Bench 4.1 **56.1%**，$2.80，11.5m，同时严格支配 `Hydrogen/xhigh` 和 `Neon/medium`）及低成本 MLCR（**27.2%**，$0.099，0.4m）。
-- **`Neon/medium`**：中段性价比黑马——在 FrontierCode 2.0（**36.9%** / $2.42 vs 36.3% / $2.58）、TB-Science（**54.8%** / $4.93 vs 41.4% / $5.27）、HLE-Diamond（**63.6%** / $0.28 vs 54.9% / $0.37）和 Omniscience（**51.1** / $0.019）上严格支配 `Hydrogen/high`。
-- **`Neon/high`**：复杂任务主力——FrontierCode 2.0（**43.3%** / $4.91）、Terminal-Bench 4.1（**63.6%** / $4.92）、AutomationBench 最低违规（**0.263 次/题**）、GDP.pdf 最高分（**33.4%** / $0.47）与 AA-Briefcase（**1631.4 Elo**、58.2% 评分项通过率）。
+| 模型 | 默认 | 综合指数 | `FC 2.0` | `SWE-Atlas-QnA` | `TB v4` | 单题均价 | 单题耗时 | 输出 Token |
+| --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Gemini 4 Neon (Xhigh)` | 是 | **58.64%** | 43.0% | 67.7% | 65.2% | $6.86 | 1,829 s | 125.6k |
+| `Gemini 4 Carbon (High)` | 否 | 55.47% | 38.0% | 63.7% | 64.6% | $9.75 | 2,015 s | 120.5k |
+| `Gemini 4 Neon (High)` | 否 | 55.16% | 41.4% | 59.4% | 64.6% | $4.10 | 1,406 s | 79.9k |
+| `Gemini 4 Hydrogen (Xhigh)` | 是 | 52.32% | 36.6% | 60.2% | 60.1% | $4.45 | 1,926 s | 199.1k |
+| `Gemini 4 Hydrogen (High)` | 否 | 50.41% | 37.6% | **54.6%** | 59.1% | $2.24 | 1,186 s | 92.8k |
+| `Gemini Helium (Xhigh)` | 是 | 49.69% | **39.7%** | 50.8% | 58.6% | $1.75 | **800 s** | 82.9k |
+| `Gemini Helium (High)` | 否 | 46.71% | 35.1% | 46.0% | **59.1%** | $1.27 | **803 s** | 57.9k |
+| `Gemini 4 Argon (High)` | 否 | 45.50% | 24.8% | 55.1% | 56.6% | $9.46 | 2,264 s | 126.9k |
+| `Gemini Helium (Medium)` | 否 | 33.79% | 23.8% | 30.6% | 47.0% | $0.63 | 500 s | 29.5k |
+| `Gemini Helium (Low)` | 否 | 13.77% | 8.6% | 19.1% | 13.6% | $0.22 | 232 s | 11.6k |
 
 ## Antigravity 运行环境限制说明
-- AA 费用按标准 API 费率与评测框架估算，不等同于 Antigravity 订阅配额扣减，但各档位之间的 token 倍数与耗时差异对配额和速度仍有直接指导意义。
-- AA Coding Agent Index v2.1 目前仅收录 `antigravity-cli` 默认档位（`Neon/xhigh`、`Hydrogen/xhigh`、`Carbon/high`、`Argon/high`），尚未公布 `Neon/high` 等非默认档位。
-- 在非 swarm 的普通 `invoke_subagent` 中，受粗枚举限制，主对话开 `Neon/xhigh` 时无法直接指派 `Neon/medium` 或 `Neon/high`；需要精确按档分派时应直接使用 `/swarm`。
+- AA 费用按标准 API 费率与评测框架估算，不等同于 Antigravity 订阅配额扣减，但各档位之间的 token、耗时与成本比例对配额和延迟仍有直接指导意义。
+- `invoke_subagent` 现已在用户或规则明确授权时支持显式显示名（`"Gemini Helium (Medium/High/XHigh)"`、`"Gemini Hydrogen (High)"`、`"Gemini Neon (Medium/High)"`）；粗枚举兜底标签（`"flash"`、`"inherit"`，避开 `"pro"`）在 Helium 上线后不应在未经复测时假设映射不变。
+- 需要多切片并行、工作区隔离或独立只读盲审时，优先使用 `/swarm`。

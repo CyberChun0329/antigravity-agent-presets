@@ -1,0 +1,65 @@
+tier,weight,panel,n,low_anchor,high_anchor,pick,status,margin,linear,worker_pool_pick,skip_anchor
+balance,1,artificial-analysis-intelligence-index,11,Hydrogen/M,Neon/X,Neon/M,conditional,0.041528,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,frontiercode-2-0,11,Hydrogen/M,Neon/X,Helium/X,conditional,0.088181,Neon/H,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,terminalbench-4-1,11,Helium/M,Carbon/H,Helium/H,conditional,0.096382,Helium/H,Helium/H,Helium/M→Helium/H / Carbon/H→Helium/H
+balance,1,terminalbench-4-0,8,Hydrogen/M,Carbon/H,Hydrogen/H,conditional,0.006670,Hydrogen/H,Neon/M,Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H
+balance,1,terminal-bench-science,11,Helium/M,Neon/X,Neon/M,conditional,0.200455,Neon/M,Neon/M,Helium/M→Neon/M / Neon/X→Neon/M
+balance,1,automationbench-aa,11,Hydrogen/M,Neon/X,Helium/H,conditional,0.059186,Helium/H,Helium/H,Hydrogen/M→Helium/H / Neon/X→Helium/H
+balance,1,gdp-pdf,11,Hydrogen/M,Neon/M,Helium/M,conditional,0.223980,Hydrogen/M / Neon/M,Helium/M / Neon/M,Hydrogen/M→Helium/M / Neon/M / Neon/M→Helium/M / Hydrogen/M
+balance,1,mlcr-aa,8,Hydrogen/M,Neon/X,Hydrogen/H,conditional,0.143889,Hydrogen/H,Hydrogen/H / Neon/M,Hydrogen/M→Neon/M / Neon/X→Hydrogen/H
+balance,1,aa-briefcase,11,Hydrogen/M,Helium/X,Helium/M,conditional,0.293979,Helium/M,Helium/H,Hydrogen/M→Helium/H / Helium/X→Helium/M
+balance,1,briefcase-presentation,11,Hydrogen/M,Helium/X,Helium/M,conditional,0.430242,Helium/M,Helium/H,Hydrogen/M→Helium/H / Helium/X→Helium/M
+balance,1,briefcase-analytical,11,Hydrogen/M,Helium/X,Helium/M,conditional,0.249232,Helium/M,Helium/H,Hydrogen/M→Helium/H / Helium/X→Helium/M
+balance,1,briefcase-rubric,11,Hydrogen/M,Carbon/M,Helium/H,conditional,0.010879,Helium/X,Hydrogen/H,Hydrogen/M→Helium/X / Carbon/M→Helium/H
+balance,1,omniscience,11,Helium/M,Neon/X,Neon/M,conditional,0.074525,Neon/H,Neon/M,Helium/M→Neon/M / Neon/X→Neon/M
+balance,1,omniscience-accuracy,11,Helium/M,Neon/X,Neon/M,conditional,0.081148,Neon/M,Neon/M,Helium/M→Neon/M / Neon/X→Neon/M
+balance,1,hle-diamond,11,Helium/M,Neon/X,Neon/M,conditional,0.157777,Neon/M,Neon/M,Helium/M→Neon/M / Neon/X→Neon/M
+balance,1,critpt-v2,11,Helium/M,Carbon/M,Hydrogen/X,conditional,0.085984,Carbon/M / Helium/M,Helium/H / Helium/M,Helium/M→Helium/H / Carbon/M→Hydrogen/X
+balance,1,critpt-v2-hard,11,Helium/M,Carbon/M,Hydrogen/X,conditional,0.099568,Carbon/M / Helium/M,Helium/H / Helium/M,Helium/M→Helium/H / Carbon/M→Hydrogen/X
+balance,1,healthbench,6,Hydrogen/M,Hydrogen/M,Hydrogen/M,conditional,2.000000,Hydrogen/M,Hydrogen/H,
+balance,1,mka,5,Neon/M,Neon/X,Helium/X,conditional,0.189185,Helium/X,Helium/X,Neon/M→Neon/H / Neon/X→Helium/X
+balance,1,CLI:Index,8,Helium/M,Neon/X,Helium/X,conditional,0.004716,Helium/H,Helium/H,Helium/M→Neon/H / Neon/X→Helium/X
+balance,1,CLI:FC@cache=1,8,Helium/M,Neon/X,Helium/X,conditional,0.098009,Helium/X,Helium/X,Helium/M→Helium/X / Neon/X→Helium/X
+balance,1,CLI:FC@cache=0,8,Helium/M,Neon/X,Helium/X,conditional,0.114935,Helium/X,Helium/X,Helium/M→Helium/X / Neon/X→Helium/X
+balance,1,CLI:QA@cache=1,8,Helium/M,Neon/X,Hydrogen/H,conditional,0.013037,Hydrogen/H,Helium/H,Helium/M→Hydrogen/H / Neon/X→Hydrogen/H
+balance,1,CLI:QA@cache=0,8,Helium/M,Neon/X,Helium/X,conditional,0.003259,Helium/H,Helium/H,Helium/M→Hydrogen/H / Neon/X→Helium/X
+balance,1,CLI:TB@cache=1,8,Helium/M,Neon/X,Helium/H,conditional,0.149085,Helium/H,Helium/H,Helium/M→Neon/H / Neon/X→Helium/H
+balance,1,CLI:TB@cache=0,8,Helium/M,Neon/X,Helium/H,conditional,0.135324,Helium/H,Helium/H,Helium/M→Neon/H / Neon/X→Helium/H
+balance,1,IDX:Finance & Accounting Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.226041,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,IDX:Strategy & Operations Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.241075,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,IDX:Legal Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.260433,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,IDX:Healthcare & Medical Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.151045,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+balance,1,IDX:Engineering Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.181221,Neon/M,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+balance,1,IDX:Economics Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.240125,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+quality,0.5,artificial-analysis-intelligence-index,11,Hydrogen/M,Neon/X,Neon/M,conditional,0.032421,Neon/H,Neon/M,Hydrogen/M→Helium/X / Neon/X→Neon/M
+quality,0.5,frontiercode-2-0,11,Hydrogen/M,Neon/X,Helium/X,conditional,0.015903,Neon/H,Neon/M,Hydrogen/M→Helium/X / Neon/X→Helium/X
+quality,0.5,terminalbench-4-1,11,Helium/M,Carbon/H,Helium/H,conditional,0.030679,Neon/H,Helium/H,Helium/M→Helium/H / Carbon/H→Helium/H
+quality,0.5,terminalbench-4-0,8,Hydrogen/M,Carbon/H,Neon/M,conditional,0.000930,Neon/H,Neon/H,Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H
+quality,0.5,terminal-bench-science,11,Helium/M,Neon/X,Neon/M,conditional,0.039697,Neon/H,Neon/M,Helium/M→Neon/M / Neon/X→Neon/M
+quality,0.5,automationbench-aa,11,Hydrogen/M,Neon/X,Helium/X,conditional,0.028467,Helium/X,Helium/H,Hydrogen/M→Helium/X / Neon/X→Helium/H
+quality,0.5,gdp-pdf,11,Hydrogen/M,Neon/M,Neon/M,conditional,0.255357,Neon/M,Neon/M,Hydrogen/M→Neon/M
+quality,0.5,mlcr-aa,8,Hydrogen/M,Neon/X,Hydrogen/H,conditional,0.003917,Neon/M,Neon/M,Hydrogen/M→Neon/M / Neon/X→Hydrogen/H
+quality,0.5,aa-briefcase,11,Hydrogen/M,Helium/X,Helium/M,conditional,0.039611,Helium/X,Helium/H,Hydrogen/M→Helium/H / Helium/X→Helium/H
+quality,0.5,briefcase-presentation,11,Hydrogen/M,Helium/X,Helium/M,conditional,0.175875,Helium/M,Helium/H,Hydrogen/M→Helium/H / Helium/X→Helium/M
+quality,0.5,briefcase-analytical,11,Hydrogen/M,Helium/X,Helium/H,conditional,0.005135,Helium/X,Helium/H,Hydrogen/M→Helium/H / Helium/X→Helium/H
+quality,0.5,briefcase-rubric,11,Hydrogen/M,Carbon/M,Helium/X,conditional,0.064987,Helium/X,Helium/H,Hydrogen/M→Helium/X / Carbon/M→Helium/X
+quality,0.5,omniscience,11,Helium/M,Neon/X,Neon/H,conditional,0.011756,Neon/H,Neon/M,Helium/M→Neon/M / Neon/X→Neon/M
+quality,0.5,omniscience-accuracy,11,Helium/M,Neon/X,Neon/H,conditional,0.005133,Neon/H,Neon/M,Helium/M→Neon/M / Neon/X→Neon/M
+quality,0.5,hle-diamond,11,Helium/M,Neon/X,Neon/M,conditional,0.087800,Neon/H,Neon/M,Helium/M→Neon/M / Neon/X→Neon/M
+quality,0.5,critpt-v2,11,Helium/M,Carbon/M,Carbon/M,conditional,0.029007,Carbon/M,Helium/H,Helium/M→Hydrogen/X
+quality,0.5,critpt-v2-hard,11,Helium/M,Carbon/M,Carbon/M,conditional,0.026839,Carbon/M,Helium/H,Helium/M→Hydrogen/X
+quality,0.5,healthbench,6,Hydrogen/M,Hydrogen/M,Hydrogen/M,conditional,1.500000,Hydrogen/M,Hydrogen/H,
+quality,0.5,mka,5,Neon/M,Neon/X,Helium/X,conditional,0.036732,Neon/X,Helium/X,Neon/M→Neon/X / Neon/X→Helium/X
+quality,0.5,CLI:Index,8,Helium/M,Neon/X,Helium/X,conditional,0.030344,Neon/X,Helium/X,Helium/M→Neon/H / Neon/X→Helium/X
+quality,0.5,CLI:FC@cache=1,8,Helium/M,Neon/X,Helium/X,conditional,0.118992,Helium/X,Helium/X,Helium/M→Helium/X / Neon/X→Helium/X
+quality,0.5,CLI:FC@cache=0,8,Helium/M,Neon/X,Helium/X,conditional,0.127455,Helium/X,Helium/X,Helium/M→Helium/X / Neon/X→Helium/X
+quality,0.5,CLI:QA@cache=1,8,Helium/M,Neon/X,Hydrogen/H,conditional,0.052709,Neon/X,Hydrogen/H,Helium/M→Neon/H / Neon/X→Hydrogen/H
+quality,0.5,CLI:QA@cache=0,8,Helium/M,Neon/X,Hydrogen/H,conditional,0.013497,Neon/X,Helium/X,Helium/M→Neon/H / Neon/X→Hydrogen/H
+quality,0.5,CLI:TB@cache=1,8,Helium/M,Neon/X,Helium/H,conditional,0.074542,Neon/H,Helium/H,Helium/M→Neon/H / Neon/X→Helium/H
+quality,0.5,CLI:TB@cache=0,8,Helium/M,Neon/X,Helium/H,conditional,0.067662,Neon/H,Helium/H,Helium/M→Neon/H / Neon/X→Helium/H
+quality,0.5,IDX:Finance & Accounting Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.063711,Neon/X,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,IDX:Strategy & Operations Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.064607,Neon/X,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,IDX:Legal Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.088246,Neon/H,Neon/M,Hydrogen/M→Neon/M / Neon/X→Neon/M
+quality,0.5,IDX:Healthcare & Medical Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.069096,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,IDX:Engineering Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.084427,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M
+quality,0.5,IDX:Economics Index,8,Hydrogen/M,Neon/X,Neon/M,conditional,0.064864,Neon/H,Neon/M,Hydrogen/M→Neon/H / Neon/X→Neon/M

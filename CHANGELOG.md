@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.0.1 — 2026-12-19
+
+- Adopted **Gemini Helium** via **Option B (6-tier worker pool)** — `Helium/M,H,X`, `Hydrogen/H` (trace/repo Q&A specialist), and `Neon/M,H` — grounded in the refreshed 2026-12-19 AA snapshot (`AutomationBench v1.5` 300 tasks, refreshed `gdp-pdf`, 10-row `Antigravity CLI v2.1`); upstream methodology stays at `codex-agent-presets@v0.8.0` (`a48fc72`).
+- Updated 17-row routing ([routing-0.8.0.1.csv](benchmarks/routing-0.8.0.1.csv)): `Helium/M` (monitor/lookup/settled writing/CritPt/Bal `GDP.pdf`), `Helium/H` (gates, Bal ops/terminal/artifacts), `Helium/X` (single-comp coding, Qual ops/artifacts), `Hydrogen/H` (single-path trace & Bal repo Q&A), `Neon/M` (Qual `GDP.pdf`, Bal review/reconstruction/science/HLE), and `Neon/H` (E2E, Qual review/recovery/science/HLE, architecture).
+- Updated `skills/auto-swarm/SKILL.md` (`monitor` pinned to `gemini-helium-medium`), dual-surface `invoke_subagent` explicit model guidance, offline evaluator, and MCP App UI with Helium visual styling and `AutomationBench v1.5` panels.
+
 ## v0.8.0 — 2026-12-12
 
 - Synced with `codex-agent-presets@v0.8.0` (`a48fc72`): added normalized squared-loss (`dQ² + w × dC²`) and `skip_anchor` sensitivity replay in [benchmarks/evaluate.py](benchmarks/evaluate.py).

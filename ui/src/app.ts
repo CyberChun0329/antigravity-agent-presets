@@ -109,54 +109,71 @@ type Lang = 'zh' | 'en';
 const TREE_BRANCHES: TreeBranch[] = [
   {
     id: 'lookup',
-    conditionZh: '字面读写、字段整理、既定范围搜证、/swarm 看门狗或 CritPt 物理题',
-    conditionEn: 'Literal ops, field mapping, bounded search, stall monitor, or CritPt offline physics',
-    roles: 'scout · monitor · critical',
+    conditionZh: '看门狗监控、字面读写、字段整理、既定范围搜证、已定主张改写或 CritPt 物理题',
+    conditionEn: 'Monitor, literal ops, field mapping, bounded search, settled writing, or CritPt physics',
+    roles: 'monitor · scout · bounded-worker · critical',
     readOnly: false,
-    balanceSwarmZh: 'Hydrogen/M',
-    balanceSwarmEn: 'Hydrogen/M',
-    qualitySwarmZh: 'Hydrogen/M',
-    qualitySwarmEn: 'Hydrogen/M',
-    subagentZh: 'flash',
-    subagentEn: 'flash',
-    noteZh: 'scout 只读 / critical 可读写 · 避免继承主对话 Neon/X',
-    noteEn: 'scout read-only / critical read-write · avoids inheriting coordinator Neon/X',
-    evidenceZh: 'Hydrogen/M 低成本检索领先，且在 CritPt v2 (77.7%/$0.30/2.9m) 与 Hard (61.0%/$0.37/3.6m) 性价比大幅优于 Neon/M。',
-    evidenceEn: 'Hydrogen/M leads low-cost bounded search and outperforms Neon/M on CritPt v2 (77.7%/$0.30/2.9m) & Hard (61.0%/$0.37/3.6m).',
+    balanceSwarmZh: 'Helium/M',
+    balanceSwarmEn: 'Helium/M',
+    qualitySwarmZh: 'Helium/M',
+    qualitySwarmEn: 'Helium/M',
+    subagentZh: 'Gemini Helium (Medium) / flash',
+    subagentEn: 'Gemini Helium (Medium) / flash',
+    noteZh: 'scout 只读 / 改写与 CritPt 可读写 · 避免继承主对话 Neon/X',
+    noteEn: 'scout read-only / edits & CritPt read-write · avoids inheriting Neon/X',
+    evidenceZh: 'Helium/M 在低成本检索、已定写作 (AA-Briefcase 1518 Elo / 1750 呈现 / $0.92 / 5.3m) 与 CritPt v2 (78.6%/$0.24/1.6m · Hard 62.5%/$0.30/1.9m) 严格支配 Hydrogen/M；代码场景避开 Helium/M。',
+    evidenceEn: 'Helium/M strictly dominates Hydrogen/M on bounded search, settled writing (AA-Briefcase 1518 Elo / 1750 pres / $0.92 / 5.3m), and CritPt v2 (78.6%/$0.24/1.6m · Hard 62.5%/$0.30/1.9m); avoid Helium/M for coding.',
   },
   {
-    id: 'gates',
-    conditionZh: '单路径代码/日志排查、既定参照复核、已定主张改写、构建/单测门禁',
-    conditionEn: 'Single-path trace, fixed-reference check, settled writing/editing, or build/test gates',
-    roles: 'bounded-analyst · bounded-worker',
-    readOnly: false,
+    id: 'trace',
+    conditionZh: '单路径代码/日志溯源与既定参照复核（Option B 专长保留）',
+    conditionEn: 'Single-path code/log trace & fixed-reference review (Option B specialist)',
+    roles: 'bounded-analyst',
+    readOnly: true,
     balanceSwarmZh: 'Hydrogen/H',
     balanceSwarmEn: 'Hydrogen/H',
     qualitySwarmZh: 'Hydrogen/H',
     qualitySwarmEn: 'Hydrogen/H',
-    subagentZh: 'flash',
-    subagentEn: 'flash',
-    noteZh: '排查只读 / 改写与门禁可读写 · v0.8.0 新增已定文字表达分支',
-    noteEn: 'Read-only trace / command-enabled gates · v0.8.0 settled writing branch',
-    evidenceZh: 'Terminal-Bench 4.1 上 Hydrogen/H 达 56.1% ($2.80, 11.5m)，反超更贵的 Hydrogen/X (55.1%, $3.66, 16.9m) 与 Neon/M (55.1%, $2.92)。',
-    evidenceEn: 'On Terminal-Bench 4.1, Hydrogen/H hits 56.1% ($2.80, 11.5m), beating pricier Hydrogen/X (55.1%, $3.66) and Neon/M (55.1%, $2.92).',
+    subagentZh: 'Gemini Hydrogen (High)',
+    subagentEn: 'Gemini Hydrogen (High)',
+    noteZh: '严格只读 · 专门规避 Helium 在仓库问答与幻觉率上的两项短板',
+    noteEn: 'Strict read-only · retained to avoid Helium repo Q&A & hallucination gaps',
+    evidenceZh: 'Antigravity CLI SWE-Atlas-QnA 上 Hydrogen/H 达 54.6%，领先 Helium/H (46.0%) +8.6pp 且高于 Helium/X (50.8%)；Omniscience 幻觉率仅 8.7%（Helium 为 15.8–19.9%）。',
+    evidenceEn: 'On CLI SWE-Atlas-QnA, Hydrogen/H scores 54.6% (+8.6pp vs Helium/H 46.0%, +3.8pp vs Helium/X 50.8%) and cuts Omniscience hallucination to 8.7% (vs Helium 15.8–19.9%).',
   },
   {
     id: 'docqa',
-    conditionZh: '基于给定材料综合明示事实的文档问答',
-    conditionEn: 'Document synthesis combining facts stated in supplied material',
+    conditionZh: '基于给定材料综合明示事实的文档问答（GDP.pdf）',
+    conditionEn: 'Document synthesis combining facts stated in supplied material (GDP.pdf)',
     roles: 'bounded-analyst',
     readOnly: true,
-    balanceSwarmZh: 'Hydrogen/M',
-    balanceSwarmEn: 'Hydrogen/M',
-    qualitySwarmZh: 'Neon/H',
-    qualitySwarmEn: 'Neon/H',
-    subagentZh: 'flash / inherit',
-    subagentEn: 'flash / inherit',
-    noteZh: '两档差异 · v0.8.0 平方损失精确印证 · 避开 XHigh 退化',
-    noteEn: 'Profile diff · confirmed by v0.8.0 squared-loss · avoids XHigh regression',
-    evidenceZh: 'GDP.pdf 在 Balance 档 Hydrogen/M (32.8%/$0.17/0.6m) 与 Neon/H 打平但便宜 63% 且快 3.8 倍；Quality 档直接选中 Neon/H (33.4%/$0.47/2.2m)；两档 XHigh 均倒退 ~5pp。',
-    evidenceEn: 'GDP.pdf ties Hydrogen/M (32.8%/$0.17/0.6m) vs Neon/H in Balance (63% cheaper, 3.8× faster) and picks Neon/H (33.4%/$0.47/2.2m) in Quality; both XHigh regress ~5pp.',
+    balanceSwarmZh: 'Helium/M',
+    balanceSwarmEn: 'Helium/M',
+    qualitySwarmZh: 'Neon/M',
+    qualitySwarmEn: 'Neon/M',
+    subagentZh: 'Gemini Helium (Medium) / Gemini Neon (Medium)',
+    subagentEn: 'Gemini Helium (Medium) / Gemini Neon (Medium)',
+    noteZh: '两档差异 · 避开 Helium/H–X 高思考倒退 -5.6/-4.6pp',
+    noteEn: 'Profile diff · warns Helium/H–X regress -5.6/-4.6pp',
+    evidenceZh: 'GDP.pdf 上 Balance 选用 Helium/M (42.0%/$0.16)；Helium/H–X 分别倒退 -5.6pp/-4.6pp 至 36.4–37.4%，因此 Quality 档改用 Neon/M (43.2%/$0.35/1.7m)。',
+    evidenceEn: 'On GDP.pdf, Balance uses Helium/M (42.0%/$0.16); Helium/H–X regress -5.6pp/-4.6pp to 36.4–37.4%, so Quality switches to Neon/M (43.2%/$0.35/1.7m).',
+  },
+  {
+    id: 'gates-term',
+    conditionZh: '构建/单测/ABI 门禁与终端主导的失效环境恢复',
+    conditionEn: 'Build/test/ABI gates & terminal-led environment recovery',
+    roles: 'bounded-worker · implementer',
+    readOnly: false,
+    balanceSwarmZh: 'Helium/H',
+    balanceSwarmEn: 'Helium/H',
+    qualitySwarmZh: 'Helium/H (门禁) / Neon/H (恢复)',
+    qualitySwarmEn: 'Helium/H (gates) / Neon/H (recovery)',
+    subagentZh: 'Gemini Helium (High) / Gemini Neon (High)',
+    subagentEn: 'Gemini Helium (High) / Gemini Neon (High)',
+    noteZh: '门禁两档均 Helium/H · 预算紧张的 Quality 恢复可用 Helium/X (61.6%)',
+    noteEn: 'Gates stay Helium/H · budget-tight Quality recovery may use Helium/X (61.6%)',
+    evidenceZh: 'Terminal-Bench 4.1 上 Helium/H 赢得 Balance（II 58.1%/$2.45/7.3m · CLI 59.1%/$1.13 cache=1）；Quality 恢复保留 Neon/H（II 63.6% · CLI 64.6%）。',
+    evidenceEn: 'On Terminal-Bench 4.1, Helium/H wins Balance (II 58.1%/$2.45/7.3m · CLI 59.1%/$1.13 cache=1); Quality recovery keeps Neon/H (II 63.6% · CLI 64.6%).',
   },
   {
     id: 'single-comp',
@@ -164,109 +181,92 @@ const TREE_BRANCHES: TreeBranch[] = [
     conditionEn: 'Ordinary single-component feature, fix, or refactor with contract tests',
     roles: 'bounded-worker',
     readOnly: false,
-    balanceSwarmZh: 'Neon/M',
-    balanceSwarmEn: 'Neon/M',
-    qualitySwarmZh: 'Neon/M',
-    qualitySwarmEn: 'Neon/M',
-    subagentZh: 'flash (固定) / inherit (复杂)',
-    subagentEn: 'flash (fixed) / inherit (complex)',
-    noteZh: 'AA Pareto 明星档 · 并行写用 share 隔离',
-    noteEn: 'AA Pareto star · use share workspace for parallel edits',
-    evidenceZh: 'FrontierCode 2.0 上 Neon/M (36.9%/$2.42/7.2m) 在得分、费用和耗时三项严格支配 Hydrogen/H (36.3%/$2.58/8.2m)。',
-    evidenceEn: 'On FrontierCode 2.0, Neon/M (36.9%/$2.42/7.2m) strictly dominates Hydrogen/H (36.3%/$2.58/8.2m) on score, cost, and time.',
+    balanceSwarmZh: 'Helium/X',
+    balanceSwarmEn: 'Helium/X',
+    qualitySwarmZh: 'Helium/X',
+    qualitySwarmEn: 'Helium/X',
+    subagentZh: 'Gemini Helium (XHigh)',
+    subagentEn: 'Gemini Helium (XHigh)',
+    noteZh: '双料冠军 · 切忌降级 Helium/M（FC2.0 跌至 23.8%）· 并行写用 share',
+    noteEn: 'Wins II & CLI FC2.0 · never drop to Helium/M (23.8%) · share for parallel edits',
+    evidenceZh: '不同于被支配的 Hydrogen/X，Helium/X 赢得 II FrontierCode 2.0 (40.2%/$3.32/6.9m) 与原生 CLI FC2.0 (39.7%/$0.95 cache=1)；Helium/M 在 FC2.0 骤降至 23.8% (CLI v2.1 33.8%)。',
+    evidenceEn: 'Unlike dominated Hydrogen/X, Helium/X wins II FrontierCode 2.0 (40.2%/$3.32/6.9m) & native CLI FC2.0 (39.7%/$0.95 cache=1); Helium/M drops to 23.8% (CLI v2.1 33.8%).',
   },
   {
-    id: 'ops',
-    conditionZh: '受状态或权限约束的多步有序操作（含终态与护栏核验）',
-    conditionEn: 'State- or permission-constrained multi-step workflow with final-state & guardrail checks',
-    roles: 'operator',
+    id: 'ops-artifacts',
+    conditionZh: '受状态/权限约束的多步操作、非终端探索工具流与可编辑/视觉成品交付',
+    conditionEn: 'State/permission workflows, exploratory tool flows & editable/visual deliverables',
+    roles: 'operator · implementer',
     readOnly: false,
-    balanceSwarmZh: 'Neon/M',
-    balanceSwarmEn: 'Neon/M',
-    qualitySwarmZh: 'Neon/H',
-    qualitySwarmEn: 'Neon/H',
-    subagentZh: 'inherit',
-    subagentEn: 'inherit',
-    noteZh: '两档差异 · 最低违规事件数档位',
-    noteEn: 'Profile diff · lowest guardrail violation tier',
-    evidenceZh: 'AutomationBench Strict 上 Neon/H 严格通过 55.3% ($0.94, 5.2m) 且违规事件全家族最低 (173 次 / 0.263/题)，Neon/M 为 191 次、Neon/X 反而升至 177 次。',
-    evidenceEn: 'On AutomationBench Strict, Neon/H hits 55.3% ($0.94, 5.2m) with lowest guardrail violations (173 vs 191 for Neon/M and 177 for Neon/X).',
-  },
-  {
-    id: 'term-recovery',
-    conditionZh: '终端主导的失效环境恢复并复跑失败检查（v0.8.0 独立分流）',
-    conditionEn: 'Terminal-led environment recovery and rerun of failing check (v0.8.0 split)',
-    roles: 'implementer',
-    readOnly: false,
-    balanceSwarmZh: 'Hydrogen/H',
-    balanceSwarmEn: 'Hydrogen/H',
-    qualitySwarmZh: 'Neon/H',
-    qualitySwarmEn: 'Neon/H',
-    subagentZh: 'flash / inherit',
-    subagentEn: 'flash / inherit',
-    noteZh: 'v0.8.0 调档 · Balance 消除被支配的 Neon/M，Quality 保持 Neon/H (+7.6pp)',
-    noteEn: 'v0.8.0 switch · Balance replaces dominated Neon/M; Quality keeps Neon/H (+7.6pp)',
-    evidenceZh: 'Terminal-Bench 4.1 上 Hydrogen/H (56.1%/$2.80/11.5m) 严格支配 Neon/M (55.1%/$2.92/10.4m) 并赢得 Balance 平方/线性损失；Quality 保留 Neon/H (63.6%/$4.92/18.6m)。',
-    evidenceEn: 'On Terminal-Bench 4.1, Hydrogen/H (56.1%/$2.80/11.5m) strictly dominates Neon/M (55.1%/$2.92/10.4m) and wins Balance; Quality keeps Neon/H (63.6%/$4.92/18.6m).',
+    balanceSwarmZh: 'Helium/H',
+    balanceSwarmEn: 'Helium/H',
+    qualitySwarmZh: 'Helium/X',
+    qualitySwarmEn: 'Helium/X',
+    subagentZh: 'Gemini Helium (High) / Gemini Helium (XHigh)',
+    subagentEn: 'Gemini Helium (High) / Gemini Helium (XHigh)',
+    noteZh: '两档差异 · Automation v1.5 最低违规 & AA-Briefcase 冠军档',
+    noteEn: 'Profile diff · lowest Automation v1.5 violations & AA-Briefcase leader',
+    evidenceZh: 'AutomationBench v1.5 (300 题)：Helium/H (80.5%/$0.20) 赢 Balance，Helium/X (85.2%/$0.32/2.9m) 仅 49 违规（比 Neon/H 69 少 29%）。AA-Briefcase 上 Helium/X 达 1753 Elo (1884 呈现 / 60.1% rubric / $3.10) 反超 Neon/X (1693 Elo) 且费用减半；MKA 53.8%/$2.11。',
+    evidenceEn: 'AutomationBench v1.5 (300 tasks): Helium/H (80.5%/$0.20) wins Balance; Helium/X (85.2%/$0.32/2.9m) hits 49 violations (29% fewer than Neon/H 69). AA-Briefcase: Helium/X 1753 Elo (1884 pres / 60.1% rubric / $3.10) beats Neon/X (1693 Elo) at half cost; MKA 53.8%/$2.11.',
   },
   {
     id: 'review',
     conditionZh: '取证与规则判断、冲突记录重构、独立 Diff / 风险盲审',
-    conditionEn: 'Evidence & rule judgment, conflicting-record reconstruction, or independent blind review',
+    conditionEn: 'Evidence & rule judgment, conflicting reconstruction, or independent blind review',
     roles: 'analyst · reviewer',
     readOnly: true,
-    balanceSwarmZh: 'Neon/M',
-    balanceSwarmEn: 'Neon/M',
+    balanceSwarmZh: 'Neon/M (纯仓库问答用 Hydrogen/H)',
+    balanceSwarmEn: 'Neon/M (Hydrogen/H for pure repo Q&A)',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    subagentZh: 'inherit',
-    subagentEn: 'inherit',
+    subagentZh: 'Gemini Neon (Medium) / Gemini Neon (High)',
+    subagentEn: 'Gemini Neon (Medium) / Gemini Neon (High)',
     noteZh: '严格只读 · 盲审仅传目标、验收标准与实际 Diff',
     noteEn: 'Strict read-only · blind review hides prior verdicts & rationale',
-    evidenceZh: 'Neon/M 赢得 Balance 下 Omniscience 与 6/6 行业指数；Quality 下 Neon/H 赢得 4/6 线性与 5/6 去端点检验，Omniscience 达 53.77 ($0.047) 且幻觉率降至 13.9%。',
-    evidenceEn: 'Neon/M wins Balance across Omniscience & 6/6 indexes; Neon/H wins Quality linear (4/6) & skip_anchor (5/6) across indexes plus both on Omniscience (53.77/$0.047, 13.9% hallucination).',
+    evidenceZh: 'Omniscience 上 Neon/M (51.1) 与 Neon/H (53.8 · 13.9% 幻觉率) 领先 Helium (15.8–18.1% 幻觉率)；Balance 下纯只读仓库问答可用 Hydrogen/H (SWE-Atlas-QnA 54.6%)。',
+    evidenceEn: 'On Omniscience, Neon/M (51.1) & Neon/H (53.8 · 13.9% hallucination) outperform Helium (15.8–18.1%); Balance pure read-only repo Q&A may use Hydrogen/H (SWE-Atlas-QnA 54.6%).',
   },
   {
-    id: 'e2e',
-    conditionZh: '非终端探索恢复、可编辑成品、科学数值验证或跨模块端到端集成',
-    conditionEn: 'Non-terminal recovery, editable deliverables, scientific validation, or cross-module E2E',
-    roles: 'implementer · critical',
+    id: 'e2e-sci',
+    conditionZh: '跨模块端到端集成、科学数值验证或困难固定答案推理',
+    conditionEn: 'Demanding cross-module E2E, scientific validation, or hard fixed-answer QA',
+    roles: 'implementer · analyst · critical',
     readOnly: false,
     balanceSwarmZh: 'Neon/M (E2E/误差界用 Neon/H)',
     balanceSwarmEn: 'Neon/M (Neon/H for E2E / error bounds)',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    subagentZh: 'inherit',
-    subagentEn: 'inherit',
-    noteZh: '跨模块 E2E 单一负责人 · 科学计算若误差/稳定性决定验收，Balance 升 Neon/H',
+    subagentZh: 'Gemini Neon (Medium) / Gemini Neon (High) · inherit',
+    subagentEn: 'Gemini Neon (Medium) / Gemini Neon (High) · inherit',
+    noteZh: '跨模块 E2E 单一负责人 · 科学计算若误差/稳定性主导验收，Balance 升 Neon/H',
     noteEn: 'Single E2E owner · Balance escalates to Neon/H when error bounds/stability govern',
-    evidenceZh: 'FrontierCode 2.0 上 Neon/H (43.3%/$4.91/13.8m) 赢得 Quality 平方/线性并压制 Carbon/H (40.6%/$12.02/31.3m)；TB-Science 上 Neon/H 达 65.7% (+11.0pp)。',
-    evidenceEn: 'Neon/H (43.3%/$4.91/13.8m) wins FrontierCode 2.0 Quality and dominates Carbon/H (40.6%/$12.02/31.3m); hits 65.7% (+11.0pp) on TB-Science.',
+    evidenceZh: '跨模块 E2E 保留 Neon/H（II FC2.0 43.3% · CLI 55.2% / FC 41.4% / TB 64.6%）。TB-Science：Neon/M (54.8%/$4.93) 与 Neon/H (65.7%/$10.15) 优于 Helium/H–X；HLE-Diamond：Neon/M (63.6%/$0.28) 与 Neon/H (68.4%/$0.74) 支配 Helium。',
+    evidenceEn: 'Demanding E2E keeps Neon/H (II FC2.0 43.3% · CLI 55.2% / FC 41.4% / TB 64.6%). TB-Science: Neon/M (54.8%/$4.93) & Neon/H (65.7%/$10.15) beat Helium/H–X; HLE-Diamond: Neon/M (63.6%/$0.28) & Neon/H (68.4%/$0.74) dominate Helium.',
   },
   {
     id: 'critical',
-    conditionZh: '系统契约、原创架构、视觉/交互方案、困难固定答案推理或持续证明',
-    conditionEn: 'System contracts, original architecture, visual/interaction design, hard QA, or proofs',
-    roles: 'analyst · critical · Primary',
+    conditionZh: '系统契约、原创架构、视觉/交互设计或持续证明',
+    conditionEn: 'System contracts, original architecture, visual/interaction design, or sustained proofs',
+    roles: 'critical · Primary',
     readOnly: false,
-    balanceSwarmZh: 'Neon/H (困难固定答案 QA 用 Neon/M)',
-    balanceSwarmEn: 'Neon/H (Neon/M for hard fixed-answer QA)',
+    balanceSwarmZh: 'Neon/H',
+    balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/H (主对话 Neon/X)',
     qualitySwarmEn: 'Neon/H (Primary Neon/X)',
-    subagentZh: 'inherit / primary',
-    subagentEn: 'inherit / primary',
-    noteZh: 'Worker 封顶 Neon/H · 平衡档困难固定答案 QA 用 Neon/M · 主对话保留 Neon/X',
-    noteEn: 'Workers cap at Neon/H · Balance uses Neon/M for hard fixed-answer QA · primary keeps Neon/X',
-    evidenceZh: 'Antigravity CLI v2.1 上 Neon/X 58.6% ($6.86, 30.5m) 全面领先且快于 Carbon/H (55.5%, $9.75, 33.6m)；v0.8.0 公式中 Neon/X 与 Carbon 赢得 0/10 核心基准。',
-    evidenceEn: 'Neon/X leads Antigravity CLI v2.1 (58.6%/$6.86/30.5m vs Carbon/H 55.5%/$9.75/33.6m); in v0.8.0 replay, Neon/X and Carbon win 0/10 core benchmarks.',
+    subagentZh: 'Gemini Neon (High) / inherit (primary)',
+    subagentEn: 'Gemini Neon (High) / inherit (primary)',
+    noteZh: 'Worker 封顶 Neon/H · 主对话保留 Neon/X · 排除 Carbon / Neon/X 派发给 Worker',
+    noteEn: 'Workers cap at Neon/H · primary keeps Neon/X · never pin Carbon / Neon/X to workers',
+    evidenceZh: 'Option B 将 Worker 上限维持在 Neon/H，避免给 Worker 派发更贵的 Neon/X 或 Carbon；主对话协调器继续使用 Neon/X（Quality）或 Neon/H–X（Balance）。',
+    evidenceEn: 'Option B caps workers at Neon/H to avoid spawning pricier Neon/X or Carbon workers, while the primary coordinator keeps Neon/X (Quality) or Neon/H–X (Balance).',
   },
 ];
 
 const COPY = {
   zh: {
-    title: 'Gemini 4 Presets',
-    loading: '正在加载 Gemini 4 预设面板…',
-    loadFailedTitle: '无法加载 Gemini 4 预设面板',
+    title: 'Gemini 4 & Helium Presets',
+    loading: '正在加载 Gemini 4 & Helium 预设面板…',
+    loadFailedTitle: '无法加载 Gemini 4 & Helium 预设面板',
     retry: '重试',
     active: '当前',
     qualityName: 'Quality 质量档',
@@ -275,9 +275,9 @@ const COPY = {
     recommended: '默认推荐',
     quotaSaver: '省额优选',
     qualityDesc:
-      '主对话保持 <strong>Neon XHigh</strong>；Worker 以 <strong>Neon High</strong> 为主力、单组件用 <strong>Neon Medium</strong>、门禁/检索用 <strong>Hydrogen H/M</strong>。不给 Worker 派发 XHigh 或 Carbon。',
+      '主对话保持 <strong>Neon XHigh</strong>；Worker 采用 Option B 六档池：主力 <strong>Helium M/H/X</strong>（单组件/操作/成品），溯源问答保留 <strong>Hydrogen H</strong>，审查/科研/E2E 用 <strong>Neon H</strong>（文档 QA 用 <strong>Neon M</strong>）。排除 Minimal/Low/Hy-M·X/N-X/Carbon。',
     balanceDesc:
-      '最高质量/额度性价比：Worker 以 AA Pareto 明星 <strong>Neon Medium</strong> 和 <strong>Hydrogen M/H</strong> 为核心，仅把 <strong>Neon High</strong> 留给 E2E 集成与架构难点。',
+      '最高质量/额度性价比：<strong>Helium M/H/X</strong> 覆盖监控/检索/文档/门禁/单组件/操作/成品，<strong>Hydrogen H</strong> 专攻仓库溯源问答，<strong>Neon M/H</strong> 留给审查、科研与跨模块 E2E。',
     coordinator: '主对话',
     workerPool: 'Worker 池',
     refresh: '刷新',
@@ -306,9 +306,9 @@ const COPY = {
     autoSwarmOn: '已开启',
     autoSwarmOff: '已关闭',
     autoSwarmDescOn:
-      '非琐碎工程任务默认自动开启 <code>/swarm</code>（≥3 文件、多模块并行，或实现 + 独立验证/盲审，自动套用当前档位精确 Gemini 4 钉定）；仅纯问答与 1–2 文件小改留在普通对话。',
+      '非琐碎工程任务默认自动开启 <code>/swarm</code>（≥3 文件、多模块并行，或实现 + 独立验证/盲审，自动套用当前档位精确 Gemini 4 & Helium 钉定）；仅纯问答与 1–2 文件小改留在普通对话。',
     autoSwarmDescOff:
-      '已关闭自动触发。复杂多模块任务仍可手动输入 <code>/swarm</code> 或 <code>/goal /swarm</code> 解锁精确 Gemini 4 模型钉定。',
+      '已关闭自动触发。复杂多模块任务仍可手动输入 <code>/swarm</code> 或 <code>/goal /swarm</code> 解锁精确 Gemini 4 & Helium 模型钉定。',
     toastAutoSwarm: (on: boolean) =>
       on
         ? '已开启 Auto-Swarm 自动模式 — 下一轮对话生效。'
@@ -323,7 +323,7 @@ const COPY = {
     treeHintSwarm: (p: string) =>
       `按 <strong>${p}</strong> 档实时映射（点击任意分支查看 AA 实证依据）`,
     treeHintSubagent:
-      '普通对话折叠映射："flash"=Hydrogen/H，"inherit"=父对话 Neon（自动避开 "pro"=Hydrogen/X）',
+      '已授权时优先传显式模型名（如 "Gemini Helium (XHigh)" / "Gemini Hydrogen (High)" / "Gemini Neon (Medium/High)"）；粗粒度回退用 "flash" / "inherit"（避开 "pro"）',
     treeRootTitle: '收到任务 · 主代理先做范围判定',
     treeRootSub: '简单单步、一次查验即可收口？',
     treeDirectYes: '是 → 主对话直接完成',
@@ -337,11 +337,11 @@ const COPY = {
         : '否 → 按决定验收的核心因素分叉委派（并行切片自第 1 轮启动）',
     treeGateTitle: '收口门禁 · 主代理实证验收 + 独立只读盲审',
     treeGateSub:
-      '核对真实文件版本与命令输出；并行编辑用 share/branch 隔离，绝不向 Worker 派发 Hydrogen/X、Neon/X 或 Carbon。',
+      '核对真实文件版本与命令输出；并行编辑用 share/branch 隔离；Worker 池严格限于 Option B 6 档（He/M·H·X · Hy/H · N/M·H），绝不派发 Minimal/Low、Hydrogen/M·X、Neon/X 或 Carbon。',
     showingSwarm: (p: string) =>
       `当前显示 <strong>${p}</strong> 档的 /swarm Worker 模型（点击行展开 AA 依据）`,
     showingSubagent:
-      '实测映射："flash"=Hydrogen/H，"inherit"=父对话 Neon（自动避开 "pro"=Hydrogen/X）',
+      '显式模型名优先（"Gemini Helium (Medium/High/XHigh)" 等），粗粒度回退用 "flash" / "inherit"（避开 "pro"）',
     colTask: '任务与角色',
     colSwarm: '/swarm Worker',
     colSubagent: 'invoke_subagent',
@@ -350,13 +350,13 @@ const COPY = {
     rolesSummary: (ro: number, rw: number) =>
       `${ro} 个严格只读角色（无写/命令权限） · ${rw} 个读写执行角色`,
     takeaways: [
-      { title: 'v0.8.0 公式验证封顶', body: 'dQ²+w·dC² 中 Neon/X 与 Carbon 赢得 0/10 核心与 0/6 指数' },
-      { title: 'Hydrogen/X 被支配', body: '8/10 核心基准 & 0/6 行业指数，因此避开 "pro"' },
-      { title: '终端恢复 Balance 调优', body: 'Hydrogen/H (56.1%/$2.80) 严格支配 Neon/M (55.1%/$2.92)' },
+      { title: 'Option B 六档池', body: 'He/M·H·X 主力；仅在仓库溯源问答保留 Hy/H' },
+      { title: 'Helium/X 登顶前沿', body: '赢 FC2.0 (40.2%/CLI 39.7%)、Automation (49 违规) 与 Briefcase (1753 Elo)' },
+      { title: '规避两项已知短板', body: 'SWE-Atlas (Hy/H 54.6% > He/H 46.0%) · 幻觉率与 GDP.pdf 高思考回退' },
     ],
-    benchFooter: 'AA 2026-12-10 · 得分 / 单题费 / 均时 · 169/169 核对',
+    benchFooter: 'AA 2026-12-19 · 得分 / 单题费 / 均时',
     benchFormula: (b: string, q: string) =>
-      `<span class="formula-label">v0.8.0 平方损失 (dQ²+w·dC²)</span><span class="formula-chip">Balance <code>${esc(b)}</code></span><span class="formula-chip">Quality <code>${esc(q)}</code></span>`,
+      `<span class="formula-label">v0.8.0.1 平方损失 (dQ²+w·dC²)</span><span class="formula-chip">Balance <code>${esc(b)}</code></span><span class="formula-chip">Quality <code>${esc(q)}</code></span>`,
     violUnit: (n: number) => `${n} 违规`,
     pareto: '前沿',
     dominated: '被支配',
@@ -371,9 +371,9 @@ const COPY = {
     emptyDiff: '两档在此视图无差异。',
   },
   en: {
-    title: 'Gemini 4 Presets',
-    loading: 'Loading Gemini 4 Presets…',
-    loadFailedTitle: 'Failed to load Gemini 4 Presets',
+    title: 'Gemini 4 & Helium Presets',
+    loading: 'Loading Gemini 4 & Helium Presets…',
+    loadFailedTitle: 'Failed to load Gemini 4 & Helium Presets',
     retry: 'Retry',
     active: 'Active',
     qualityName: 'Quality',
@@ -382,9 +382,9 @@ const COPY = {
     recommended: 'Recommended',
     quotaSaver: 'Quota Saver',
     qualityDesc:
-      'Primary stays <strong>Neon XHigh</strong>; workers center on <strong>Neon High</strong> + <strong>Neon Medium</strong> single-component + <strong>Hydrogen H/M</strong> gates. No worker XHigh or Carbon.',
+      'Primary stays <strong>Neon XHigh</strong>; Option B 6-tier workers center on <strong>Helium M/H/X</strong> (single-comp/ops/briefcase), keep <strong>Hydrogen H</strong> for repo Q&amp;A &amp; trace, and use <strong>Neon H</strong> for review/science/E2E (<strong>Neon M</strong> for GDP.pdf). No Minimal/Low/Hy-M·X/N-X/Carbon.',
     balanceDesc:
-      'Best quality-to-quota ratio: workers center on AA Pareto star <strong>Neon Medium</strong> + <strong>Hydrogen M/H</strong>, reserving <strong>Neon High</strong> for E2E integration & architecture.',
+      'Best quality-to-quota ratio: <strong>Helium M/H/X</strong> handles monitor, lookup, GDP.pdf, gates, single-comp, ops &amp; deliverables; <strong>Hydrogen H</strong> covers repo Q&amp;A; <strong>Neon M/H</strong> owns review, science &amp; E2E.',
     coordinator: 'Coordinator',
     workerPool: 'Worker pool',
     refresh: 'Refresh',
@@ -413,9 +413,9 @@ const COPY = {
     autoSwarmOn: 'ON',
     autoSwarmOff: 'OFF',
     autoSwarmDescOn:
-      'Defaults to <code>/swarm</code> for non-trivial engineering work (3+ files, parallel modules, or implementation + independent testing/blind review) with exact Gemini 4 pinning; skips only for Q&amp;A and small 1–2 file edits.',
+      'Defaults to <code>/swarm</code> for non-trivial engineering work (3+ files, parallel modules, or implementation + independent testing/blind review) with exact Gemini 4 &amp; Helium pinning; skips only for Q&amp;A and small 1–2 file edits.',
     autoSwarmDescOff:
-      'Automatic activation is off. You can still type <code>/swarm</code> or <code>/goal /swarm</code> manually for exact Gemini 4 model pinning.',
+      'Automatic activation is off. You can still type <code>/swarm</code> or <code>/goal /swarm</code> manually for exact Gemini 4 &amp; Helium model pinning.',
     toastAutoSwarm: (on: boolean) =>
       on
         ? 'Auto-Swarm enabled — takes effect next turn.'
@@ -430,7 +430,7 @@ const COPY = {
     treeHintSwarm: (p: string) =>
       `Live <strong>${p}</strong> mapping (click any branch to inspect AA evidence)`,
     treeHintSubagent:
-      'Verified runtime collapse: "flash"=Hydrogen/H, "inherit"=Parent Neon (avoids "pro"=Hydrogen/X)',
+      'Use explicit model names when authorized (e.g. "Gemini Helium (XHigh)", "Gemini Hydrogen (High)", "Gemini Neon (Medium/High)"); coarse fallback: "flash" / "inherit" (avoid "pro")',
     treeRootTitle: 'Incoming Task · Scope Check in Primary',
     treeRootSub: 'Can a single direct step answer or verify it?',
     treeDirectYes: 'Yes → Handle Directly in Primary',
@@ -444,11 +444,11 @@ const COPY = {
         : 'No → Route by What Governs Acceptance (launch parallel slices from turn 1)',
     treeGateTitle: 'Acceptance Gate · Evidence Check + Independent Blind Review',
     treeGateSub:
-      'Verify real file versions and command outputs; isolate parallel writes with share/branch; exclude Hydrogen/X, Neon/X, and Carbon for workers.',
+      'Verify real file versions and command outputs; isolate parallel writes with share/branch; keep workers inside Option B 6 tiers (He/M·H·X · Hy/H · N/M·H) — exclude Minimal/Low, Hydrogen/M·X, Neon/X, and Carbon.',
     showingSwarm: (p: string) =>
       `Showing <strong>${p}</strong> /swarm worker models (click any row for AA rationale)`,
     showingSubagent:
-      'Verified runtime: "flash"=Hydrogen/H, "inherit"=Parent Neon (avoids "pro"=Hydrogen/X)',
+      'Prefer explicit names ("Gemini Helium (Medium/High/XHigh)", etc.) when authorized; coarse fallback: "flash" / "inherit" (avoid "pro")',
     colTask: 'Task & Role',
     colSwarm: '/swarm Worker',
     colSubagent: 'invoke_subagent',
@@ -457,13 +457,13 @@ const COPY = {
     rolesSummary: (ro: number, rw: number) =>
       `${ro} strict read-only roles (no write/shell tools) · ${rw} execution roles`,
     takeaways: [
-      { title: 'v0.8.0 formula confirms cap', body: 'Neon/X & Carbon win 0/10 core & 0/6 indexes under dQ²+w·dC²' },
-      { title: 'Hydrogen/X off frontier', body: 'Dominated on 8/10 core & 0/6 indexes — avoid "pro"' },
-      { title: 'Terminal recovery tuned', body: 'Hydrogen/H (56.1%/$2.80) strictly dominates Neon/M (55.1%/$2.92)' },
+      { title: 'Option B 6-tier pool', body: 'He/M·H·X core; keeps Hy/H for repo Q&A & single-path trace' },
+      { title: 'Helium/X on frontier', body: 'Wins FC2.0 (40.2%/CLI 39.7%), Automation (49 viol) & Briefcase (1753 Elo)' },
+      { title: 'Guards 2 weak spots', body: 'SWE-Atlas (Hy/H 54.6% > He/H 46.0%) · Omniscience & GDP.pdf H–X drop' },
     ],
-    benchFooter: 'AA 2026-12-10 · Score / Cost / Time · 169/169 checked',
+    benchFooter: 'AA 2026-12-19 · Score / Cost / Time',
     benchFormula: (b: string, q: string) =>
-      `<span class="formula-label">v0.8.0 squared-loss (dQ²+w·dC²)</span><span class="formula-chip">Balance <code>${esc(b)}</code></span><span class="formula-chip">Quality <code>${esc(q)}</code></span>`,
+      `<span class="formula-label">v0.8.0.1 squared-loss (dQ²+w·dC²)</span><span class="formula-chip">Balance <code>${esc(b)}</code></span><span class="formula-chip">Quality <code>${esc(q)}</code></span>`,
     violUnit: (n: number) => `${n} viol`,
     pareto: 'Pareto',
     dominated: 'Dom',
@@ -479,7 +479,7 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.8.0' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.8.0.1' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;
@@ -538,17 +538,22 @@ function extractToolError(res: { content?: unknown }, fallback: string): string 
 }
 
 function pillClass(val: string): string {
-  const head = val.trim().toLowerCase().split(/[\s(]/)[0] || '';
-  if (head.includes('neon/m') || head.includes('neon-medium')) return 'pill-neon-m';
-  if (head.includes('neon/h') || head.includes('neon-high') || head.includes('inherit')) return 'pill-neon-h';
-  if (head.includes('hydrogen/m')) return 'pill-hydro-m';
-  if (head.includes('hydrogen/h') || head.includes('flash')) return 'pill-hydro-h';
-  const v = val.toLowerCase();
-  if (v.includes('neon/m') || v.includes('neon-medium')) return 'pill-neon-m';
-  if (v.includes('neon/h') || v.includes('neon-high') || v.includes('inherit')) return 'pill-neon-h';
-  if (v.includes('hydrogen/h') || v.includes('flash')) return 'pill-hydro-h';
-  if (v.includes('hydrogen/m')) return 'pill-hydro-m';
-  return 'pill-neutral';
+  const firstOpt = val.trim().toLowerCase().split(/\s+\/\s+/)[0] || '';
+  const match = (s: string): string | null => {
+    // Check Helium BEFORE Hydrogen/Neon so display names & slash tokens map accurately
+    if (/helium(?:\/x|[-_\s]\(?xhigh)/.test(s)) return 'pill-helium-x';
+    if (/helium(?:\/h|[-_\s]\(?high)/.test(s)) return 'pill-helium-h';
+    if (/helium(?:\/m|[-_\s]\(?medium)/.test(s)) return 'pill-helium-m';
+    if (/neon(?:\/m|[-_\s]\(?medium)/.test(s)) return 'pill-neon-m';
+    if (/neon(?:\/h|[-_\s]\(?high)/.test(s)) return 'pill-neon-h';
+    if (/hydrogen(?:\/m|[-_\s]\(?medium)/.test(s)) return 'pill-hydro-m';
+    if (/hydrogen(?:\/h|[-_\s]\(?high)/.test(s)) return 'pill-hydro-h';
+    if (/\binherit\b/.test(s)) return 'pill-neon-h';
+    if (/\bflash\b/.test(s)) return 'pill-hydro-h';
+    return null;
+  };
+  const beforeParen = firstOpt.split('(')[0] || '';
+  return match(beforeParen) || match(firstOpt) || match(val.trim().toLowerCase()) || 'pill-neutral';
 }
 
 function formatScore(val: number, unit: string): string {
@@ -1053,15 +1058,20 @@ function renderBenchmarksTab(s: PresetState): string {
         Math.min(100, ((pt.quality - minQ) / Math.max(maxQ - minQ, 0.0001)) * 100),
       );
       const isExcluded =
+        pt.effort === 'minimal' ||
+        pt.effort === 'low' ||
+        pt.pair === 'Hydrogen/medium' ||
         pt.pair === 'Hydrogen/xhigh' ||
         pt.model === 'gemini-4-carbon' ||
         pt.model === 'gemini-4-argon';
       const barCls = pt.pareto
-        ? pt.model === 'gemini-4-neon'
-          ? 'bar-neon'
-          : pt.model === 'gemini-4-hydrogen'
-            ? 'bar-hydro'
-            : 'bar-carbon'
+        ? pt.model === 'gemini-helium'
+          ? 'bar-helium'
+          : pt.model === 'gemini-4-neon'
+            ? 'bar-neon'
+            : pt.model === 'gemini-4-hydrogen'
+              ? 'bar-hydro'
+              : 'bar-carbon'
         : 'bar-dom';
       const timeStr = formatTime(pt.seconds);
       return `
@@ -1182,7 +1192,7 @@ function render() {
           <p class="profile-desc">${t.qualityDesc}</p>
           <div class="profile-meta">
             <span>${esc(t.coordinator)}: Neon/X</span>
-            <span>${esc(t.workerPool)}: H/M·H · N/M·H</span>
+            <span>${esc(t.workerPool)}: He/M·H·X · Hy/H · N/M·H</span>
           </div>
         </button>
 
@@ -1197,7 +1207,7 @@ function render() {
           <p class="profile-desc">${t.balanceDesc}</p>
           <div class="profile-meta">
             <span>${esc(t.coordinator)}: Neon/H–X</span>
-            <span>${esc(t.workerPool)}: H/M·H · N/M·H</span>
+            <span>${esc(t.workerPool)}: He/M·H·X · Hy/H · N/M·H</span>
           </div>
         </button>
       </section>

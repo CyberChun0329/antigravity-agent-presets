@@ -1,14 +1,15 @@
 {
-  "schema_version": "0.8.0",
-  "models_count": 11,
-  "observations_count": 214,
+  "schema_version": "0.8.0.1",
+  "models_count": 16,
+  "observations_count": 276,
+  "antigravity_cli_count": 10,
   "cost_checks": {
-    "total": 170,
-    "match": 169,
+    "total": 228,
+    "match": 227,
     "mismatch": 0,
     "unknown": 1
   },
-  "v080_selection": {
+  "v0801_selection": {
     "formula": "dQ^2 + w * dC^2",
     "weights": {
       "balance": 1.0,
@@ -17,6 +18,9 @@
     "candidate_pool_non_low": [
       "Carbon/high",
       "Carbon/medium",
+      "Helium/high",
+      "Helium/medium",
+      "Helium/xhigh",
       "Hydrogen/high",
       "Hydrogen/medium",
       "Hydrogen/xhigh",
@@ -24,136 +28,174 @@
       "Neon/medium",
       "Neon/xhigh"
     ],
-    "worker_pool": [
+    "worker_pool_option_b": [
+      "Helium/high",
+      "Helium/medium",
+      "Helium/xhigh",
       "Hydrogen/high",
-      "Hydrogen/medium",
       "Neon/high",
       "Neon/medium"
     ],
-    "panels_evaluated": 26,
+    "panels_evaluated": 32,
     "selection_rows": 28,
-    "sensitivity_rows": 52,
+    "sensitivity_rows": 64,
     "picks_by_tier": {
       "balance": {
         "artificial-analysis-intelligence-index": {
           "pick": "Neon/M",
           "linear": "Neon/M",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
         },
         "frontiercode-2-0": {
-          "pick": "Neon/M",
+          "pick": "Helium/X",
           "linear": "Neon/H",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
         },
         "terminalbench-4-1": {
-          "pick": "Hydrogen/H",
-          "linear": "Hydrogen/H",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H"
+          "pick": "Helium/H",
+          "linear": "Helium/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Helium/H / Carbon/H→Helium/H"
         },
         "terminalbench-4-0": {
           "pick": "Hydrogen/H",
           "linear": "Hydrogen/H",
-          "worker_pool_pick": "Hydrogen/H",
+          "worker_pool_pick": "Neon/M",
           "skip_anchor": "Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H"
         },
         "terminal-bench-science": {
           "pick": "Neon/M",
           "linear": "Neon/M",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Helium/M→Neon/M / Neon/X→Neon/M"
         },
         "automationbench-aa": {
-          "pick": "Neon/M",
-          "linear": "Neon/M",
-          "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
-        },
-        "automation-strict": {
-          "pick": "Neon/M",
-          "linear": "Neon/M",
-          "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
+          "pick": "Helium/H",
+          "linear": "Helium/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/H / Neon/X→Helium/H"
         },
         "gdp-pdf": {
-          "pick": "Hydrogen/M / Neon/H",
-          "linear": "Hydrogen/M / Neon/H",
-          "worker_pool_pick": "Hydrogen/M / Neon/H",
-          "skip_anchor": ""
+          "pick": "Helium/M",
+          "linear": "Hydrogen/M / Neon/M",
+          "worker_pool_pick": "Helium/M / Neon/M",
+          "skip_anchor": "Hydrogen/M→Helium/M / Neon/M / Neon/M→Helium/M / Hydrogen/M"
         },
         "mlcr-aa": {
           "pick": "Hydrogen/H",
           "linear": "Hydrogen/H",
-          "worker_pool_pick": "Hydrogen/H",
+          "worker_pool_pick": "Hydrogen/H / Neon/M",
           "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Hydrogen/H"
         },
         "aa-briefcase": {
-          "pick": "Hydrogen/H",
-          "linear": "Hydrogen/H",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Hydrogen/H"
+          "pick": "Helium/M",
+          "linear": "Helium/M",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/H / Helium/X→Helium/M"
         },
         "briefcase-presentation": {
-          "pick": "Neon/M",
-          "linear": "Neon/M",
-          "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
+          "pick": "Helium/M",
+          "linear": "Helium/M",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/H / Helium/X→Helium/M"
         },
         "briefcase-analytical": {
-          "pick": "Hydrogen/H",
-          "linear": "Hydrogen/H",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Hydrogen/X / Neon/X→Hydrogen/H"
+          "pick": "Helium/M",
+          "linear": "Helium/M",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/H / Helium/X→Helium/M"
         },
         "briefcase-rubric": {
-          "pick": "Hydrogen/H",
-          "linear": "Hydrogen/H",
+          "pick": "Helium/H",
+          "linear": "Helium/X",
           "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Neon/H / Carbon/M→Hydrogen/H"
+          "skip_anchor": "Hydrogen/M→Helium/X / Carbon/M→Helium/H"
         },
         "omniscience": {
           "pick": "Neon/M",
-          "linear": "Neon/M",
+          "linear": "Neon/H",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
+          "skip_anchor": "Helium/M→Neon/M / Neon/X→Neon/M"
         },
         "omniscience-accuracy": {
           "pick": "Neon/M",
           "linear": "Neon/M",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
+          "skip_anchor": "Helium/M→Neon/M / Neon/X→Neon/M"
         },
         "hle-diamond": {
           "pick": "Neon/M",
           "linear": "Neon/M",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Helium/M→Neon/M / Neon/X→Neon/M"
         },
         "critpt-v2": {
           "pick": "Hydrogen/X",
-          "linear": "Carbon/M / Hydrogen/M",
-          "worker_pool_pick": "Hydrogen/H / Hydrogen/M",
-          "skip_anchor": "Hydrogen/M→Hydrogen/X / Carbon/M→Hydrogen/X"
+          "linear": "Carbon/M / Helium/M",
+          "worker_pool_pick": "Helium/H / Helium/M",
+          "skip_anchor": "Helium/M→Helium/H / Carbon/M→Hydrogen/X"
         },
         "critpt-v2-hard": {
           "pick": "Hydrogen/X",
-          "linear": "Carbon/M / Hydrogen/M",
-          "worker_pool_pick": "Hydrogen/H / Hydrogen/M",
-          "skip_anchor": "Hydrogen/M→Hydrogen/X / Carbon/M→Hydrogen/X"
+          "linear": "Carbon/M / Helium/M",
+          "worker_pool_pick": "Helium/H / Helium/M",
+          "skip_anchor": "Helium/M→Helium/H / Carbon/M→Hydrogen/X"
         },
         "healthbench": {
           "pick": "Hydrogen/M",
           "linear": "Hydrogen/M",
-          "worker_pool_pick": "Hydrogen/M",
+          "worker_pool_pick": "Hydrogen/H",
           "skip_anchor": ""
         },
         "mka": {
-          "pick": "Neon/H",
-          "linear": "Neon/H",
-          "worker_pool_pick": "Neon/H / Neon/M",
-          "skip_anchor": "Neon/M→Neon/H / Neon/X / Neon/X→Neon/H / Neon/M"
+          "pick": "Helium/X",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "skip_anchor": "Neon/M→Neon/H / Neon/X→Helium/X"
+        },
+        "CLI:Index": {
+          "pick": "Helium/X",
+          "linear": "Helium/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Neon/H / Neon/X→Helium/X"
+        },
+        "CLI:FC@cache=1": {
+          "pick": "Helium/X",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "skip_anchor": "Helium/M→Helium/X / Neon/X→Helium/X"
+        },
+        "CLI:FC@cache=0": {
+          "pick": "Helium/X",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "skip_anchor": "Helium/M→Helium/X / Neon/X→Helium/X"
+        },
+        "CLI:QA@cache=1": {
+          "pick": "Hydrogen/H",
+          "linear": "Hydrogen/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Hydrogen/H / Neon/X→Hydrogen/H"
+        },
+        "CLI:QA@cache=0": {
+          "pick": "Helium/X",
+          "linear": "Helium/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Hydrogen/H / Neon/X→Helium/X"
+        },
+        "CLI:TB@cache=1": {
+          "pick": "Helium/H",
+          "linear": "Helium/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Neon/H / Neon/X→Helium/H"
+        },
+        "CLI:TB@cache=0": {
+          "pick": "Helium/H",
+          "linear": "Helium/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Neon/H / Neon/X→Helium/H"
         },
         "IDX:Finance & Accounting Index": {
           "pick": "Neon/M",
@@ -197,121 +239,157 @@
           "pick": "Neon/M",
           "linear": "Neon/H",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Hydrogen/M→Helium/X / Neon/X→Neon/M"
         },
         "frontiercode-2-0": {
-          "pick": "Neon/H",
+          "pick": "Helium/X",
           "linear": "Neon/H",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Hydrogen/M→Helium/X / Neon/X→Helium/X"
         },
         "terminalbench-4-1": {
-          "pick": "Hydrogen/H",
+          "pick": "Helium/H",
           "linear": "Neon/H",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H"
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Helium/H / Carbon/H→Helium/H"
         },
         "terminalbench-4-0": {
           "pick": "Neon/M",
           "linear": "Neon/H",
-          "worker_pool_pick": "Hydrogen/H",
+          "worker_pool_pick": "Neon/H",
           "skip_anchor": "Hydrogen/M→Neon/H / Carbon/H→Hydrogen/H"
         },
         "terminal-bench-science": {
           "pick": "Neon/M",
           "linear": "Neon/H",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Helium/M→Neon/M / Neon/X→Neon/M"
         },
         "automationbench-aa": {
-          "pick": "Neon/M",
-          "linear": "Neon/H",
-          "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
-        },
-        "automation-strict": {
-          "pick": "Neon/M",
-          "linear": "Neon/H",
-          "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
+          "pick": "Helium/X",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/X / Neon/X→Helium/H"
         },
         "gdp-pdf": {
-          "pick": "Neon/H",
-          "linear": "Neon/H",
-          "worker_pool_pick": "Neon/H",
+          "pick": "Neon/M",
+          "linear": "Neon/M",
+          "worker_pool_pick": "Neon/M",
           "skip_anchor": "Hydrogen/M→Neon/M"
         },
         "mlcr-aa": {
           "pick": "Hydrogen/H",
           "linear": "Neon/M",
-          "worker_pool_pick": "Hydrogen/H",
+          "worker_pool_pick": "Neon/M",
           "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Hydrogen/H"
         },
         "aa-briefcase": {
-          "pick": "Neon/M",
-          "linear": "Neon/X",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Hydrogen/H"
+          "pick": "Helium/M",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/H / Helium/X→Helium/H"
         },
         "briefcase-presentation": {
-          "pick": "Neon/M",
-          "linear": "Neon/H",
-          "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "pick": "Helium/M",
+          "linear": "Helium/M",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/H / Helium/X→Helium/M"
         },
         "briefcase-analytical": {
-          "pick": "Hydrogen/X",
-          "linear": "Neon/X",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Hydrogen/X / Neon/X→Hydrogen/X"
+          "pick": "Helium/H",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/H / Helium/X→Helium/H"
         },
         "briefcase-rubric": {
-          "pick": "Hydrogen/X",
-          "linear": "Carbon/M",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Neon/H / Carbon/M→Hydrogen/X"
+          "pick": "Helium/X",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Hydrogen/M→Helium/X / Carbon/M→Helium/X"
         },
         "omniscience": {
-          "pick": "Neon/M",
+          "pick": "Neon/H",
           "linear": "Neon/H",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Helium/M→Neon/M / Neon/X→Neon/M"
         },
         "omniscience-accuracy": {
-          "pick": "Neon/M",
+          "pick": "Neon/H",
           "linear": "Neon/H",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/M / Neon/X→Neon/M"
+          "skip_anchor": "Helium/M→Neon/M / Neon/X→Neon/M"
         },
         "hle-diamond": {
           "pick": "Neon/M",
           "linear": "Neon/H",
           "worker_pool_pick": "Neon/M",
-          "skip_anchor": "Hydrogen/M→Neon/H / Neon/X→Neon/M"
+          "skip_anchor": "Helium/M→Neon/M / Neon/X→Neon/M"
         },
         "critpt-v2": {
-          "pick": "Hydrogen/X",
+          "pick": "Carbon/M",
           "linear": "Carbon/M",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Hydrogen/X / Carbon/M→Hydrogen/X"
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Hydrogen/X"
         },
         "critpt-v2-hard": {
-          "pick": "Hydrogen/X",
+          "pick": "Carbon/M",
           "linear": "Carbon/M",
-          "worker_pool_pick": "Hydrogen/H",
-          "skip_anchor": "Hydrogen/M→Hydrogen/X / Carbon/M→Hydrogen/X"
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Hydrogen/X"
         },
         "healthbench": {
           "pick": "Hydrogen/M",
           "linear": "Hydrogen/M",
-          "worker_pool_pick": "Hydrogen/M",
+          "worker_pool_pick": "Hydrogen/H",
           "skip_anchor": ""
         },
         "mka": {
-          "pick": "Neon/H",
+          "pick": "Helium/X",
           "linear": "Neon/X",
-          "worker_pool_pick": "Neon/H",
-          "skip_anchor": "Neon/M→Neon/X / Neon/X→Neon/H"
+          "worker_pool_pick": "Helium/X",
+          "skip_anchor": "Neon/M→Neon/X / Neon/X→Helium/X"
+        },
+        "CLI:Index": {
+          "pick": "Helium/X",
+          "linear": "Neon/X",
+          "worker_pool_pick": "Helium/X",
+          "skip_anchor": "Helium/M→Neon/H / Neon/X→Helium/X"
+        },
+        "CLI:FC@cache=1": {
+          "pick": "Helium/X",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "skip_anchor": "Helium/M→Helium/X / Neon/X→Helium/X"
+        },
+        "CLI:FC@cache=0": {
+          "pick": "Helium/X",
+          "linear": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "skip_anchor": "Helium/M→Helium/X / Neon/X→Helium/X"
+        },
+        "CLI:QA@cache=1": {
+          "pick": "Hydrogen/H",
+          "linear": "Neon/X",
+          "worker_pool_pick": "Hydrogen/H",
+          "skip_anchor": "Helium/M→Neon/H / Neon/X→Hydrogen/H"
+        },
+        "CLI:QA@cache=0": {
+          "pick": "Hydrogen/H",
+          "linear": "Neon/X",
+          "worker_pool_pick": "Helium/X",
+          "skip_anchor": "Helium/M→Neon/H / Neon/X→Hydrogen/H"
+        },
+        "CLI:TB@cache=1": {
+          "pick": "Helium/H",
+          "linear": "Neon/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Neon/H / Neon/X→Helium/H"
+        },
+        "CLI:TB@cache=0": {
+          "pick": "Helium/H",
+          "linear": "Neon/H",
+          "worker_pool_pick": "Helium/H",
+          "skip_anchor": "Helium/M→Neon/H / Neon/X→Helium/H"
         },
         "IDX:Finance & Accounting Index": {
           "pick": "Neon/M",
@@ -353,36 +431,43 @@
     }
   },
   "input_sha256": {
-    "data/models.csv": "5db33b195bca84a06b6c273b8549efc666874bf438c76efb64d229ef472ce322",
-    "data/observations.csv": "00717fba82e15df1df0915f1f0e40876f9daa7884134ec926e204c8a4f73ed1d",
-    "data/cost-inputs.csv": "1b0d71fce6a2c666fd00923da2d3d82b82cfc84b26ffc22ef189ae04b69cce36",
-    "data/components.csv": "3a0f3af9eaf95de7418c278186fab0b6448d7f6909942c22c08533ca7f702b44",
-    "data/sources.json": "7321d6fafd68ded55d211a43a62e7b004569cdcfc9080dc42db340556f130086",
+    "data/models.csv": "fb6ff092ed3245047b6dc1805678c35152c5b5906e2337abbc3f8e0287ed4cef",
+    "data/observations.csv": "8cacd58bcdc75b689ea318be72e4eb41858184a27245bf9872d8374029b02959",
+    "data/cost-inputs.csv": "fc958a82b262b235d8b9fbdc2455410304e51a53104370dc77f5b1d59f713984",
+    "data/components.csv": "e6c0d80e825b76fc6ab7845e60d4a530a4c7f811f2fa176356dddd99e31dc80e",
+    "data/sources.json": "9fe50072532bc08f88c91bfa226dae363f8eba5cdb9aa1b51c58d7c47fd41d06",
     "aa-capability-indexes.csv": "09a1aa69a61bde691ac28da7af9fe9ba9aa739d9de58ccbdd5df78a8e11563a8",
-    "antigravity-agent-2.1.csv": "28fac5793f339b40a1916bb0e11861332aedfb4b616b9db013f5642dea1fb146"
+    "antigravity-agent-2.1.csv": "4c81d3da3048198a9088e4d0dc6e4c42a19f44eecdb644562c44c5a89fbf3856",
+    "routing-0.8.0.1.csv": "a1fa0ee4073ab38d157d5c7dbe92d1c7e488c609883e18af0f7fc4c66a95985d"
   },
-  "pareto_frontier_all_11": {
+  "pareto_frontier_all_16": {
     "artificial-analysis-intelligence-index": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/xhigh",
       "Hydrogen/medium",
       "Hydrogen/high",
-      "Neon/low",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "frontiercode-2-0": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/high",
+      "Helium/xhigh",
       "Hydrogen/medium",
-      "Hydrogen/xhigh",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "terminalbench-4-1": [
-      "Hydrogen/low",
-      "Hydrogen/high",
-      "Neon/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Helium/xhigh",
       "Neon/high",
       "Neon/xhigh",
       "Carbon/high"
@@ -397,35 +482,32 @@
       "Carbon/high"
     ],
     "terminal-bench-science": [
-      "Hydrogen/low",
-      "Hydrogen/medium",
-      "Neon/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "automationbench-aa": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Helium/xhigh",
       "Hydrogen/medium",
-      "Hydrogen/high",
+      "Hydrogen/xhigh",
       "Neon/low",
-      "Neon/medium",
-      "Neon/high",
-      "Neon/xhigh"
-    ],
-    "automation-strict": [
-      "Hydrogen/low",
-      "Hydrogen/medium",
-      "Hydrogen/high",
-      "Neon/low",
-      "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "gdp-pdf": [
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
       "Hydrogen/low",
       "Hydrogen/medium",
-      "Neon/high"
+      "Neon/low"
     ],
     "mlcr-aa": [
       "Hydrogen/low",
@@ -434,25 +516,29 @@
       "Neon/xhigh"
     ],
     "aa-briefcase": [
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Helium/xhigh",
       "Hydrogen/low",
-      "Hydrogen/medium",
-      "Hydrogen/high",
-      "Hydrogen/xhigh",
-      "Neon/medium",
-      "Neon/high",
-      "Neon/xhigh"
+      "Hydrogen/medium"
     ],
     "briefcase-rubric": [
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Helium/xhigh",
       "Hydrogen/low",
       "Hydrogen/medium",
       "Hydrogen/high",
-      "Hydrogen/xhigh",
-      "Neon/medium",
-      "Neon/high",
       "Neon/xhigh",
       "Carbon/medium"
     ],
     "omniscience": [
+      "Helium/minimal",
+      "Helium/medium",
       "Neon/low",
       "Neon/medium",
       "Neon/high",
@@ -460,6 +546,9 @@
       "Carbon/low"
     ],
     "omniscience-accuracy": [
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
       "Neon/low",
       "Neon/medium",
       "Neon/high",
@@ -467,7 +556,10 @@
       "Carbon/low"
     ],
     "hle-diamond": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
       "Neon/low",
       "Neon/medium",
       "Neon/high",
@@ -475,16 +567,19 @@
       "Carbon/high"
     ],
     "critpt-v2": [
-      "Hydrogen/low",
-      "Hydrogen/medium",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
       "Hydrogen/xhigh",
-      "Neon/low",
       "Carbon/medium"
     ],
     "critpt-v2-hard": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
       "Hydrogen/xhigh",
-      "Neon/low",
       "Carbon/medium"
     ],
     "healthbench": [
@@ -492,6 +587,7 @@
       "Hydrogen/medium"
     ],
     "mka": [
+      "Helium/xhigh",
       "Neon/low",
       "Neon/medium",
       "Neon/high",
@@ -505,28 +601,34 @@
       "Neon/xhigh"
     ]
   },
-  "pareto_frontier_hydrogen_neon_8": {
+  "pareto_frontier_no_carbon_13": {
     "artificial-analysis-intelligence-index": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/xhigh",
       "Hydrogen/medium",
       "Hydrogen/high",
-      "Neon/low",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "frontiercode-2-0": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/high",
+      "Helium/xhigh",
       "Hydrogen/medium",
-      "Hydrogen/xhigh",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "terminalbench-4-1": [
-      "Hydrogen/low",
-      "Hydrogen/high",
-      "Neon/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Helium/xhigh",
       "Neon/high",
       "Neon/xhigh"
     ],
@@ -539,35 +641,32 @@
       "Neon/xhigh"
     ],
     "terminal-bench-science": [
-      "Hydrogen/low",
-      "Hydrogen/medium",
-      "Neon/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "automationbench-aa": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Helium/xhigh",
       "Hydrogen/medium",
-      "Hydrogen/high",
+      "Hydrogen/xhigh",
       "Neon/low",
-      "Neon/medium",
-      "Neon/high",
-      "Neon/xhigh"
-    ],
-    "automation-strict": [
-      "Hydrogen/low",
-      "Hydrogen/medium",
-      "Hydrogen/high",
-      "Neon/low",
-      "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "gdp-pdf": [
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
       "Hydrogen/low",
       "Hydrogen/medium",
-      "Neon/high"
+      "Neon/low"
     ],
     "mlcr-aa": [
       "Hydrogen/low",
@@ -576,60 +675,73 @@
       "Neon/xhigh"
     ],
     "aa-briefcase": [
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Helium/xhigh",
       "Hydrogen/low",
-      "Hydrogen/medium",
-      "Hydrogen/high",
-      "Hydrogen/xhigh",
-      "Neon/medium",
-      "Neon/high",
-      "Neon/xhigh"
+      "Hydrogen/medium"
     ],
     "briefcase-rubric": [
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Helium/xhigh",
       "Hydrogen/low",
       "Hydrogen/medium",
       "Hydrogen/high",
-      "Hydrogen/xhigh",
-      "Neon/medium",
-      "Neon/high",
       "Neon/xhigh"
     ],
     "omniscience": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
       "Neon/low",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "omniscience-accuracy": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
       "Neon/low",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "hle-diamond": [
-      "Hydrogen/low",
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
       "Neon/low",
       "Neon/medium",
       "Neon/high",
       "Neon/xhigh"
     ],
     "critpt-v2": [
-      "Hydrogen/low",
-      "Hydrogen/medium",
-      "Hydrogen/xhigh",
-      "Neon/low"
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Hydrogen/xhigh"
     ],
     "critpt-v2-hard": [
-      "Hydrogen/low",
-      "Hydrogen/xhigh",
-      "Neon/low"
+      "Helium/minimal",
+      "Helium/low",
+      "Helium/medium",
+      "Helium/high",
+      "Hydrogen/xhigh"
     ],
     "healthbench": [
       "Hydrogen/low",
       "Hydrogen/medium"
     ],
     "mka": [
+      "Helium/xhigh",
       "Neon/low",
       "Neon/medium",
       "Neon/high",

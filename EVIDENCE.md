@@ -1,69 +1,63 @@
-# Benchmark Evidence and Preset Design (Gemini 4)
+# Benchmark Evidence and Preset Design (Gemini 4 / Helium)
 
 [简体中文](EVIDENCE.zh-CN.md)
 
-All numbers below come from the **2026-12-10** Artificial Analysis (AA) offline snapshot in [benchmarks/](benchmarks/README.md), covering all **11 Gemini 4 variants** (`Hydrogen` low/medium/high/xhigh, `Neon` low/medium/high/xhigh, `Carbon` low/medium/high), all **6 AA Capability Indexes**, and **AA Coding Agent Index v2.1** (`antigravity-cli`). Every token-to-cost calculation and `v0.8.0` selection replay was independently verified offline (`169/169` exact cost matches, 28 task selection rows, 52 sensitivity rows via `python3 benchmarks/evaluate.py`).
+All numbers below come from the refreshed **2026-12-19** Artificial Analysis (AA) like-for-like snapshot in [benchmarks/](benchmarks/README.md), covering **16 Gemini variants** (`Helium` minimal/low/medium/high/xhigh, `Hydrogen` low/medium/high/xhigh, `Neon` low/medium/high/xhigh, `Carbon` low/medium/high), **AutomationBench v1.5** (`300` tasks), refreshed **`gdp-pdf`** scoring, and **AA Coding Agent Index v2.1** (`10` native `antigravity-cli` rows). Every selection replay keeps upstream `codex-agent-presets@v0.8.0`'s normalized squared-loss framework (`dQ² + w × dC²`, Balance `w = 1.0`, Quality `w = 0.5`) paired with linear cross-checks, `skip_anchor` sensitivity, guardrail violations, and per-task time ([selection-v0.8.0.1.csv](benchmarks/results/selection-v0.8.0.1.csv) · [sensitivity-v0.8.0.1.csv](benchmarks/results/sensitivity-v0.8.0.1.csv)).
 
-## v0.8.0 Selection Method & Decisions
+> [!NOTE]
+> The 2026-12-19 snapshot updates `AutomationBench` from 657 tasks to **v1.5 (300 tasks)** and refreshes `gdp-pdf` scores across all families; comparisons below are strictly within this single like-for-like snapshot rather than mixed with 2026-12-10 numbers.
 
-Aligned with upstream `codex-agent-presets@v0.8.0`, each matched benchmark panel evaluates all **8 non-low Gemini 4 variants** (`Hydrogen/M,H,X`, `Neon/M,H,X`, `Carbon/M,H`, excluding collapsed `low` anchors) by normalizing quality gap `dQ = (Q_H − Q) / (Q_H − Q_L)` and log2 cost gap `dC = log2(C / C_L) / log2(C_H / C_L)`, then minimizing **`dQ² + w × dC²`** (`Balance: w = 1.0`, `Quality: w = 0.5`). Each initial pick is cross-checked against linear loss (`dQ + w × dC`), endpoint leave-one-out sensitivity (`skip_anchor`), guardrail violations, and average per-task time ([selection-v0.8.0.csv](benchmarks/results/selection-v0.8.0.csv) · [sensitivity-v0.8.0.csv](benchmarks/results/sensitivity-v0.8.0.csv)).
-
-- **Mathematical proof of the worker cap**: Across all 8 non-low candidates, **`Neon/xhigh` and `Carbon/medium|high` win 0 of 10 core benchmarks and 0 of 6 AA Capability Indexes** in both Balance and Quality squared-loss replays.
-- **Terminal-led recovery split (`routing-0.8.0.csv` row `11`)**: Separating terminal-led environment recovery from non-terminal exploratory workflows reveals that on `Terminal-Bench 4.1`, **`Hydrogen/high` (`56.1%`, `$2.80`, `11.5 min`) strictly dominates our previous Balance default `Neon/medium` (`55.1%`, `$2.92`, `10.4 min`)** and wins Balance squared/linear loss outright (`0.166` / `0.575`). Balance therefore switches terminal-led recovery to **`Hydrogen/high`**, while Quality keeps **`Neon/high`** (`63.6%`, `$4.92`, `18.6 min`, +7.6 pp, winning linear Quality & `skip_anchor`).
-- **Guardrail-checked operations & error-bound science (`rows 08 & 14`)**: On `AutomationBench Strict`, `Neon/medium` wins squared loss (`53.6%`, `$0.60`, `191` violations), while Quality keeps `Neon/high` (`55.3%`, `$0.94`, `5.2 min`) because it wins linear Quality and achieves the **lowest guardrail violation count** across all 11 variants (`173` events, `0.263/task`, vs `177` for `Neon/xhigh`). On `Terminal-Bench Science`, Balance uses `Neon/medium` (`54.8%`, `$4.93`, `$9.00/pass`) and escalates to `Neon/high` (`65.7%`, `$10.15`, +11.0 pp) when numerical error bounds or stability govern acceptance.
-- **Settled writing/editing (`row 05`) & honest data gaps**: Settled wording/copy-editing routes to `Hydrogen/high` across both profiles (winning Balance squared/linear on `AA-Briefcase`, `$1.73`, `10.3 min`). Codex-only `v0.8.0` splits lacking per-effort Gemini 4 data (`SWE-Atlas-QnA`, `Vals Migration`, `MMMU-Pro`) are **not** extrapolated; multi-path repository Q&A stays with reconstruction until per-effort Gemini 4 rows are published on AA.
-
-## Official API Pricing & Speed Baseline
+## Official API Pricing & Output Efficiency
 
 | Family | Input ($/1M) | Output ($/1M) | Cache Read ($/1M) | Context Window |
 | --- | ---: | ---: | ---: | ---: |
+| `gemini-helium` | $1.50 | $7.50 | $0.075 | 1,000,000 |
 | `gemini-4-hydrogen` | $1.50 | $7.50 | $0.075 | 1,000,000 |
 | `gemini-4-neon` | $3.00 | $15.00 | $0.150 | 1,000,000 |
 | `gemini-4-carbon` | $4.00 | $20.00 | $0.200 | 1,000,000 |
 
-Neon's list price is only **2×** Hydrogen's (and 25% cheaper than Carbon's). Because Neon solves tasks with substantially fewer reasoning tokens than `Hydrogen/xhigh`, **`Neon/medium` frequently costs the same as or less than `Hydrogen/high` per task while scoring materially higher**.
+Gemini Helium (released `2026-12-18`; Antigravity IDE/UI defaults to `High` thinking, while AA's bare `gemini-helium` default slug maps to `Xhigh`, matching `Hydrogen/xhigh` and `Neon/xhigh`) shares Hydrogen's exact list pricing (`$1.50 / $7.50 / $0.075` per 1M). On coding and CLI workloads it cuts output tokens sharply (`Antigravity CLI`: `Helium/H` `57.9k` vs `Hydrogen/H` `92.8k` = **-38%**, `Helium/X` `82.9k` vs `Hydrogen/X` `199.1k` = **-58%**; `FrontierCode 2.0`: `Helium/X` **-33.8%** output cost) and runs up to **2.0× faster** (`FrontierCode 2.0` `6.9m` vs `13.8m`; `HLE-Diamond` `Helium/H` `1.8m` vs `3.6m`). It uses *more* output tokens than Hydrogen on `GDP.pdf`, `AA-Briefcase`, and `Omniscience` at `High`/`Xhigh` (`6.90M` vs `5.52M`; `88.12M` vs `63.23M`), whereas `Helium/M` (`1.59M`) uses less than half of `Hydrogen/M` (`3.39M`) — reinforcing why Option B avoids blind 1:1 replacement.
 
-## Four Empirical Pillars Driving the Presets
+## Why Option B (6-Tier Worker Pool) — Not Blind 1:1 Replacement
 
-### 1. Why `Hydrogen/xhigh` is Excluded Across Both Profiles
-On **8 of 10** core benchmarks and **6 of 6** AA Capability Indexes, `Hydrogen/xhigh` lies strictly **off the Pareto frontier**:
-- **AA Intelligence Index v5**: `Neon/medium` scores **54.91** at **$1.90/task** vs `Hydrogen/xhigh` **54.07** at **$3.16/task** (`Neon/medium` is higher quality AND 40% cheaper).
-- **Terminal-Bench 4.1**: Even `Hydrogen/high` (**56.1%**, $2.80) beats `Hydrogen/xhigh` (**55.1%**, $3.66).
-- **GDP.pdf All-Pass**: `Hydrogen/medium` (**32.8%**, $0.17) and `Hydrogen/high` (**30.0%**, $0.20) both beat `Hydrogen/xhigh` (**27.6%**, $0.44).
-- **MLCR Overall**: `Hydrogen/high` (**27.2%**, $0.099) beats `Hydrogen/xhigh` (**21.1%**, $0.19) by +6.1 pp at half the cost.
-- **Terminal-Bench Science**: `Neon/medium` (**54.8%**, $4.93) beats `Hydrogen/xhigh` (**49.5%**, $8.30) by +5.3 pp at 41% lower cost.
-- **HLE-Diamond**: `Neon/medium` (**63.6%**, $0.28) beats `Hydrogen/xhigh` (**58.8%**, $1.29) by +4.8 pp at 4.6× lower cost.
-- **Omniscience**: `Neon/medium` (**51.10**, $0.019) beats `Hydrogen/xhigh` (**46.27**, $0.17) by +4.83 pts at 8.8× lower cost.
+Option B keeps **`Helium/M`**, **`Helium/H`**, **`Helium/X`**, **`Hydrogen/H`**, **`Neon/M`**, and **`Neon/H`**, excluding `Minimal`, `Low`, `Hydrogen/M`, `Hydrogen/X`, `Neon/X` (coordinator-only), and `Carbon` (manual CritPt niche option). Three non-obvious empirical findings drive the split:
 
-This also explains why avoiding `invoke_subagent(Model: "pro")` (which Antigravity currently maps to `gemini-4-hydrogen-tiered-xhigh`) is critical in non-swarm sessions.
+### 1. `Helium/M` Drops Sharply on Coding — Restrict to Non-Coding Low-Cost Lanes
+- **FrontierCode 2.0**: `Helium/M` **23.8%** (`$1.32`, `1.9m`) trails `Hydrogen/M` **31.5%** (`$0.96`, `3.5m`) by **-7.8 pp**.
+- **Antigravity CLI v2.1**: `Helium/M` averages **33.79%** (`FC` `23.8%`, `QA` `30.6%`, `TB` `47.0%`, `$0.63`, `500 s`).
+- **Where `Helium/M` wins**: Stall `monitor` (`01`), literal lookup/field mapping (`02`), settled writing (`05`, `AA-Briefcase` **1518.1 Elo** / `1750` pres / `$0.92` / `5.3m` vs `Hydrogen/M` `1295.0 Elo`), Balance `GDP.pdf` (`03`, **42.0%** / `$0.16` / `0.7m`), and `CritPt v2` / `Hard` (`16`, **78.6%** / `$0.24` / `1.6m` and **62.5%** / `$0.30` / `1.9m`, beating `Hydrogen/M`).
 
-### 2. Why `Carbon` is Excluded from Routine Routing
-Pulling all three `Carbon` variants (`low`, `medium`, `high`) proves that **`Neon` strictly dominates `Carbon` across software engineering and general agentic workloads**:
-- **AA Capability Indexes**: `Carbon` appears on **0 of 6** industry Pareto frontiers (`Finance`, `Strategy & Ops`, `Legal`, `Healthcare`, `Engineering`, `Economics`).
-- **FrontierCode 2.0**: `Neon/high` (**43.3%**, $4.91) beats `Carbon/high` (**40.6%**, $12.02) by +2.7 pp at 41% of the cost.
-- **Terminal-Bench Science**: `Neon/high` (**65.7%**, $10.15) beats `Carbon/high` (**64.8%**, $19.97) at half the cost; `Neon/xhigh` reaches **70.0%** ($18.38).
-- **AutomationBench Strict & Violations**: `Neon/high` ties `Carbon/high` on strict pass (**55.3%**) with fewer guardrail violations (**0.263** vs **0.309/task**) at half the cost (**$0.94** vs **$1.89**).
-- **MLCR & GDP.pdf**: `Neon/high` scores **28.9%** / **33.4%** vs `Carbon/high` **19.4%** / **28.4%**.
-- **AA Coding Agent Index v2.1 (`antigravity-cli`)**: `Neon/xhigh` beats `Carbon/high` on all three sub-benchmarks — **58.64%** (`SWE-Atlas-QnA` 67.7%, `Terminal-Bench 4.1` 65.2%, `FrontierCode 2.0` 43.0%) at **$6.86/task** and **1,829 s**, versus `Carbon/high` **55.47%** (63.7% / 64.6% / 38.0%) at **$9.75/task** and **2,015 s**.
-- **Single narrow exception (manual niche option)**: On **CritPt v2 / Hard** (offline research physics), `Carbon/medium` achieves **82.3% / 69.0%** ($2.33 / $3.09), tying `Carbon/high` at 23% lower cost and beating `Neon`. Rather than adding a whole profile for one niche benchmark, users running CritPt-like physics tasks can select `Carbon/medium` manually.
+### 2. `Helium/Xhigh` Is No Longer Dominated (Unlike `Hydrogen/Xhigh`)
+- **FrontierCode 2.0 (`07`)**: `Helium/X` hits **40.2%** (`$3.32`, `6.9m`, **2.0× faster** & cheaper than `Hydrogen/X` `39.0%` / `$4.47` / `13.8m`). On native `Antigravity CLI v2.1`, `Helium/X` reaches **39.7%** (`$0.95` at 100% cache hit; `$1.75` avg across the CLI index, `800 s`).
+- **AutomationBench v1.5 (300 tasks, `08`)**: `Helium/H` (**80.5%**, `$0.20`, `1.8m`, `102` violations) wins Balance; `Helium/X` (**85.2%**, `$0.32`, `2.9m`, **`49` violations / `0.163/task`**) wins Quality — **29% fewer violations** than `Neon/H` (`69` / `0.230/task`) at 64% of the cost (`Neon/H` reaches `87.3%` at `$0.50`, retained only as escalation when maximum completion overrides cost).
+- **AA-Briefcase & MKA (`12`)**: `Helium/X` hits **`1752.8 Elo`** (`1884` pres, `60.1%` rubric, **`$3.10`**, `15.8m`), **beating `Neon/X` (`1692.5 Elo`, `$6.69`) by +60 Elo at 46% of the cost**, and reaches **`53.8%`** (`$2.11`, `8.1m`) on `MKA` (`Helium/H` hits `1652.5 Elo` / `$2.08` for Balance).
+- **Terminal-Bench 4.1 (`06`, `11`)**: `Helium/H` hits **58.1%** (`$2.45`, `7.3m`) — beating `Hydrogen/H` (`56.1%`, `$2.80`, `10.8m`) and `Neon/M` (`55.1%`, `$2.92`, `8.8m`) — and ties `Hydrogen/H` on native CLI (`59.1%`, `$1.13` cache=1 / `$1.27` CLI avg).
 
-### 3. Why `Neon/high` is the Worker Sweet Spot (and `quality` Caps Workers at `Neon/high`)
-Moving a worker from `Neon/high` to `Neon/xhigh` carries sharp diminishing returns and two concrete regressions:
-- **FrontierCode 2.0**: +1.1 pp (43.3% → 44.4%), cost **1.76×** ($4.91 → $8.65).
-- **Terminal-Bench 4.1**: +1.5 pp (63.6% → 65.2%), cost **1.36×** ($4.92 → $6.70).
-- **AutomationBench**: +1.4 pp strict pass (55.3% → 56.6%), cost **1.55×** ($0.94 → $1.45), while guardrail violations **increase** from **0.263** to **0.269/task**.
-- **GDP.pdf**: **Regresses -5.4 pp** (33.4% → 28.0%) while costing **1.87×** ($0.47 → $0.87).
-- **Omniscience**: +1.0 pt (53.77 → 54.77), cost **8.3×** ($0.047 → $0.395).
+### 3. Helium's Two Measured Weaknesses Retain `Hydrogen/H` and `Neon/M–H`
+- **Read-only repo Q&A (`SWE-Atlas-QnA`, `04` & `10`)**: On native `Antigravity CLI v2.1`, `Helium/H` (**46.0%**) and `Helium/X` (**50.8%**) trail **`Hydrogen/H` (`54.6%`)** by **-8.6 pp / -3.8 pp**, while `Neon/H` reaches **59.4%** (`Neon/X` **67.7%**). Option B therefore retains `Hydrogen/H` for single-path trace / fixed-reference review (`04`) and optional Balance pure read-only repo Q&A (`10`).
+- **Knowledge hallucination & `GDP.pdf` mid/high regression (`03` & `09`)**: On `Omniscience`, Helium hallucinates **15.8–19.9%** (`Helium/M` `43.5` / `19.9%`, `Helium/H` `46.5` / `15.8%`, `Helium/X` `48.0` / `18.1%`) vs **`Hydrogen/H` `8.7%`** (`43.7`) and **`Neon/H` `13.9%`** (`53.8`, `$0.047`; `Neon/M` `51.1` / `16.2%` / `$0.019`). On refreshed `GDP.pdf`, `Helium/H` (**36.4%**) and `Helium/X` (**37.4%**) regress **-5.6 pp / -4.6 pp** vs `Helium/M` (`42.0%`), so Quality routes `03` to **`Neon/M` (`43.2%`, `$0.35`, `1.7m`)**.
+- **Where `Neon/M–H` remain decisive (`13`, `14`, `15`, `17`)**:
+  - **Demanding E2E (`13`)**: `Neon/H` leads II `FC2.0` (**43.3%**, `$4.91`) and native CLI (**55.16%**, `FC` `41.4%`, `TB` `64.6%`, `$4.10`).
+  - **Scientific computing (`14`)**: `TB-Science` `Neon/M` (**54.8%**, `$4.93`, `16.1m`) and `Neon/H` (**65.7%**, `$10.15`, `28.2m`) beat `Helium/H` (`50.0%`, `$6.09`) and `Helium/X` (`59.0%`, `$10.83`).
+  - **Hard fixed-answer QA (`15`)**: On `HLE-Diamond`, `Neon/H` (**68.4%**, `$0.74`, `5.7m`) strictly dominates `Helium/X` (`64.7%`, `$1.35`), while `Neon/M` (**63.6%**, `$0.28`, `2.3m`) adds **+6.5 pp** over Pareto-frontier `Helium/H` (`57.1%`, `$0.23`) for `+$0.05` and wins Balance (`Neon/H` wins Quality).
+- **`Carbon` & `Neon/X` worker cap**: `Carbon` still loses across SE/agentic tasks (`FC2.0` `40.6%`/`$12.02`, `AutomationBench v1.5` `77.5%`/`144` violations, CLI `55.47%`/`$9.75`); `Carbon/M` (`82.3% / 69.0%` on `CritPt v2 / Hard`) remains a manual niche option. `Neon/X` remains coordinator-only.
 
-Accordingly, both `balance` and `quality` cap `/swarm` workers at `Neon/high` (keeping the primary/coordinator on `Neon/xhigh` in `quality` and `Neon/high` or `Neon/xhigh` in `balance`), eliminating the need for separate `economy` or `extra-quality` profiles.
+## Antigravity CLI v2.1 (All 10 Native Rows, `2026-12-19`)
 
-### 4. Exact Role Split Among the Four Worker Pareto Winners
-- **`Hydrogen/medium`**: Ultra-cheap watchdog (`monitor`), literal lookup (`scout`), and low-budget supplied-text Q&A (`GDP.pdf` **32.8%**, $0.17).
-- **`Hydrogen/high`**: Best low-cost terminal, recovery (Balance), settled editing, and verification gate (`Terminal-Bench 4.1` **56.1%**, $2.80, `11.5 min` — strictly dominates both `Hydrogen/xhigh` and `Neon/medium`!) and low-cost MLCR (**27.2%**, $0.099, `0.4 min`).
-- **`Neon/medium`**: High-efficiency mid-tier workhorse — strictly dominates `Hydrogen/high` on FrontierCode 2.0 (**36.9%**, $2.42 vs 36.3%, $2.58), TB-Science (**54.8%**, $4.93 vs 41.4%, $5.27), HLE-Diamond (**63.6%**, $0.28 vs 54.9%, $0.37), and Omniscience (**51.1**, $0.019).
-- **`Neon/high`**: Primary complex worker — FrontierCode 2.0 (**43.3%**, $4.91), Terminal-Bench 4.1 (**63.6%**, $4.92), lowest AutomationBench guardrail violations (**0.263/task**), peak GDP.pdf (**33.4%**, $0.47), and AA-Briefcase (**1631.4 Elo**, 58.2% rubric pass).
+| Model | Default | Index | `FC 2.0` | `SWE-Atlas-QnA` | `TB v4` | Avg Cost | Avg Time | Out Tok |
+| --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Gemini 4 Neon (Xhigh)` | Yes | **58.64%** | 43.0% | 67.7% | 65.2% | $6.86 | 1,829 s | 125.6k |
+| `Gemini 4 Carbon (High)` | No | 55.47% | 38.0% | 63.7% | 64.6% | $9.75 | 2,015 s | 120.5k |
+| `Gemini 4 Neon (High)` | No | 55.16% | 41.4% | 59.4% | 64.6% | $4.10 | 1,406 s | 79.9k |
+| `Gemini 4 Hydrogen (Xhigh)` | Yes | 52.32% | 36.6% | 60.2% | 60.1% | $4.45 | 1,926 s | 199.1k |
+| `Gemini 4 Hydrogen (High)` | No | 50.41% | 37.6% | **54.6%** | 59.1% | $2.24 | 1,186 s | 92.8k |
+| `Gemini Helium (Xhigh)` | Yes | 49.69% | **39.7%** | 50.8% | 58.6% | $1.75 | **800 s** | 82.9k |
+| `Gemini Helium (High)` | No | 46.71% | 35.1% | 46.0% | **59.1%** | $1.27 | **803 s** | 57.9k |
+| `Gemini 4 Argon (High)` | No | 45.50% | 24.8% | 55.1% | 56.6% | $9.46 | 2,264 s | 126.9k |
+| `Gemini Helium (Medium)` | No | 33.79% | 23.8% | 30.6% | 47.0% | $0.63 | 500 s | 29.5k |
+| `Gemini Helium (Low)` | No | 13.77% | 8.6% | 19.1% | 13.6% | $0.22 | 232 s | 11.6k |
 
 ## Antigravity Runtime Caveats
-- AA costs reflect API token rates under AA's harness, not Antigravity subscription quotas; relative token/cost ratios across effort levels remain informative for latency and quota burn.
-- `antigravity-cli` rows on AA Coding Agent Index v2.1 currently cover default efforts (`Neon/xhigh`, `Hydrogen/xhigh`, `Carbon/high`, `Argon/high`); non-default Antigravity CLI efforts are not yet published.
-- In standard `invoke_subagent`, Antigravity's coarse enum (`flash` / `pro` / `inherit`) cannot directly select `Neon/medium` or `Neon/high` when the primary runs `Neon/xhigh` — use `/swarm` whenever fine-grained worker pinning matters.
+- AA costs reflect API token rates under AA's harness, not Antigravity subscription quotas; relative token, time, and cost ratios remain informative for quota burn and latency.
+- `invoke_subagent` now accepts explicit display-name strings (`"Gemini Helium (Medium/High/XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium/High)"`) when explicitly authorized by user/rules; coarse fallback tags (`"flash"`, `"inherit"`, avoiding `"pro"`) should not be assumed unchanged post-Helium without fresh runtime verification.
+- Use `/swarm` whenever multi-slice parallelism, workspace isolation, or independent blind review is warranted.

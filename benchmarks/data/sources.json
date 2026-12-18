@@ -1,12 +1,13 @@
 {
-  "capture_date": "2026-12-10",
-  "captured_at": "2026-12-09T18:31:25Z",
+  "capture_date": "2026-12-19",
+  "captured_at": "2026-12-18T20:33:54Z",
   "models_scope": [
+    "gemini-helium (minimal, low, medium, high, xhigh)",
     "gemini-4-hydrogen (low, medium, high, xhigh)",
     "gemini-4-neon (low, medium, high, xhigh)",
     "gemini-4-carbon (low, medium, high)"
   ],
-  "manifests": {
+  "prior_manifests_retained_for_capability_indexes_and_speed": {
     "models_all": {
       "url": "https://artificialanalysis.ai/data/8bcfe416eb9bf19e.txt",
       "sha256": "c400de4b7ea94a53d70a048d2dd466fa06d4ee607646c58b420be0382ad8681f",
@@ -25,92 +26,96 @@
   },
   "coding_agents_page": {
     "url": "https://artificialanalysis.ai/agents/coding-agents",
-    "sha256": "0fdf2f0f49f24faec52fa31289518d20c603537e8bf9f14feb5753d562ad7e67"
+    "sha256": "3f5fe84b136696b85b4077c2866b8ca67f76675a838e353ebe0c8c0fcb73c98c"
   },
   "evaluation_api_endpoints": {
     "aa-3d": {
       "url": "https://artificialanalysis.ai/api/evaluations/aa-3d/models",
-      "sha256": "72638936b71c25e4a74fbc4c2afe3867c305bb5d4555e95d3dd6b82e8ba096c3"
+      "sha256": "d59fc41ff67a2e1c11637ecfc75424a27270d247c59596fcd7708a36fcb6e768"
     },
     "aa-briefcase": {
       "url": "https://artificialanalysis.ai/api/evaluations/aa-briefcase/models",
-      "sha256": "0ac0bd2504fdfe85503d5f7a125daf2627de5b12c0bbc3909d636fe2da02044d"
+      "sha256": "f6df113bf02cbc43e9cd24a6b42e1cdeab55276b9e7c1d00ec9e2c34f3933b15"
+    },
+    "artificial-analysis-intelligence-index": {
+      "url": "https://artificialanalysis.ai/api/evaluations/artificial-analysis-intelligence-index/models",
+      "sha256": "0d2b934659ab643cdf7f2bd37006e25660fdbc7cfe9e7cf71ad1d0cf15e6078f"
     },
     "automationbench-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/automationbench-aa/models",
-      "sha256": "db4b72308c31f433204680fb78546577faa87fa83ac0b88a25d918a92fe77d6f"
+      "sha256": "9e99878e24c6ebc5852cbbd0c04e8ffa33dab60e15c1c8cfea8280455010c964"
     },
     "critpt-v2": {
       "url": "https://artificialanalysis.ai/api/evaluations/critpt-v2/models",
-      "sha256": "613285d85e872bcf7261a53be2c2a55dc5e65105a6c8e6d2a1637a8ae8451a47"
+      "sha256": "5508a42b780b2bde188a224c31772a9578bd4cb84ce19ba0f35cb80d6da27a87"
     },
     "critpt-v2-hard": {
       "url": "https://artificialanalysis.ai/api/evaluations/critpt-v2-hard/models",
-      "sha256": "43145bb05f021a535e1976a783853f7ac86062deb444510fe495ba233a2fa21c"
+      "sha256": "fceca3457c7d9ca7b3f9df9d2c5c7ceff9ea1bc07d2265b12f6919c1e6c67f38"
     },
     "frontiercode-2-0": {
       "url": "https://artificialanalysis.ai/api/evaluations/frontiercode-2-0/models",
-      "sha256": "73657f390e843eb10657bd000fafaa4757ccaa0bb52ca214ab81f3c10739e2ae"
+      "sha256": "ddaa6c1ab22a1e78e7e6c38972f0354a82b237e1470493ec475d4c1a1f2d123c"
     },
     "frontierphysics": {
       "url": "https://artificialanalysis.ai/api/evaluations/frontierphysics/models",
-      "sha256": "df1b9ced652190403d7ca8a77cd452c42970e532a69258e06c7f0bebeca26cd2"
+      "sha256": "73a63e8600f0623aeea45385b38c16afe837338856d59be4f3beaf569fd345f6"
     },
     "gdp-pdf": {
       "url": "https://artificialanalysis.ai/api/evaluations/gdp-pdf/models",
-      "sha256": "830228f5c4d6accf7020913acb2efd8d34d8e5532dfa7d807ee7b806e8397d7e"
+      "sha256": "339ab173cf090b5e5d627caabc0ad561e6952f0075624aa2dc150dd018219045"
     },
     "gdpval-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/gdpval-aa/models",
-      "sha256": "bd2a5f977f515af2c0609e629db3aa8e01951ff8ff3121837cc44b46cffd72b2"
+      "sha256": "0bf52c89b4b908762ef06a4e9715bb3f21556a29f554a11bc846abcf96faa276"
     },
     "harvey-lab-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/harvey-lab-aa/models",
-      "sha256": "2c2facc8198cf85fde43ac6ac8f15cea885708318d69c3c9d5e63c2e98605e21"
+      "sha256": "0c22cb4a68aadf2c433883d7958c0788cc5316c9c5dea937df61027c1256cba1"
     },
     "healthbench": {
       "url": "https://artificialanalysis.ai/api/evaluations/healthbench/models",
-      "sha256": "7f09c8b274b390f1d5070f0bf185080cef0cd458a73c2974f72ceb5323a9ee5f"
+      "sha256": "c21a3c70c9d15236807ee9a0cfa99212bc53747828aa81c878a5bc45d1ad81e3"
     },
     "healthbench-professional": {
       "url": "https://artificialanalysis.ai/api/evaluations/healthbench-professional/models",
-      "sha256": "45a754d9aded5c8a1d6faa696787817f5e3cda9b2d00e513f0201f0a2eb533c9"
+      "sha256": "7d6ccce160652af63848c3fb19456619e2a2994afe7d263437ea1159c7dd50e1"
     },
     "hle-diamond": {
       "url": "https://artificialanalysis.ai/api/evaluations/hle-diamond/models",
-      "sha256": "e3fdcc6b3ecff5919c31329003a2d974ff5819c6891eb2b7eb43fe1690e5f4a0"
+      "sha256": "fb9ba4b733d653b4d97a16ecf9af295f0315b3bfd5a3f89bc2d5b3ded7f59c68"
     },
     "mka": {
       "url": "https://artificialanalysis.ai/api/evaluations/mka/models",
-      "sha256": "edac47279880522df041a2d1991eed853dd817a826934bb58c91dc9d51bc7077"
+      "sha256": "800289c0d94b7de45b98455765aa588fabc46d9a87c503b9bd21814a709b1d12"
     },
     "mlcr-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/mlcr-aa/models",
-      "sha256": "ef54091545abeae19cc4e145f7d827d6043d63d18f3df226229a6ab6fa481e35"
+      "sha256": "8b4f930a6d884c9453c3a1b32146c9b5c95064913420808cbfc4e439a1ab4895"
     },
     "mmmu-pro": {
       "url": "https://artificialanalysis.ai/api/evaluations/mmmu-pro/models",
-      "sha256": "035ac08d5756134c36d98a0dac0b992fa585570baa9bf67e2261084c6ce1aa0a"
+      "sha256": "7c4c6b899acc878a07630d2449bf97a1ef13e886beb12f63ca90067d434506f0"
     },
     "omniscience": {
       "url": "https://artificialanalysis.ai/api/evaluations/omniscience/models",
-      "sha256": "9bf702f1fcd2721c8a2f95de681a7724ca6ca4057cef09737d5f4f367e1479f1"
+      "sha256": "d8480a732a03e21887ea2152a9ba35c3f592ef935e79593f9169e924b26dcea8"
     },
     "terminal-bench-science": {
       "url": "https://artificialanalysis.ai/api/evaluations/terminal-bench-science/models",
-      "sha256": "a898c2d191eb62d2f60ea5089bfa20b3cdea31401b94b7794c8208a6887da18e"
+      "sha256": "1816cc92dfafe3b61c83131b81d1d799cadf9bca3f1fdae6986313c0aa0b7ca9"
     },
     "terminalbench-4-0": {
       "url": "https://artificialanalysis.ai/api/evaluations/terminalbench-4-0/models",
-      "sha256": "a0c2206d58e8000cab8736c458831f8d798baa15d8cbd914a3e3a84206ba6f9b"
+      "sha256": "d7a3069eb2760e057c9b8f3fa39d81111669b2dbd5e0f319bd2770618a6304f5"
     },
     "terminalbench-4-1": {
       "url": "https://artificialanalysis.ai/api/evaluations/terminalbench-4-1/models",
-      "sha256": "6055a4af71a39c6497719b405aa24e40cd43b0ca204fa81d664690f16587fbaa"
+      "sha256": "d48585fbfd47abce94a39728af3fa6114b5d68f6bd22da206d7283d7cc0036bd"
     },
     "vials-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/vials-aa/models",
-      "sha256": "82642076faa842c8fb56ac49aa488e6cddab72a29f0b04c66ca372660e7a643c"
+      "sha256": "f4722d7c3366623c9b684d80deb19e30126640c141896db4f2a6aeb9fa13ea07"
     }
   },
   "nominal_task_counts": {
@@ -118,8 +123,7 @@
     "terminalbench-4-1": 66,
     "terminalbench-4-0": 66,
     "terminal-bench-science": 70,
-    "automationbench-aa": 657,
-    "automation-strict": 657,
+    "automationbench-aa": 300,
     "gdp-pdf": 100,
     "mlcr-aa": 60,
     "aa-briefcase": 91,
@@ -141,10 +145,12 @@
   },
   "cost_formula": "eval_cost_total = (non_cache_input_tokens * price_input + cache_read_tokens * price_cache_hit + cache_write_tokens * price_cache_write + (answer_tokens + reasoning_tokens) * price_output) / 1,000,000; usd_per_task = eval_cost_total / task_count (when nominal task_count is verified).",
   "caveats": [
-    "Snapshot reflects Artificial Analysis public data as of 2026-12-10.",
-    "AA Intelligence Index v5 evaluates all 11 Gemini 4 (Hydrogen, Neon, Carbon) effort variants on 9 core benchmarks plus MLCR, Terminal-Bench 4.0, CritPt v2, HealthBench, FrontierPhysics, etc.",
-    "Some specialized benchmarks (AA-3D, Harvey LAB-AA, MMMU-Pro, VIALS-AA, GDPval-AA) only cover default or select Gemini 4 efforts on AA as of capture date; missing rows are omitted rather than zero-filled.",
-    "AA Coding Agent Index v2.1 includes Antigravity CLI rows for Gemini 4 Neon (Xhigh), Hydrogen (Xhigh), Carbon (High), and Argon (High); High/Medium effort Antigravity CLI runs are not yet published on AA.",
-    "FrontierPhysics and HealthBench Professional preserve exact AA total evaluation costs; per-task USD is left blank until AA publishes an explicit single-number denominator matching Intelligence Index conventions."
+    "Snapshot reflects Artificial Analysis public data captured on 2026-12-19 across all 16 Gemini variants (5 Helium + 4 Hydrogen + 4 Neon + 3 Carbon) under AA Intelligence Index v5.1.",
+    "AutomationBench updated on AA from v1 (657 tasks) to v1.5 (observedTaskCount = 300 tasks) with strictScore = null across all 16 variants; separate automation-strict rows are dropped and automationbench-aa is recorded cleanly on the 300-task denominator.",
+    "gdp-pdf scores were refreshed across all families in AA's 2026-12-19 snapshot; all comparisons are strictly like-for-like within this snapshot.",
+    "Gemini Helium is not yet published on mlcr-aa, terminalbench-4-0, healthbench, healthbench-professional, aa-3d, harvey-lab-aa, mmmu-pro, vials-aa, or gdpval-aa (and only Helium/xhigh is published on mka); missing rows are omitted rather than zero-filled.",
+    "aa-capability-indexes.csv preserves the 2026-12-10 11-variant Gemini 4 capability index snapshot (66 rows) because AA's public evaluation JSON endpoints do not yet publish weighted USD/task breakdowns for Helium capability indexes.",
+    "AA Coding Agent Index v2.1 now includes all 10 native antigravity-cli rows: Gemini 4 Neon (High, Xhigh), Hydrogen (High, Xhigh), Carbon (High), Argon (High), and Gemini Helium (Low, Medium, High, Xhigh), including per-component inputTokens and outputTokens.",
+    "On mlcr-aa, Carbon/low has no evalCost published on AA (status: cost_unknown). FrontierPhysics and HealthBench Professional preserve exact AA evalCost.total while leaving usd_per_task blank until AA publishes an explicit single-number denominator."
   ]
 }

@@ -22,11 +22,12 @@ of:
 - **3+ files** or **2+ independent modules/workstreams** (builds, refactors,
   audits, multi-angle debugging/research).
 - **Implementation + verification/blind review**: even a coupled change that
-  benefits from separating the author (`Neon/M` or `Neon/H`) from independent
-  build/test gates (`Hydrogen/H`) or a fresh read-only blind `reviewer`
-  (`Neon/M` or `Neon/H` per active profile).
-- **Multi-step optimization or codebase-wide cleanup** where exact Gemini 4
-  worker pinning outperforms single-chat `invoke_subagent`.
+  benefits from separating the author (`Helium/X`, `Neon/M`, or `Neon/H`) from
+  single-path trace (`Hydrogen/H`), independent build/test gates (`Helium/H`),
+  or a fresh read-only blind `reviewer` (`Neon/M` or `Neon/H` per active
+  profile).
+- **Multi-step optimization or codebase-wide cleanup** where exact Gemini 4 /
+  Helium worker pinning outperforms single-chat `invoke_subagent`.
 
 **Skip swarm (stay in normal chat) ONLY when clearly exempt**:
 - Pure Q&A, explanation, or brainstorming.
@@ -47,10 +48,12 @@ of:
 4. Check available models via `swarm{action:"models"}` and **explicitly pin
    every worker's `model`** per the active `Quality` or `Balance` Dispatch
    Decision Table in your active Delegation Policy rules (`rules/AGENTS.md`):
-   - Allowed worker pool: `gemini-4-hydrogen-medium`,
-     `gemini-4-hydrogen-high`, `gemini-4-neon-medium`, `gemini-4-neon-high`.
-   - Never assign `xhigh` or `carbon` to swarm workers (unless the user
-     explicitly requests otherwise).
+   - Allowed worker pool (Option B, 6 tiers): `gemini-helium-medium`,
+     `gemini-helium-high`, `gemini-helium-xhigh`, `gemini-4-hydrogen-high`,
+     `gemini-4-neon-medium`, `gemini-4-neon-high`.
+   - Never assign `minimal`, `low`, `gemini-4-hydrogen-medium`,
+     `gemini-4-hydrogen-xhigh`, `gemini-4-neon-xhigh`, or `carbon` to swarm
+     workers (unless the user explicitly requests otherwise).
 5. Add vertical deliverable slices in parallel from turn 1 (no blocking Phase-1
    `scout`):
    - **Briefs are public** on the shared board: put only scoped ownership,
@@ -63,7 +66,7 @@ of:
      in its workspace before reporting `[done]`). Keep readers/reviewers on
      `"inherit"`.
    - **Stall monitor**: If `swarm_monitor` is in `<skills>` and the swarm has
-     2+ parallel task workers, add `monitor` pinned to `gemini-4-hydrogen-medium`
+     2+ parallel task workers, add `monitor` pinned to `gemini-helium-medium`
      with the exact brief: `"You are this swarm's stall monitor. Load the
      swarm_monitor skill and follow it. Post only to break a stall."` Omit
      `monitor` on a 1-author swarm. Do NOT load `swarm_monitor` yourself, and do

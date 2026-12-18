@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gemini 4 Presets</title>
+  <title>Gemini 4 &amp; Helium Presets</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -19,6 +19,11 @@
       --accent-fg: var(--color-text-info, #1d4ed8);
       --violet-soft: rgba(124, 58, 237, 0.12);
       --violet-fg: #6d28d9;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --teal-soft-strong: rgba(13, 148, 136, 0.22);
+      --teal-bd: rgba(13, 148, 136, 0.34);
+      --teal-fg: #0f766e;
+      --teal-bar: #0d9488;
       --ok-soft: var(--color-background-success, rgba(22, 163, 74, 0.12));
       --ok-fg: var(--color-text-success, #15803d);
       --ok-bar: #16a34a;
@@ -37,6 +42,11 @@
       --accent-fg: var(--color-text-info, #60a5fa);
       --violet-soft: rgba(167, 139, 250, 0.18);
       --violet-fg: #c4b5fd;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --teal-soft-strong: rgba(45, 212, 191, 0.26);
+      --teal-bd: rgba(45, 212, 191, 0.36);
+      --teal-fg: #2dd4bf;
+      --teal-bar: #14b8a6;
       --ok-fg: var(--color-text-success, #4ade80);
       --ok-bar: #22c55e;
       --warn-fg: var(--color-text-warning, #fbbf24);
@@ -767,6 +777,9 @@
       line-height: 1.35;
       text-align: center;
     }
+    .pill-helium-x { background: var(--teal-soft-strong); color: var(--teal-fg); border: 1px solid var(--teal-bd); }
+    .pill-helium-h { background: var(--teal-soft); color: var(--teal-fg); }
+    .pill-helium-m { background: var(--bg-3); color: var(--teal-fg); }
     .pill-neon-h { background: var(--accent-soft); color: var(--accent-fg); }
     .pill-neon-m { background: var(--violet-soft); color: var(--violet-fg); }
     .pill-hydro-h { background: var(--ok-soft); color: var(--ok-fg); }
@@ -945,6 +958,7 @@
       overflow: hidden;
     }
     .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-helium { background: var(--teal-bar); }
     .bar-neon { background: var(--accent); }
     .bar-hydro { background: var(--ok-bar); }
     .bar-carbon { background: var(--warn-fg); }
