@@ -36,7 +36,7 @@ except ImportError:
 
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
-DEFAULT_PLUGIN_VERSION = "0.8.0.1"
+DEFAULT_PLUGIN_VERSION = "0.8.0.2"
 DEFAULT_UPSTREAM_VERSION = "0.8.0"
 PLUGIN_REPO = "CyberChun0329/antigravity-agent-presets"
 DEFAULT_UPSTREAM_REPO = "CyberChun0329/codex-agent-presets"
@@ -924,11 +924,15 @@ def load_routing(
         ),
         reverse=True,
     )
-    candidates = [
-        root / "benchmarks" / f"routing-{version}.csv",
-        root / "benchmarks" / f"routing-{upstream_version}.csv",
-        *sorted_routing,
-    ]
+    candidates = list(
+        dict.fromkeys(
+            [
+                root / "benchmarks" / f"routing-{version}.csv",
+                *sorted_routing,
+                root / "benchmarks" / f"routing-{upstream_version}.csv",
+            ]
+        )
+    )
     csv_path = next((p for p in candidates if p.is_file()), None)
     if not csv_path:
         return []
@@ -1002,10 +1006,23 @@ def load_antigravity_cli_panel(root: Path) -> dict[str, Any] | None:
 
 def _load_v080_picks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> dict[str, dict[str, str]]:
     results_dir = root / "benchmarks" / "results"
-    candidates = [
-        results_dir / f"sensitivity-v{version}.csv",
-        results_dir / "sensitivity-v0.8.0.csv",
-    ]
+    sorted_sens = sorted(
+        results_dir.glob("sensitivity-v*.csv"),
+        key=lambda p: (
+            parse_version_tuple(p.stem.removeprefix("sensitivity-v")) or (0,),
+            p.name,
+        ),
+        reverse=True,
+    )
+    candidates = list(
+        dict.fromkeys(
+            [
+                results_dir / f"sensitivity-v{version}.csv",
+                *sorted_sens,
+                results_dir / "sensitivity-v0.8.0.csv",
+            ]
+        )
+    )
     sens_path = next((p for p in candidates if p.is_file()), None)
     picks: dict[str, dict[str, str]] = {}
     if sens_path is None:

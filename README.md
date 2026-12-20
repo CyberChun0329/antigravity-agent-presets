@@ -1,6 +1,6 @@
 # Antigravity Agent Presets (Gemini 4 / Helium)
 
-**v0.8.0.1** *(upstream `v0.8.0`)* · [简体中文](README.zh-CN.md)
+**v0.8.0.2** *(upstream `v0.8.0`)* · [简体中文](README.zh-CN.md)
 
 Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, adapting the `v0.8.0` squared-loss selection methodology, acceptance-first routing tree, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.8.0`).
 
@@ -28,7 +28,7 @@ Two focused profiles cover the entire Pareto-efficient space without padding:
 
 1. **`/swarm` mode (full exact model & effort pinning)**
    - Built-in `/swarm` leaves `model` unset so every worker inherits the coordinator's model (forcing all workers onto `Neon XHigh` when your main chat is `Neon XHigh`).
-   - This plugin checks available models via `swarm{action:"models"}` and explicitly pins workers via `swarm{action:"add", model:...}` across the 6 Option B IDs: `gemini-helium-medium`, `gemini-helium-high`, `gemini-helium-xhigh`, `gemini-4-hydrogen-high`, `gemini-4-neon-medium`, and `gemini-4-neon-high`, while keeping `/swarm`'s turn-1 parallel vertical slicing and `inherit`/`share` workspace rules intact.
+   - This plugin checks available models via `swarm{action:"models"}` and explicitly pins workers via `swarm{action:"add", model:...}` across the 6 Option B IDs: `gemini-helium-medium`, `gemini-helium-high`, `gemini-helium-xhigh`, `gemini-4-hydrogen-high`, `gemini-4-neon-medium`, and `gemini-4-neon-high`, while keeping `/swarm`'s turn-1 parallel vertical slicing and `inherit`/`share` workspace rules intact. `/swarm` and Auto-Swarm preserve native Antigravity parallelism (independent-target granularity without duplicate work, early parallel verifiers, peer-to-peer handoffs, `fork`, worker helpers, and `tasks`/`channels`) while pinning Option B Gemini models.
 2. **Standard `invoke_subagent` mode (explicit display names + coarse fallback)**
    - Antigravity's `invoke_subagent` `Model` enum now supports explicit display-name strings (`"Gemini Helium (Medium)"`, `"Gemini Helium (High)"`, `"Gemini Helium (XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium)"`, `"Gemini Neon (High)"`) when explicitly authorized by user/rules.
    - Coarse defaults (`"flash"`, `"inherit"`, avoiding `"pro"`) remain as fallback; post-Helium coarse tag mapping should not be assumed unchanged without verification (pre-Helium `n = 213` measurements mapped `"flash"` → `Hydrogen/H`, `"pro"` → `Hydrogen/X`, `"inherit"` → parent `Neon`).
@@ -120,7 +120,7 @@ To switch between `quality` (default) and `balance`, click the toggle switch in 
 Paste this prompt into Antigravity:
 
 ```text
-Install Antigravity Agent Presets v0.8.0.1 from:
+Install Antigravity Agent Presets v0.8.0.2 from:
 https://github.com/CyberChun0329/antigravity-agent-presets
 
 Before writing, ask me which choices are missing:
@@ -141,6 +141,6 @@ After confirmation:
 
 ## Upstream Sync & Versioning
 
-This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.0`, local Antigravity revision **`v0.8.0.1`**).
+This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.0`, local Antigravity revision **`v0.8.0.2`**).
 
 - **Version rule**: Releases synchronized with upstream mirror upstream's `X.Y.Z` version; Antigravity-only revisions while upstream stays on `X.Y.Z` append a fourth segment (`X.Y.Z.1`, `X.Y.Z.2`, …). See [AGENTS.md](AGENTS.md) for maintainer guidelines.

@@ -1,5 +1,5 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: balance; version: 0.8.0.1; upstream: codex-agent-presets@v0.8.0 -->
+<!-- Antigravity delegation preset: balance; version: 0.8.0.2; upstream: codex-agent-presets@v0.8.0 -->
 
 # Antigravity Delegation Policy (Gemini 4 / Helium)
 
@@ -16,7 +16,7 @@ Follow user instructions and project permissions. A workspace rule takes precede
 
 - **Primary / Coordinator**: `gemini-4-neon-high` (or `gemini-4-neon-xhigh`; primary effort is the user's choice).
 - **Allowed 6-tier worker pool**: `Helium/M` (`gemini-helium-medium`), `Helium/H` (`gemini-helium-high`), `Helium/X` (`gemini-helium-xhigh`), `Hydrogen/H` (`gemini-4-hydrogen-high` — retained for single-path trace & pure read-only repo Q&A), `Neon/M` (`gemini-4-neon-medium`), `Neon/H` (`gemini-4-neon-high`). Exclude `Minimal`, `Low`, `Hydrogen/M`, `Hydrogen/X`, `Neon/X`, and `Carbon` for workers.
-- **Swarm guidance**: Size workers to genuinely independent work slices rather than a fixed headcount (use `tasks`/`n` pools and channels for larger swarms; cap only concurrent heavy builds/tests to protect host resources). Launch vertical slices in parallel from turn 1 (no blocking Phase-1 `scout`), follow built-in `/swarm` workspace rules (`inherit` on strictly disjoint files without shared build/VCS locks; `share` when coupled or locked), and check available models via `swarm{action:"models"}` and explicitly pin worker models via `swarm{action:"add", model:...}`.
+- **Swarm guidance**: This delegation policy governs **role-to-model pinning, write isolation, and blind-review integrity**, and **preserves (does NOT narrow)** native `/swarm` parallelism: assign one worker per genuinely independent file/target/question without redundant duplicate work (use `tasks`/`n` pools and `channels` for `8+` workers or `2+` work areas; cap only concurrent heavy builds/tests to protect host resources), launch vertical slices in parallel from turn 1 (no blocking Phase-1 `scout`), add early parallel `verifier`s (`1` per `2-4` authors, pinned to gate tier `gemini-helium-high`, `workspace:"inherit"`, distinct from fresh blind `reviewer`), use direct peer-to-peer `author <-> verifier` handoffs, `fork` warm-context branching, and worker-spawned helpers following this table (cleanup by the adding worker). Follow built-in `/swarm` workspace rules (`inherit` on strictly disjoint files without shared build/VCS locks; `share` when coupled or locked), check available models via `swarm{action:"models"}`, and explicitly pin every worker model via `swarm{action:"add", model:...}`.
 - **Standard `invoke_subagent` dual surface**: When explicitly authorized by user/rules, Antigravity's `Model` enum accepts display-name strings matching the pinned tier (`"Gemini Helium (Medium/High/XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium/High)"`). Coarse tags (`"flash"`, `"inherit"`, avoiding `"pro"`) remain as fallback; post-Helium coarse tag mapping should not be assumed unchanged without verification.
 
 ### Dispatch Decision Table

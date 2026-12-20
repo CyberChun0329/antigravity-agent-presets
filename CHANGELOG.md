@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.0.2 — 2026-12-20
+
+- Restored Antigravity-native `/swarm` concurrency primitives in [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md) and `profiles/*.md` (one worker per independent target without duplicate work, early parallel `verifier`s on `gemini-helium-high` distinct from fresh blind `reviewer`, direct `author <-> verifier` handoffs, `fork`, worker helpers, `tasks`/`n` pools, `channels`, and short coordinator turns).
+- Locked durable upstream-sync boundaries in [AGENTS.md](AGENTS.md) and [UPSTREAM.json](UPSTREAM.json) so future `codex-agent-presets` syncs preserve native `/swarm` parallelism while updating only methodology, role contracts, write isolation, blind review, and model pinning.
+- Fixed patch-release benchmark fallback in [bin/presets-mcp-server.py](bin/presets-mcp-server.py) to select the highest versioned `routing-*.csv` / `sensitivity-v*.csv` (reusing `v0.8.0.1` Helium data) and bumped plugin/UI version to `0.8.0.2`.
+
 ## v0.8.0.1 — 2026-12-19
 
 - Adopted **Gemini Helium** via **Option B (6-tier worker pool)** — `Helium/M,H,X`, `Hydrogen/H` (trace/repo Q&A specialist), and `Neon/M,H` — grounded in the refreshed 2026-12-19 AA snapshot (`AutomationBench v1.5` 300 tasks, refreshed `gdp-pdf`, 10-row `Antigravity CLI v2.1`); upstream methodology stays at `codex-agent-presets@v0.8.0` (`a48fc72`).

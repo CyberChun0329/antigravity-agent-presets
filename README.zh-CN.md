@@ -1,6 +1,6 @@
 # Antigravity Agent Presets（Gemini 4 / Helium）
 
-**v0.8.0.1** *（上游基线 `v0.8.0`）* · [English](README.md)
+**v0.8.0.2** *（上游基线 `v0.8.0`）* · [English](README.md)
 
 面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4 / Helium**（`Helium`、`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，沿用 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.8.0`）的归一化平方损失选型框架（`dQ² + w × dC²`）、按验收条件分流决策树与八角色契约。
 
@@ -28,7 +28,7 @@ Gemini Helium（`2026-12-18` 发布，API 标价与 Hydrogen 相同：`$1.50/$7.
 
 1. **`/swarm` 模式（满血精确指派）**
    - 原生 `/swarm` 默认不传 `model`，主对话用 `Neon XHigh` 时会把所有 worker 全部开成 `Neon XHigh`；
-   - 启用本插件后，Coordinator 保持 `Neon XHigh` 统筹，task worker 通过 `swarm{action:"models"}` 查询可用模型并用 `swarm{action:"add", model:...}` 精确钉定在 6 个 Option B ID 上：`gemini-helium-medium`、`gemini-helium-high`、`gemini-helium-xhigh`、`gemini-4-hydrogen-high`、`gemini-4-neon-medium`、`gemini-4-neon-high`，同时完整保留 `/swarm` 第 1 轮并行垂直切片与 `inherit`/`share` 提速机制。
+   - 启用本插件后，Coordinator 保持 `Neon XHigh` 统筹，task worker 通过 `swarm{action:"models"}` 查询可用模型并用 `swarm{action:"add", model:...}` 精确钉定在 6 个 Option B ID 上：`gemini-helium-medium`、`gemini-helium-high`、`gemini-helium-xhigh`、`gemini-4-hydrogen-high`、`gemini-4-neon-medium`、`gemini-4-neon-high`，同时完整保留 `/swarm` 第 1 轮并行垂直切片与 `inherit`/`share` 提速机制。`/swarm` 与 Auto-Swarm 在钉定 Option B Gemini 模型的同时保留 Antigravity 原生并行能力（无重复劳动的独立目标粒度、早期并行 `verifier`、点对点交接、`fork`、worker 子助手及 `tasks`/`channels`）。
 2. **普通 `invoke_subagent` 模式（显式模型名 + 粗枚举兜底）**
    - Antigravity 的 `invoke_subagent` `Model` 枚举现已支持显式显示名（`"Gemini Helium (Medium)"`、`"(High)"`、`"(XHigh)"`、`"Gemini Hydrogen (High)"`、`"Gemini Neon (Medium)"`、`"(High)"`），在用户或规则明确授权时可直接指定。
    - 粗粒度标签（`"flash"`、`"inherit"`，避开 `"pro"`）保留作兜底；Helium 上线后不应在未经复测的情况下假设粗标签映射保持不变（Helium 之前 `n = 213` 实测为 `"flash"` → `Hydrogen/H`、`"pro"` → `Hydrogen/X`、`"inherit"` → 父对话 `Neon`）。
@@ -118,7 +118,7 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 ### 方式三：在 Antigravity 对话中粘贴提示词安装
 
 ```text
-请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.8.0.1。
+请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.8.0.2。
 
 写入前先向我确认缺项：
 1. 安装范围：全局插件（~/.gemini/config/plugins/antigravity-agent-presets）或当前项目（.agents/plugins/antigravity-agent-presets）。
@@ -138,6 +138,6 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 
 ## 上游同步与版本号规则
 
-本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.8.0`，本地 Antigravity 修订 **`v0.8.0.1`**）。
+本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.8.0`，本地 Antigravity 修订 **`v0.8.0.2`**）。
 
 - **版本号同步规则**：跟随上游同步时直接镜像上游 `X.Y.Z` 版本号；若上游版本未动而本仓单独迭代，则追加第四段小版本（如 `0.8.0.1`、`0.8.0.2`）。完整开发维护规范见 [AGENTS.md](AGENTS.md)。

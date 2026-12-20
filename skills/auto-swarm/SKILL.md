@@ -14,6 +14,15 @@ This skill **explicitly instructs you to start and coordinate a swarm via the
 `swarm` tool** when the active request qualifies below (satisfying the `swarm`
 tool requirement that a skill you read explicitly instructs you to call it).
 
+> **Antigravity-native invariant**: The native `/swarm` concurrency primitives
+> below (independent-target granularity, early parallel `verifier`s, direct
+> peer-to-peer handoffs, `fork`, worker-spawned helpers, `tasks`/`n` pools,
+> `channels`, and short coordinator turns) are durable Antigravity-native
+> invariants preserved across **all** future `codex-agent-presets` upstream
+> syncs. Upstream syncs update only methodology, role contracts, write
+> isolation, blind review, and the model-pinning pool/table — never narrow or
+> overwrite these primitives.
+
 ## 1. Gate: Default to Swarm vs. Exemptions
 
 **Auto-start a swarm by default** (before editing files or running a long inline
@@ -54,17 +63,37 @@ of:
    - Never assign `minimal`, `low`, `gemini-4-hydrogen-medium`,
      `gemini-4-hydrogen-xhigh`, `gemini-4-neon-xhigh`, or `carbon` to swarm
      workers (unless the user explicitly requests otherwise).
-5. Add vertical deliverable slices in parallel from turn 1 (no blocking Phase-1
-   `scout`):
+5. **Size to true independent granularity & launch Turn 1 in parallel** (no
+   blocking Phase-1 `scout`):
+   - **One worker per genuinely independent file, target, or question**: split
+     `8` independent files into `8` workers and keep a single coupled function
+     with `1` owner. Never lump unrelated files into 2–3 arbitrary buckets, and
+     never spawn redundant workers doing the same job.
+   - **Pools & channels**: Use `tasks:[...]` for genuinely independent
+     multi-target batches (or `n` for homogeneous copies) to spawn
+     `<name>-1`..`<name>-<k>` in one call. When `8+` workers or `2+` distinct
+     work areas are active (and the `swarm` tool offers `channel`), create one
+     channel per area (`#area`), subscribe area workers, keep `main` quiet for
+     cross-area asks/decisions/final results, use `@#area` instead of `@all`,
+     and archive finished channels.
    - **Briefs are public** on the shared board: put only scoped ownership,
-     off-limits paths, verification commands, and completion format
-     (`@coordinator [done] <summary>`). Never put private context or producer
-     self-justification in briefs.
-   - Use `workspace:"inherit"` only on strictly disjoint files without shared
-     build/VCS locks; use `workspace:"share"` whenever concurrent edits or
-     builds could collide (instruct each `share` author to commit its changes
-     in its workspace before reporting `[done]`). Keep readers/reviewers on
-     `"inherit"`.
+     off-limits paths, verification commands, peer handoff targets, and
+     completion format (`@<next-peer>` or `@coordinator [done] <summary>`).
+     Never put private context or producer self-justification in briefs.
+   - **Workspaces**: Use `workspace:"inherit"` on strictly disjoint files
+     without shared build/VCS locks; use `workspace:"share"` whenever concurrent
+     edits or locked builds/VCS could collide (instruct each `share` author to
+     commit its changes in its workspace before reporting `[done]`). Keep
+     readers, verifiers, and reviewers on `"inherit"`.
+   - **Early parallel `verifier` (2+ authors)**: On multi-author changes, add
+     **1 verifier per 2–4 authors early in Turn 1** — pinned to the active
+     profile's gate tier (`gemini-helium-high`), `workspace:"inherit"`, never
+     editing product files, and deleting any temporary check scripts when done.
+     Have it prepare and run tests, cross-slice contract checks, and regression
+     suites in parallel while authors work, batching defects with citations by
+     `@name` to owning authors and re-running the **full** suite after each fix
+     batch until clean. (This early verifier is distinct from the fresh blind
+     `reviewer` in Section 3.)
    - **Stall monitor**: If `swarm_monitor` is in `<skills>` and the swarm has
      2+ parallel task workers, add `monitor` pinned to `gemini-helium-medium`
      with the exact brief: `"You are this swarm's stall monitor. Load the
@@ -100,11 +129,26 @@ of:
 - **Stalls & restarts**: When `monitor` posts `@coordinator [stall]`, read and
   act on the cited `#seq`s directly without replying to `monitor`. After a
   restart, post `@monitor resume` if the swarm resumes active work.
-- **Addressing**: `@name` is a wakeup doorbell, not a CC — refer to earlier
-  posts by `#seq` instead of copy-pasting, and have peers `@mention` only the
-  next actor (`@coordinator` only when done, blocked, or needing a decision).
-- **Stay Coordinator**: Delegate edits, heavy builds, and review fixes to
-  workers rather than doing long implementation inline.
+- **Direct peer-to-peer handoffs (`author <-> verifier`)**: Brief authors and
+  verifiers to `@mention` only the next acting peer (`@verifier check #4`,
+  `@parser fix #7`) until tests and contracts pass — `@name` is a wakeup
+  doorbell, never a CC. Refer to earlier board posts by `#seq` instead of
+  copy-pasting, and tag `@coordinator` only when the deliverable is ready,
+  blocked, or needs a decision, keeping the coordinator out of the critical
+  path.
+- **`fork` warm-context branching & worker-spawned helpers**: Pass
+  `fork:"<member>"` (or `"coordinator"`) to `swarm{action:"add"}` when an
+  investigation or workstream branches mid-flight (or when replacing a killed
+  worker whose history matters) so the new worker inherits warm context. Tell
+  workers on heavy slices they may `swarm{action:"add"}` helpers for genuinely
+  independent sub-tasks or parallel checks — pinning every helper's `model` per
+  the active profile's Option B table, having helpers report back to the adding
+  worker (not `@coordinator`), and killing/cleaning up their own helpers when
+  done while integrating results upward.
+- **Stay Coordinator ("Do not be the bottleneck")**: Technical work (code,
+  investigations, builds/tests, syncs, review fixes) goes to workers; keep
+  coordinator turns short (split, brief, judge, integrate). If workers sit
+  waiting while you divide work, add a worker to split and brief them.
 - **Land before `kill`**: Merge/cherry-pick `share` commits into the working
   copy before calling `swarm{action:"kill"}` (killing deletes `share`
   workspaces permanently).
