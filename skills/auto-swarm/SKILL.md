@@ -1,10 +1,12 @@
 ---
 name: auto-swarm
 description: >-
-  Automatically initiate and coordinate an Antigravity swarm for genuinely
-  complex or multi-slice tasks ONLY when Auto-Swarm Mode is enabled in your
-  active Delegation Policy rules (rules/AGENTS.md). Do not load or invoke when
-  Auto-Swarm is disabled or when the user explicitly asks not to use a swarm.
+  Automatically initiate and coordinate an Antigravity swarm for heavy
+  multi-stream collaboration (3+ parallel workstreams, 5+ batched targets,
+  large cross-module refactors/audits, or /goal runs) ONLY when Auto-Swarm
+  Mode is enabled in your active Delegation Policy rules (rules/AGENTS.md).
+  Prefer exact invoke_subagent for lighter 1–2 slice work; do not load or
+  invoke when Auto-Swarm is disabled or when the user asks not to use a swarm.
 disable-slash-command: true
 ---
 
@@ -23,30 +25,16 @@ tool requirement that a skill you read explicitly instructs you to call it).
 > isolation, blind review, and the model-pinning pool/table — never narrow or
 > overwrite these primitives.
 
-## 1. Gate: Default to Swarm vs. Exemptions
+## 1. Gate: Auto-Swarm vs. Exact `invoke_subagent` vs. Direct Chat
 
-**Auto-start a swarm by default** (before editing files or running a long inline
-investigation) when no upfront clarification is needed and the task involves any
-of:
-- **3+ files** or **2+ independent modules/workstreams** (builds, refactors,
-  audits, multi-angle debugging/research).
-- **Implementation + verification/blind review**: even a coupled change that
-  benefits from separating the author (`Helium/X`, `Neon/M`, or `Neon/H`) from
-  single-path trace (`Hydrogen/H`), independent build/test gates (`Helium/H`),
-  or a fresh read-only blind `reviewer` (`Neon/M` or `Neon/H` per active
-  profile).
-- **Multi-step optimization or codebase-wide cleanup** where exact Gemini 4 /
-  Helium worker pinning outperforms single-chat `invoke_subagent`.
+Choose the lightest execution surface that fits the task's parallelism and coordination needs:
 
-**Skip swarm (stay in normal chat) ONLY when clearly exempt**:
-- Pure Q&A, explanation, or brainstorming.
-- A 1–2 step read-only lookup.
-- A small, self-contained edit strictly within 1–2 files needing no separate
-  verification or blind review.
-- Ambiguous requirements that need user clarification first.
-- The user explicitly asked not to use swarm (e.g., "direct", "no swarm",
-  "不用 swarm"), or Auto-Swarm Mode is disabled (no `Auto-Swarm Mode (Enabled)`
-  block in your active Delegation Policy rules (`rules/AGENTS.md`)).
+- **Auto-start `/swarm`** (before editing files or running a long inline investigation) when no swarm is active, Auto-Swarm Mode is enabled, no upfront clarification is needed, the user did not ask to skip swarm, and the task justifies swarm startup overhead:
+  - **3+ independent parallel workstreams/modules**.
+  - **5+ independent targets/files** batched via `tasks`.
+  - **Large cross-module refactors, repo-wide multi-angle audits, or `/goal` long-running runs** that benefit from early parallel `verifier`s (`author <-> verifier` peer handoffs), `fork` warm-context branching, worker-spawned helpers, `channels`, stall `monitor`, or mid-run quota model switching.
+- **Use exact `invoke_subagent` instead of `/swarm`**: single-module features or fixes, routine **3–5 file** edits, **1–2 parallel slices**, or a simple **`author + independent blind reviewer`** handoff. Use the exact 6-tier Option B `Model` display names from your active Delegation Policy rules (`rules/AGENTS.md`) — zero swarm startup tax, with tool-level hard read-only enforcement on `scout`, `bounded-analyst`, `analyst`, and `reviewer`.
+- **Stay direct in primary chat**: pure Q&A, explanation, or brainstorming; 1–2 step read-only lookups; small, self-contained **1–2 file** edits; ambiguous requirements needing user clarification first; or when the user explicitly asks not to use swarm (e.g., "direct", "no swarm", "不用 swarm") or Auto-Swarm Mode is disabled (no `Auto-Swarm Mode (Enabled)` block in `rules/AGENTS.md`).
 
 ## 2. Launch Sequence (Turn 1)
 
@@ -56,7 +44,7 @@ of:
 3. Name the swarm: `swarm{action:"title", title:"<concise 3-6 word goal>"}`.
 4. Check available models via `swarm{action:"models"}` and **explicitly pin
    every worker's `model`** per the active `Quality` or `Balance` Dispatch
-   Decision Table in your active Delegation Policy rules (`rules/AGENTS.md`):
+   Decision Tree in your active Delegation Policy rules (`rules/AGENTS.md`):
    - Allowed worker pool (Option B, 6 tiers): `gemini-helium-medium`,
      `gemini-helium-high`, `gemini-helium-xhigh`, `gemini-4-hydrogen-high`,
      `gemini-4-neon-medium`, `gemini-4-neon-high`.

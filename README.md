@@ -1,6 +1,6 @@
 # Antigravity Agent Presets (Gemini 4 / Helium)
 
-**v0.8.0.2** *(upstream `v0.8.0`)* · [简体中文](README.zh-CN.md)
+**v0.8.0.3** *(upstream `v0.8.0`)* · [简体中文](README.zh-CN.md)
 
 Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, adapting the `v0.8.0` squared-loss selection methodology, acceptance-first routing tree, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.8.0`).
 
@@ -8,7 +8,7 @@ See the [Gemini 4 / Helium benchmark evidence](EVIDENCE.md) and [offline AA benc
 
 > [!IMPORTANT]
 > **Auto-Swarm Mode is enabled by default (`skills/auto-swarm/SKILL.md` + `rules/AGENTS.md`).**
-> With **Auto-Swarm ON**, non-trivial engineering tasks (3+ files, parallel modules, multi-step optimization/auditing, or implementation + independent testing/blind review) automatically launch `/swarm` with exact per-worker **Option B** pinning (`Helium/M-H-X`, `Hydrogen/H`, `Neon/M-H`), skipping only for pure Q&A, 1–2 step lookups, or small 1–2 file edits. You can also invoke `/swarm` or `/goal /swarm` explicitly, or toggle Auto-Swarm off anytime in the **Gemini 4 / Helium Presets** panel.
+> With **Auto-Swarm ON**, the plugin uses a calibrated 3-tier ladder with exact **Option B** pinning (`Helium/M-H-X`, `Hydrogen/H`, `Neon/M-H`): pure Q&A, 1–2 step lookups, and small 1–2 file edits stay **direct**; single-module work, routine 3–5 file edits, 1–2 parallel slices, or author + blind reviewer handoffs use exact **`invoke_subagent`** (zero swarm startup tax, tool-level read-only `scout`/`reviewer`); and heavy work (3+ parallel streams, 5+ batched targets, large cross-module refactors/audits, or `/goal` runs) automatically launches **`/swarm`**. You can also invoke `/swarm` or `/goal /swarm` explicitly, or toggle Auto-Swarm off anytime in the **Gemini 4 / Helium Presets** panel.
 
 ## Why Two Profiles & Option B (6-Tier Worker Pool)?
 
@@ -24,37 +24,45 @@ Two focused profiles cover the entire Pareto-efficient space without padding:
 | [Balance](profiles/balance.md) | Best quality-to-quota ratio (reference baseline) | `gemini-4-neon-high` (or `xhigh`) | **`Helium/M-H-X`** + `Hydrogen/H` trace/Q&A + `Neon/M` review/sci/HLE + `Neon/H` E2E & arch |
 | [Quality](profiles/quality.md) *(default)* | Maximum task-relevant quality without `Neon/X` bloat | `gemini-4-neon-xhigh` | **`Helium/X`** coding/ops/artifacts + `Helium/H` gates + `Helium/M` lookup/writing + `Hydrogen/H` trace + `Neon/M` `GDP.pdf` + `Neon/H` review/recovery/E2E/sci/HLE |
 
-## Two Antigravity Control Surfaces (One Plugin)
+## Exact Model Pinning Across `/swarm` and `invoke_subagent`
 
-1. **`/swarm` mode (full exact model & effort pinning)**
-   - Built-in `/swarm` leaves `model` unset so every worker inherits the coordinator's model (forcing all workers onto `Neon XHigh` when your main chat is `Neon XHigh`).
-   - This plugin checks available models via `swarm{action:"models"}` and explicitly pins workers via `swarm{action:"add", model:...}` across the 6 Option B IDs: `gemini-helium-medium`, `gemini-helium-high`, `gemini-helium-xhigh`, `gemini-4-hydrogen-high`, `gemini-4-neon-medium`, and `gemini-4-neon-high`, while keeping `/swarm`'s turn-1 parallel vertical slicing and `inherit`/`share` workspace rules intact. `/swarm` and Auto-Swarm preserve native Antigravity parallelism (independent-target granularity without duplicate work, early parallel verifiers, peer-to-peer handoffs, `fork`, worker helpers, and `tasks`/`channels`) while pinning Option B Gemini models.
-2. **Standard `invoke_subagent` mode (explicit display names + coarse fallback)**
-   - Antigravity's `invoke_subagent` `Model` enum now supports explicit display-name strings (`"Gemini Helium (Medium)"`, `"Gemini Helium (High)"`, `"Gemini Helium (XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium)"`, `"Gemini Neon (High)"`) when explicitly authorized by user/rules.
-   - Coarse defaults (`"flash"`, `"inherit"`, avoiding `"pro"`) remain as fallback; post-Helium coarse tag mapping should not be assumed unchanged without verification (pre-Helium `n = 213` measurements mapped `"flash"` → `Hydrogen/H`, `"pro"` → `Hydrogen/X`, `"inherit"` → parent `Neon`).
-   - Backed by 8 least-privilege native subagents (`agents/*.md`) with tool-level read-only enforcement for `scout`, `bounded-analyst`, `analyst`, and `reviewer`.
+Both `/swarm` and `invoke_subagent` pin the exact 6 Option B model/effort tiers **1:1 identically** (live-verified `2026-12-21`):
+
+| Tier | `/swarm` `model` slug | `invoke_subagent` exact `Model` display name |
+| --- | --- | --- |
+| `Helium/M` | `gemini-helium-medium` | `"Gemini Helium (Medium)"` |
+| `Helium/H` | `gemini-helium-high` | `"Gemini Helium (High)"` |
+| `Helium/X` | `gemini-helium-xhigh` | `"Gemini Helium (XHigh)"` |
+| `Hydrogen/H` | `gemini-4-hydrogen-high` | `"Gemini Hydrogen (High)"` |
+| `Neon/M` | `gemini-4-neon-medium` | `"Gemini Neon (Medium)"` |
+| `Neon/H` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
+
+- **`/swarm` mode**: Built-in `/swarm` leaves `model` unset (inheriting the coordinator). This plugin checks `swarm{action:"models"}` and pins every worker via `swarm{action:"add", model:"<slug>"}`, adding shared-board parallelism (independent-target granularity without duplicate work, early parallel `verifier`s, peer-to-peer handoffs, `fork`, worker-spawned helpers, `tasks`/`n` pools, and `channels`).
+- **`invoke_subagent` mode**: Pin the exact display-name string above on the 8 least-privilege native subagents (`agents/*.md`, with tool-level read-only enforcement for `scout`, `bounded-analyst`, `analyst`, and `reviewer`). Never leave `Model` unset or rely on untiered generic aliases.
 
 ## Task Routing Summary (17-Row Option B)
 
-| # | Task | Role(s) | Balance (`/swarm`) | Quality *(default, `/swarm`)* | `invoke_subagent` |
-| --- | --- | --- | --- | --- | --- |
-| `01` | Stall `monitor` watchdog in `/swarm` | `monitor` | `Helium/M` | `Helium/M` | — |
-| `02` | Literal lookup, copying, field mapping, bounded search | `scout` | `Helium/M` | `Helium/M` | `"Gemini Helium (Medium)"` (fb: `"flash"`) |
-| `03` | Document synthesis over supplied text (`GDP.pdf`) | `bounded-analyst` | `Helium/M` | `Neon/M` | `"Gemini Helium (Medium)"` / `"Gemini Neon (Medium)"` |
-| `04` | Single-path code/log trace; fixed-reference review | `bounded-analyst` | `Hydrogen/H` | `Hydrogen/H` | `"Gemini Hydrogen (High)"` (fb: `"flash"`) |
-| `05` | Settled writing & editing (claims fixed) | `bounded-worker` | `Helium/M` | `Helium/M` | `"Gemini Helium (Medium)"` (fb: `"flash"`) |
-| `06` | Build, test, ABI & verification gates | `bounded-worker` | `Helium/H` | `Helium/H` | `"Gemini Helium (High)"` (fb: `"flash"`) |
-| `07` | Ordinary single-component feature/fix/refactor w/ contract tests | `bounded-worker` | `Helium/X` | `Helium/X` | `"Gemini Helium (XHigh)"` (fb: `"inherit"`) |
-| `08` | State- or permission-constrained multi-step workflow *(Qual→`Neon/H` only when max completion overrides cost)* | `operator` | `Helium/H` | `Helium/X` | `"Gemini Helium (High)"` / `"Gemini Helium (XHigh)"` |
-| `09` | Evidence & rule judgment, reconciliation, independent blind diff/risk review | `analyst`, `reviewer` | `Neon/M` | `Neon/H` | `"Gemini Neon (Medium)"` / `"Gemini Neon (High)"` |
-| `10` | Conflicting-record or multi-component reconstruction *(Bal pure read-only repo Q&A may use `Hydrogen/H`)* | `analyst` | `Neon/M` | `Neon/H` | `"Gemini Neon (Medium)"` / `"Gemini Neon (High)"` |
-| `11` | Terminal-led environment recovery *(budget-tight Qual may use `Helium/X`)* | `implementer` | `Helium/H` | `Neon/H` | `"Gemini Helium (High)"` / `"Gemini Neon (High)"` |
-| `12` | Non-terminal exploratory tool workflows; editable/visual-dense deliverables | `implementer` | `Helium/H` | `Helium/X` | `"Gemini Helium (High)"` / `"Gemini Helium (XHigh)"` |
-| `13` | Demanding cross-component E2E code integration (1 E2E owner) | `implementer` | `Neon/H` | `Neon/H` | `"Gemini Neon (High)"` (fb: `"inherit"`) |
-| `14` | Scientific computation & numerical validation *(Bal→`Neon/H` for error bounds/stability)* | `implementer`, `critical` | `Neon/M` | `Neon/H` | `"Gemini Neon (Medium)"` / `"Gemini Neon (High)"` |
-| `15` | Hard fixed-answer reasoning | `analyst`, `critical` | `Neon/M` | `Neon/H` | `"Gemini Neon (Medium)"` / `"Gemini Neon (High)"` |
-| `16` | Research-level physics w/ CritPt-like offline tools | `critical` | `Helium/M` | `Helium/M` | `"Gemini Helium (Medium)"` (fb: `"flash"`) |
-| `17` | System contracts, original architecture, visual/interaction design, sustained proofs | `critical` / Primary | `Neon/H` | `Neon/H` (or Primary `Neon/X`) | `"Gemini Neon (High)"` / `"inherit"` (or primary) |
+Each tier applies 1:1 to both `/swarm` (slug) and `invoke_subagent` (exact display name) from the mapping above.
+
+| # | Task | Role(s) | Balance | Quality *(default)* |
+| --- | --- | --- | --- | --- |
+| `01` | Stall `monitor` watchdog (`/swarm` only) | `monitor` | `Helium/M` | `Helium/M` |
+| `02` | Literal lookup, copying, field mapping, bounded search | `scout` | `Helium/M` | `Helium/M` |
+| `03` | Document synthesis over supplied text (`GDP.pdf`) | `bounded-analyst` | `Helium/M` | `Neon/M` |
+| `04` | Single-path code/log trace; fixed-reference review | `bounded-analyst` | `Hydrogen/H` | `Hydrogen/H` |
+| `05` | Settled writing & editing (claims fixed) | `bounded-worker` | `Helium/M` | `Helium/M` |
+| `06` | Build, test, ABI & verification gates | `bounded-worker` | `Helium/H` | `Helium/H` |
+| `07` | Ordinary single-component feature/fix/refactor w/ contract tests | `bounded-worker` | `Helium/X` | `Helium/X` |
+| `08` | State- or permission-constrained multi-step workflow *(Qual→`Neon/H` only when max completion overrides cost)* | `operator` | `Helium/H` | `Helium/X` |
+| `09` | Evidence & rule judgment, reconciliation, independent blind diff/risk review | `analyst`, `reviewer` | `Neon/M` | `Neon/H` |
+| `10` | Conflicting-record or multi-component reconstruction *(Bal pure read-only repo Q&A may use `Hydrogen/H`)* | `analyst` | `Neon/M` | `Neon/H` |
+| `11` | Terminal-led environment recovery *(budget-tight Qual may use `Helium/X`)* | `implementer` | `Helium/H` | `Neon/H` |
+| `12` | Non-terminal exploratory tool workflows; editable/visual-dense deliverables | `implementer` | `Helium/H` | `Helium/X` |
+| `13` | Demanding cross-component E2E code integration (1 E2E owner) | `implementer` | `Neon/H` | `Neon/H` |
+| `14` | Scientific computation & numerical validation *(Bal→`Neon/H` for error bounds/stability)* | `implementer`, `critical` | `Neon/M` | `Neon/H` |
+| `15` | Hard fixed-answer reasoning | `analyst`, `critical` | `Neon/M` | `Neon/H` |
+| `16` | Research-level physics w/ CritPt-like offline tools | `critical` | `Helium/M` | `Helium/M` |
+| `17` | System contracts, original architecture, visual/interaction design, sustained proofs | `critical` / Primary | `Neon/H` | `Neon/H` *(or Primary `Neon/X`)* |
 
 Full structured table: [benchmarks/routing-0.8.0.1.csv](benchmarks/routing-0.8.0.1.csv) (archived: [routing-0.8.0.csv](benchmarks/routing-0.8.0.csv), [routing-0.7.3.csv](benchmarks/routing-0.7.3.csv)).
 
@@ -76,8 +84,8 @@ Full structured table: [benchmarks/routing-0.8.0.1.csv](benchmarks/routing-0.8.0
 This plugin ships an interactive **Gemini 4 / Helium Presets** UI powered by a zero-dependency Python 3 stdlib MCP server ([bin/presets-mcp-server.py](bin/presets-mcp-server.py)) and a pre-bundled single-file HTML view ([ui/app.html](ui/app.html)) — no `npm install` or `pip install` required.
 
 - **Where to open**: Antigravity left sidebar (**Gemini 4 / Helium Presets**), the side pane **`+`** menu, or by asking in chat (`Open the Gemini 4 / Helium Presets control panel`).
-- **One-click profile & Auto-Swarm toggles**: Switch live between **Quality** *(default)* and **Balance**, and toggle **Auto-Swarm Mode** *(enabled by default)* on or off independently — atomically updates `rules/AGENTS.md` (with bundled [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md)) so multi-slice / complex tasks automatically activate `/swarm` while simple Q&A and single-file edits stay in normal chat.
-- **Interactive inspection & updates**: Bilingual (`EN / 中文`, auto-detected from host locale) UI featuring a live **Decision Tree** that updates as you toggle profiles or control surfaces, a `Diff only` 17-row routing matrix filter with click-to-expand AA rationale, 8 least-privilege roles, 11 verified AA Pareto charts showing score, cost, average time, `AutomationBench v1.5` violations, and `v0.8.0.1` squared-loss picks (including 10-row `Antigravity CLI v2.1`), one-click `rules/AGENTS.md` file view, background **auto-check** + **Check Updates** button, and safe one-click **Update Now** (preserving your active profile and Auto-Swarm state).
+- **One-click profile & Auto-Swarm toggles**: Switch live between **Quality** *(default)* and **Balance**, and toggle **Auto-Swarm Mode** *(enabled by default)* on or off independently — atomically updates `rules/AGENTS.md` (with bundled [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md)) so heavy work (3+ parallel streams, 5+ batched targets, large cross-module refactors/audits, or `/goal` runs) automatically activates `/swarm`, routine 3–5 file edits / 1–2 slices / author + blind reviewer handoffs use exact `invoke_subagent`, and Q&A / 1–2 file edits stay direct.
+- **Interactive inspection & updates**: Bilingual (`EN / 中文`, auto-detected from host locale) UI featuring a live **Decision Tree** that updates as you toggle profiles (showing unified Option B exact tiers for both `/swarm` and `invoke_subagent`), a `Diff only` 17-row routing matrix filter with click-to-expand AA rationale, 8 least-privilege roles, 11 verified AA Pareto charts showing score, cost, average time, `AutomationBench v1.5` violations, and `v0.8.0.1` squared-loss picks (including 10-row `Antigravity CLI v2.1`), one-click `rules/AGENTS.md` file view, background **auto-check** + **Check Updates** button, and safe one-click **Update Now** (preserving your active profile and Auto-Swarm state).
 
 ## Install as a Native Antigravity Plugin
 
@@ -120,7 +128,7 @@ To switch between `quality` (default) and `balance`, click the toggle switch in 
 Paste this prompt into Antigravity:
 
 ```text
-Install Antigravity Agent Presets v0.8.0.2 from:
+Install Antigravity Agent Presets v0.8.0.3 from:
 https://github.com/CyberChun0329/antigravity-agent-presets
 
 Before writing, ask me which choices are missing:
@@ -136,11 +144,11 @@ After confirmation:
 
 ## Recommended Daily Usage
 
-- **Default workflow (Auto-Swarm ON)**: Keep Orchestrate Mode **OFF** and select `Gemini 4 Neon (XHigh)` (or `Neon High`). Ask normally — pure Q&A and small 1–2 file edits stay in normal chat, while 3+ file changes, multi-module builds/audits, and tasks needing independent testing or blind review automatically activate `/swarm` with exact Option B worker pinning (`Helium/M-H-X` / `Hydrogen/H` / `Neon/M-H`).
+- **Default workflow (Auto-Swarm ON)**: Keep Orchestrate Mode **OFF** and select `Gemini 4 Neon (XHigh)` (or `Neon High`). Ask normally — Q&A, 1–2 step lookups, and small 1–2 file edits stay direct; routine 3–5 file edits, 1–2 parallel slices, or author + blind reviewer handoffs route through exact `invoke_subagent`; and 3+ parallel streams, 5+ batched targets, large cross-module refactors/audits, or `/goal` runs automatically activate `/swarm` with exact Option B worker pinning (`Helium/M-H-X` / `Hydrogen/H` / `Neon/M-H`).
 - **Explicit overnight / long-horizon runs**: Use **`/goal /swarm <your objective>`** (or `/goal /swarm /<skill> <objective>`). To force a single chat on a specific prompt, simply add "no swarm" or toggle **Auto-Swarm** off in the **Gemini 4 / Helium Presets** panel.
 
 ## Upstream Sync & Versioning
 
-This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.0`, local Antigravity revision **`v0.8.0.2`**).
+This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.0`, local Antigravity revision **`v0.8.0.3`**).
 
 - **Version rule**: Releases synchronized with upstream mirror upstream's `X.Y.Z` version; Antigravity-only revisions while upstream stays on `X.Y.Z` append a fourth segment (`X.Y.Z.1`, `X.Y.Z.2`, …). See [AGENTS.md](AGENTS.md) for maintainer guidelines.

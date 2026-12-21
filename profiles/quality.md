@@ -1,5 +1,5 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: quality; version: 0.8.0.2; upstream: codex-agent-presets@v0.8.0 -->
+<!-- Antigravity delegation preset: quality; version: 0.8.0.3; upstream: codex-agent-presets@v0.8.0 -->
 
 # Antigravity Delegation Policy (Gemini 4 / Helium)
 
@@ -17,22 +17,50 @@ Follow user instructions and project permissions. A workspace rule takes precede
 - **Primary / Coordinator**: `gemini-4-neon-xhigh` (primary effort is the user's choice).
 - **Allowed 6-tier worker pool**: `Helium/M` (`gemini-helium-medium`), `Helium/H` (`gemini-helium-high`), `Helium/X` (`gemini-helium-xhigh`), `Hydrogen/H` (`gemini-4-hydrogen-high` — retained for single-path trace & fixed-reference checks), `Neon/M` (`gemini-4-neon-medium`), `Neon/H` (`gemini-4-neon-high`). Exclude `Minimal`, `Low`, `Hydrogen/M`, `Hydrogen/X`, `Neon/X`, and `Carbon` for workers.
 - **Swarm guidance**: This delegation policy governs **role-to-model pinning, write isolation, and blind-review integrity**, and **preserves (does NOT narrow)** native `/swarm` parallelism: assign one worker per genuinely independent file/target/question without redundant duplicate work (use `tasks`/`n` pools and `channels` for `8+` workers or `2+` work areas; cap only concurrent heavy builds/tests to protect host resources), launch vertical slices in parallel from turn 1 (no blocking Phase-1 `scout`), add early parallel `verifier`s (`1` per `2-4` authors, pinned to gate tier `gemini-helium-high`, `workspace:"inherit"`, distinct from fresh blind `reviewer`), use direct peer-to-peer `author <-> verifier` handoffs, `fork` warm-context branching, and worker-spawned helpers following this table (cleanup by the adding worker). Follow built-in `/swarm` workspace rules (`inherit` on strictly disjoint files without shared build/VCS locks; `share` when coupled or locked), check available models via `swarm{action:"models"}`, and explicitly pin every worker model via `swarm{action:"add", model:...}`.
-- **Standard `invoke_subagent` dual surface**: When explicitly authorized by user/rules, Antigravity's `Model` enum accepts display-name strings matching the pinned tier (`"Gemini Helium (Medium/High/XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium/High)"`). Coarse tags (`"flash"`, `"inherit"`, avoiding `"pro"`) remain as fallback; post-Helium coarse tag mapping should not be assumed unchanged without verification.
+- **Exact model pinning (`/swarm` and `invoke_subagent`)**: Every routed worker/subagent MUST be explicitly pinned to its exact Option B model and effort tier on BOTH surfaces — `/swarm` via `swarm{action:"add", model:"<slug>"}` (after `swarm{action:"models"}`) and `invoke_subagent` via exact `Model` display-name strings (`"Gemini Helium (Medium)"`, `"Gemini Helium (High)"`, `"Gemini Helium (XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium)"`, `"Gemini Neon (High)"`). Live-verified `2026-12-21` to resolve 1:1 identically to `/swarm` slugs. Never leave `model` unset or rely on untiered generic aliases.
 
-### Dispatch Decision Table
+### Dispatch Decision Tree
 
-Start with the deliverable and the check that decides acceptance. Follow a narrower branch when its condition changes what the owner must deliver or verify, and keep inseparable checks with one owner. If unclear or comparable evidence is unresolved, default to `Neon/H` (`/swarm`) or `"Gemini Neon (High)"` / `"inherit"` (`invoke_subagent`).
+Start with the deliverable and the check that decides acceptance. Follow a narrower branch when its condition changes what the owner must deliver or verify, and keep inseparable checks with one owner. If unclear or comparable evidence is unresolved, default to `gemini-4-neon-high` (`/swarm`) or `"Gemini Neon (High)"` (`invoke_subagent`).
 
-| Work Category | Role(s) | `/swarm` Worker Model | `invoke_subagent` |
-| --- | --- | --- | --- |
-| Stall `monitor`, literal lookup, field mapping, bounded source search, settled writing/editing; CritPt offline physics (`01`, `02`, `05`, `16`) | `monitor`, `scout`, `bounded-worker`, `critical` | `gemini-helium-medium` | `"Gemini Helium (Medium)"` (fb: `"flash"`) |
-| Build, test, ABI, and verification gates with settled checks (`06`) | `bounded-worker` | `gemini-helium-high` | `"Gemini Helium (High)"` (fb: `"flash"`) |
-| Single-path code/log trace, fixed-reference review (`04`) | `bounded-analyst` | `gemini-4-hydrogen-high` | `"Gemini Hydrogen (High)"` (fb: `"flash"`) |
-| Ordinary single-component feature/fix/refactor; state/permission workflows*; non-terminal exploratory workflows & editable/visual-dense deliverables (`07`, `08`, `12`) | `bounded-worker`, `operator`, `implementer` | `gemini-helium-xhigh` (*escalate `08` to `gemini-4-neon-high` only when max completion overrides cost*) | `"Gemini Helium (XHigh)"` (fb: `"inherit"`) |
-| Document synthesis over supplied text (`GDP.pdf`, `03` — avoid `Helium/H-X` regression) | `bounded-analyst` | `gemini-4-neon-medium` | `"Gemini Neon (Medium)"` (fb: `"inherit"`) |
-| Evidence & rule judgment, reconciliation, blind diff/risk review; conflicting-record / multi-path reconstruction (`09`, `10`) | `analyst`, `reviewer` | `gemini-4-neon-high` | `"Gemini Neon (High)"` (fb: `"inherit"`) |
-| Terminal-led environment recovery (`11`) | `implementer` | `gemini-4-neon-high` (budget-tight: `gemini-helium-xhigh`) | `"Gemini Neon (High)"` (fb: `"inherit"`) |
-| Demanding cross-component E2E integration (1 E2E owner), scientific computation & validation, hard fixed-answer QA (`13`, `14`, `15`) | `implementer`, `analyst`, `critical` | `gemini-4-neon-high` | `"Gemini Neon (High)"` (fb: `"inherit"`) |
-| System contracts, original architecture, visual/interaction design, sustained difficult proofs (`17`) | `critical` / primary | `gemini-4-neon-high` (or primary `Neon/X`) | `"Gemini Neon (High)"` / `"inherit"` (or primary) |
+#### Prescribed work
+
+| # / Sub-branch | Task | Role(s) | `/swarm` Model | `invoke_subagent` |
+| --- | --- | --- | --- | --- |
+| `01` | Stall `monitor` watchdog (`/swarm` only) | `monitor` | `gemini-helium-medium` | `—` (`/swarm` only) |
+| `02` | Literal lookup, copying, field mapping, bounded source search | `scout` | `gemini-helium-medium` | `"Gemini Helium (Medium)"` |
+| `↳` | Image-only values *(visual labels, positions, or relations only; interpretation routes to Evidence & explanation)* | `bounded-analyst` | `gemini-helium-high` | `"Gemini Helium (High)"` |
+
+#### Evidence & explanation
+
+| # / Sub-branch | Task | Role(s) | `/swarm` Model | `invoke_subagent` |
+| --- | --- | --- | --- | --- |
+| `03` | Document synthesis over supplied text (`GDP.pdf`; avoids `Helium/H–X` regression) | `bounded-analyst` | `gemini-4-neon-medium` | `"Gemini Neon (Medium)"` |
+| `04` | Single-path code/log trace; fixed-reference review | `bounded-analyst` | `gemini-4-hydrogen-high` | `"Gemini Hydrogen (High)"` |
+| `09` | Evidence & rule judgment, reconciliation, independent blind diff/risk review | `analyst`, `reviewer` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
+| `10` | Conflicting-record or multi-component reconstruction (incl. multi-path repo Q&A) | `analyst` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
+| `15` | Hard fixed-answer reasoning (`HLE-Diamond`) | `analyst`, `critical` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
+| `16` | Research-level physics w/ CritPt-like offline tools | `critical` | `gemini-helium-medium` | `"Gemini Helium (Medium)"` |
+
+#### Implementation, operations & recovery
+
+| # / Sub-branch | Task | Role(s) | `/swarm` Model | `invoke_subagent` |
+| --- | --- | --- | --- | --- |
+| `05` | Settled writing & editing (claims fixed; wording, structure, tone) | `bounded-worker` | `gemini-helium-medium` | `"Gemini Helium (Medium)"` |
+| `06` | Build, test, ABI & verification gates (settled checks) | `bounded-worker` | `gemini-helium-high` | `"Gemini Helium (High)"` |
+| `07` | Ordinary single-component feature/fix/refactor w/ contract tests | `bounded-worker` | `gemini-helium-xhigh` | `"Gemini Helium (XHigh)"` |
+| `08` | State-/permission-constrained multi-step workflow *(escalate to `gemini-4-neon-high` / `"Gemini Neon (High)"` only when max completion overrides cost)* | `operator` | `gemini-helium-xhigh` | `"Gemini Helium (XHigh)"` |
+| `11` | Terminal-led environment recovery *(budget-tight: `gemini-helium-xhigh` / `"Gemini Helium (XHigh)"`)* | `implementer` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
+| `↳` | Non-terminal recovery (follows `08` ops tier) | `operator` | `gemini-helium-xhigh` | `"Gemini Helium (XHigh)"` |
+| `12` | Non-terminal exploratory tool workflows; editable/visual-dense deliverables | `implementer` | `gemini-helium-xhigh` | `"Gemini Helium (XHigh)"` |
+| `13` | Demanding cross-component E2E code integration (1 E2E owner) | `implementer` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
+| `↳` | Equivalent code migration (under `13`) | `implementer` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
+| `14` | Scientific computation & numerical validation | `implementer`, `critical` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
+
+#### Design, contracts & derivation
+
+| # / Sub-branch | Task | Role(s) | `/swarm` Model | `invoke_subagent` |
+| --- | --- | --- | --- | --- |
+| `17` | System contracts, original architecture, visual/interaction design, sustained difficult proofs | `critical` / primary | `gemini-4-neon-high` (or primary `Neon/X`) | `"Gemini Neon (High)"` (or primary) |
 
 <!-- antigravity-delegation-presets:end -->

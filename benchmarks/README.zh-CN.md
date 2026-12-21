@@ -16,7 +16,7 @@
 | [aa-capability-indexes.csv](aa-capability-indexes.csv) | 66 | 保留的 2026-12-10 版 6 个 AA 行业能力指数 × 11 个 Gemini 4 档位快照（含加权单题费用、子分项、Pareto 前沿与精确 `v` 偏好区间） |
 | [antigravity-agent-2.1.csv](antigravity-agent-2.1.csv) | 10 | AA Coding Agent Index v2.1 中全部 10 行原生 `antigravity-cli` 实测（`Helium` L/M/H/X、`Hydrogen` H/X、`Neon` H/X、`Carbon` H、`Argon` H），含 `FC 2.0`、`SWE-Atlas-QnA`、`TB v4` 分项输入/输出 token |
 | [evaluate.py](evaluate.py) | — | 仅依赖 Python 标准库的离线复算与核对程序（Pareto 前沿 + `v0.8.0.1` Option B 平方损失、原生 CLI `cache=0`/`cache=1` 与 `skip_anchor` 复算） |
-| [routing-0.8.0.1.csv](routing-0.8.0.1.csv) | 17 | 当前生效的 `v0.8.0.1` Option B 路由表（6 档 Worker 池 `Helium/M·H·X · Hydrogen/H · Neon/M·H` 与双控制面） |
+| [routing-0.8.0.1.csv](routing-0.8.0.1.csv) | 17 | 当前生效的 `v0.8.0.1` Option B 路由表（6 档 Worker 池 `Helium/M·H·X · Hydrogen/H · Neon/M·H`，`/swarm` 与 `invoke_subagent` 统一精确指定） |
 | [routing-0.8.0.csv](routing-0.8.0.csv) | 17 | 归档的 `v0.8.0` Gemini 4 历史路由表（`2026-12-10` 快照） |
 | [routing-0.7.3.csv](routing-0.7.3.csv) | 15 | 归档的 `v0.7.3` 历史路由表 |
 | [results/selection-v0.8.0.1.csv](results/selection-v0.8.0.1.csv) | 28 | `v0.8.0.1` 任务级平方损失（`dQ² + w × dC²`）、线性对照、Option B Worker 池选型与复核结论 |

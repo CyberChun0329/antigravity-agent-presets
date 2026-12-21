@@ -16,7 +16,7 @@ Offline, reproducible Artificial Analysis (AA) like-for-like benchmark snapshot 
 | [aa-capability-indexes.csv](aa-capability-indexes.csv) | 66 | Preserved 2026-12-10 snapshot of all 6 AA Capability Indexes × 11 Gemini 4 variants with AA weighted USD/task, sub-scores, Pareto status, and exact `v` intervals |
 | [antigravity-agent-2.1.csv](antigravity-agent-2.1.csv) | 10 | All 10 native `antigravity-cli` rows from AA Coding Agent Index v2.1 (`Helium` L/M/H/X, `Hydrogen` H/X, `Neon` H/X, `Carbon` H, `Argon` H) with per-component `inputTokens`/`outputTokens` for `FC 2.0`, `SWE-Atlas-QnA`, and `TB v4` |
 | [evaluate.py](evaluate.py) | — | Pure Python standard-library offline evaluator (Pareto + `v0.8.0.1` Option B squared-loss, native CLI `cache=0`/`cache=1`, & `skip_anchor` replay) |
-| [routing-0.8.0.1.csv](routing-0.8.0.1.csv) | 17 | Active `v0.8.0.1` Option B routing table (6-tier worker pool `Helium/M·H·X · Hydrogen/H · Neon/M·H` + dual control surfaces) |
+| [routing-0.8.0.1.csv](routing-0.8.0.1.csv) | 17 | Active `v0.8.0.1` Option B routing table (6-tier worker pool `Helium/M·H·X · Hydrogen/H · Neon/M·H` + unified exact pinning across `/swarm` & `invoke_subagent`) |
 | [routing-0.8.0.csv](routing-0.8.0.csv) | 17 | Archived `v0.8.0` Gemini 4 routing table (`2026-12-10` snapshot) |
 | [routing-0.7.3.csv](routing-0.7.3.csv) | 15 | Archived `v0.7.3` routing table |
 | [results/selection-v0.8.0.1.csv](results/selection-v0.8.0.1.csv) | 28 | `v0.8.0.1` task-level squared-loss (`dQ² + w × dC²`), linear check, Option B worker-pool pick, and reviewed routes |

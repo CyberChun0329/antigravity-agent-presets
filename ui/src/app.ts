@@ -20,7 +20,7 @@ interface RoutingRow {
   role: string;
   balance: string;
   quality: string;
-  invoke_subagent_collapse: string;
+  invoke_subagent: string;
   benchmark: string;
   qualification?: string;
 }
@@ -96,8 +96,6 @@ interface TreeBranch {
   balanceSwarmEn: string;
   qualitySwarmZh: string;
   qualitySwarmEn: string;
-  subagentZh: string;
-  subagentEn: string;
   noteZh: string;
   noteEn: string;
   evidenceZh: string;
@@ -117,8 +115,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/M',
     qualitySwarmZh: 'Helium/M',
     qualitySwarmEn: 'Helium/M',
-    subagentZh: 'Gemini Helium (Medium) / flash',
-    subagentEn: 'Gemini Helium (Medium) / flash',
     noteZh: 'scout 只读 / 改写与 CritPt 可读写 · 避免继承主对话 Neon/X',
     noteEn: 'scout read-only / edits & CritPt read-write · avoids inheriting Neon/X',
     evidenceZh: 'Helium/M 在低成本检索、已定写作 (AA-Briefcase 1518 Elo / 1750 呈现 / $0.92 / 5.3m) 与 CritPt v2 (78.6%/$0.24/1.6m · Hard 62.5%/$0.30/1.9m) 严格支配 Hydrogen/M；代码场景避开 Helium/M。',
@@ -134,8 +130,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Hydrogen/H',
     qualitySwarmZh: 'Hydrogen/H',
     qualitySwarmEn: 'Hydrogen/H',
-    subagentZh: 'Gemini Hydrogen (High)',
-    subagentEn: 'Gemini Hydrogen (High)',
     noteZh: '严格只读 · 专门规避 Helium 在仓库问答与幻觉率上的两项短板',
     noteEn: 'Strict read-only · retained to avoid Helium repo Q&A & hallucination gaps',
     evidenceZh: 'Antigravity CLI SWE-Atlas-QnA 上 Hydrogen/H 达 54.6%，领先 Helium/H (46.0%) +8.6pp 且高于 Helium/X (50.8%)；Omniscience 幻觉率仅 8.7%（Helium 为 15.8–19.9%）。',
@@ -151,8 +145,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/M',
     qualitySwarmZh: 'Neon/M',
     qualitySwarmEn: 'Neon/M',
-    subagentZh: 'Gemini Helium (Medium) / Gemini Neon (Medium)',
-    subagentEn: 'Gemini Helium (Medium) / Gemini Neon (Medium)',
     noteZh: '两档差异 · 避开 Helium/H–X 高思考倒退 -5.6/-4.6pp',
     noteEn: 'Profile diff · warns Helium/H–X regress -5.6/-4.6pp',
     evidenceZh: 'GDP.pdf 上 Balance 选用 Helium/M (42.0%/$0.16)；Helium/H–X 分别倒退 -5.6pp/-4.6pp 至 36.4–37.4%，因此 Quality 档改用 Neon/M (43.2%/$0.35/1.7m)。',
@@ -168,8 +160,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/H',
     qualitySwarmZh: 'Helium/H (门禁) / Neon/H (恢复)',
     qualitySwarmEn: 'Helium/H (gates) / Neon/H (recovery)',
-    subagentZh: 'Gemini Helium (High) / Gemini Neon (High)',
-    subagentEn: 'Gemini Helium (High) / Gemini Neon (High)',
     noteZh: '门禁两档均 Helium/H · 预算紧张的 Quality 恢复可用 Helium/X (61.6%)',
     noteEn: 'Gates stay Helium/H · budget-tight Quality recovery may use Helium/X (61.6%)',
     evidenceZh: 'Terminal-Bench 4.1 上 Helium/H 赢得 Balance（II 58.1%/$2.45/7.3m · CLI 59.1%/$1.13 cache=1）；Quality 恢复保留 Neon/H（II 63.6% · CLI 64.6%）。',
@@ -185,8 +175,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Helium/X',
     qualitySwarmEn: 'Helium/X',
-    subagentZh: 'Gemini Helium (XHigh)',
-    subagentEn: 'Gemini Helium (XHigh)',
     noteZh: '双料冠军 · 切忌降级 Helium/M（FC2.0 跌至 23.8%）· 并行写用 share',
     noteEn: 'Wins II & CLI FC2.0 · never drop to Helium/M (23.8%) · share for parallel edits',
     evidenceZh: '不同于被支配的 Hydrogen/X，Helium/X 赢得 II FrontierCode 2.0 (40.2%/$3.32/6.9m) 与原生 CLI FC2.0 (39.7%/$0.95 cache=1)；Helium/M 在 FC2.0 骤降至 23.8% (CLI v2.1 33.8%)。',
@@ -202,8 +190,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/H',
     qualitySwarmZh: 'Helium/X',
     qualitySwarmEn: 'Helium/X',
-    subagentZh: 'Gemini Helium (High) / Gemini Helium (XHigh)',
-    subagentEn: 'Gemini Helium (High) / Gemini Helium (XHigh)',
     noteZh: '两档差异 · Automation v1.5 最低违规 & AA-Briefcase 冠军档',
     noteEn: 'Profile diff · lowest Automation v1.5 violations & AA-Briefcase leader',
     evidenceZh: 'AutomationBench v1.5 (300 题)：Helium/H (80.5%/$0.20) 赢 Balance，Helium/X (85.2%/$0.32/2.9m) 仅 49 违规（比 Neon/H 69 少 29%）。AA-Briefcase 上 Helium/X 达 1753 Elo (1884 呈现 / 60.1% rubric / $3.10) 反超 Neon/X (1693 Elo) 且费用减半；MKA 53.8%/$2.11。',
@@ -219,8 +205,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/M (Hydrogen/H for pure repo Q&A)',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    subagentZh: 'Gemini Neon (Medium) / Gemini Neon (High)',
-    subagentEn: 'Gemini Neon (Medium) / Gemini Neon (High)',
     noteZh: '严格只读 · 盲审仅传目标、验收标准与实际 Diff',
     noteEn: 'Strict read-only · blind review hides prior verdicts & rationale',
     evidenceZh: 'Omniscience 上 Neon/M (51.1) 与 Neon/H (53.8 · 13.9% 幻觉率) 领先 Helium (15.8–18.1% 幻觉率)；Balance 下纯只读仓库问答可用 Hydrogen/H (SWE-Atlas-QnA 54.6%)。',
@@ -236,8 +220,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/M (Neon/H for E2E / error bounds)',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    subagentZh: 'Gemini Neon (Medium) / Gemini Neon (High) · inherit',
-    subagentEn: 'Gemini Neon (Medium) / Gemini Neon (High) · inherit',
     noteZh: '跨模块 E2E 单一负责人 · 科学计算若误差/稳定性主导验收，Balance 升 Neon/H',
     noteEn: 'Single E2E owner · Balance escalates to Neon/H when error bounds/stability govern',
     evidenceZh: '跨模块 E2E 保留 Neon/H（II FC2.0 43.3% · CLI 55.2% / FC 41.4% / TB 64.6%）。TB-Science：Neon/M (54.8%/$4.93) 与 Neon/H (65.7%/$10.15) 优于 Helium/H–X；HLE-Diamond：Neon/M (63.6%/$0.28) 与 Neon/H (68.4%/$0.74) 支配 Helium。',
@@ -253,8 +235,6 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/H (主对话 Neon/X)',
     qualitySwarmEn: 'Neon/H (Primary Neon/X)',
-    subagentZh: 'Gemini Neon (High) / inherit (primary)',
-    subagentEn: 'Gemini Neon (High) / inherit (primary)',
     noteZh: 'Worker 封顶 Neon/H · 主对话保留 Neon/X · 排除 Carbon / Neon/X 派发给 Worker',
     noteEn: 'Workers cap at Neon/H · primary keeps Neon/X · never pin Carbon / Neon/X to workers',
     evidenceZh: 'Option B 将 Worker 上限维持在 Neon/H，避免给 Worker 派发更贵的 Neon/X 或 Carbon；主对话协调器继续使用 Neon/X（Quality）或 Neon/H–X（Balance）。',
@@ -306,9 +286,9 @@ const COPY = {
     autoSwarmOn: '已开启',
     autoSwarmOff: '已关闭',
     autoSwarmDescOn:
-      '非琐碎工程任务默认自动开启 <code>/swarm</code>（≥3 文件、多模块并行，或实现 + 独立验证/盲审，自动套用当前档位精确 Gemini 4 & Helium 钉定）；仅纯问答与 1–2 文件小改留在普通对话。',
+      '重型多路协作任务自动开启 <code>/swarm</code>（≥3 条并行工作流、≥5 独立目标分片、跨模块大重构/全仓审计或 <code>/goal</code> 长程任务，配早期并行 <code>verifier</code> 与点对点交接）；常规 3–5 文件改动、1–2 切片或单作者 + 盲审走零启动税的精确 <code>invoke_subagent</code>。',
     autoSwarmDescOff:
-      '已关闭自动触发。复杂多模块任务仍可手动输入 <code>/swarm</code> 或 <code>/goal /swarm</code> 解锁精确 Gemini 4 & Helium 模型钉定。',
+      '已关闭自动触发。日常委派走精确 6 档 <code>invoke_subagent</code>；需要多路大并发、点对点 <code>verifier</code> 或看板协作时仍可手动输入 <code>/swarm</code> 或 <code>/goal /swarm</code>。',
     toastAutoSwarm: (on: boolean) =>
       on
         ? '已开启 Auto-Swarm 自动模式 — 下一轮对话生效。'
@@ -317,13 +297,9 @@ const COPY = {
     tabRouting: '分工矩阵',
     tabRoles: '8 个角色',
     tabBench: 'AA 实证',
-    surfaceSwarm: '/swarm 精确指派',
-    surfaceSubagent: 'invoke_subagent 折叠',
     diffOnly: '仅看差异',
-    treeHintSwarm: (p: string) =>
-      `按 <strong>${p}</strong> 档实时映射（点击任意分支查看 AA 实证依据）`,
-    treeHintSubagent:
-      '已授权时优先传显式模型名（如 "Gemini Helium (XHigh)" / "Gemini Hydrogen (High)" / "Gemini Neon (Medium/High)"）；粗粒度回退用 "flash" / "inherit"（避开 "pro"）',
+    treeHint: (p: string) =>
+      `按 <strong>${p}</strong> 档实时映射，同时适用于 <code>/swarm</code>（slug）与 <code>invoke_subagent</code>（精确显示名，如 "Gemini Helium (XHigh)"）；点击任意分支查看 AA 实证依据`,
     treeRootTitle: '收到任务 · 主代理先做范围判定',
     treeRootSub: '简单单步、一次查验即可收口？',
     treeDirectYes: '是 → 主对话直接完成',
@@ -333,18 +309,15 @@ const COPY = {
         : 'Primary Neon/H–X · 不开多余子代理',
     treeDelegateNo: (autoOn: boolean) =>
       autoOn
-        ? '否 → Auto-Swarm 自动拉起 /swarm，按决定验收的核心因素分叉（并行切片自第 1 轮启动）'
-        : '否 → 按决定验收的核心因素分叉委派（并行切片自第 1 轮启动）',
+        ? '否 → 常规委派走精确 invoke_subagent；重型多路协作（≥3 并行流 / 大重构审计）由 Auto-Swarm 自动拉起 /swarm'
+        : '否 → 按决定验收的核心因素精确委派（常规用 invoke_subagent，重型多路协作可手动 /swarm）',
     treeGateTitle: '收口门禁 · 主代理实证验收 + 独立只读盲审',
     treeGateSub:
       '核对真实文件版本与命令输出；并行编辑用 share/branch 隔离；Worker 池严格限于 Option B 6 档（He/M·H·X · Hy/H · N/M·H），绝不派发 Minimal/Low、Hydrogen/M·X、Neon/X 或 Carbon。',
-    showingSwarm: (p: string) =>
-      `当前显示 <strong>${p}</strong> 档的 /swarm Worker 模型（点击行展开 AA 依据）`,
-    showingSubagent:
-      '显式模型名优先（"Gemini Helium (Medium/High/XHigh)" 等），粗粒度回退用 "flash" / "inherit"（避开 "pro"）',
+    showingRouting: (p: string) =>
+      `当前显示 <strong>${p}</strong> 档精确模型档位（1:1 适用于 <code>/swarm</code> slug 与 <code>invoke_subagent</code> 精确显示名）；点击行展开 AA 依据`,
     colTask: '任务与角色',
-    colSwarm: '/swarm Worker',
-    colSubagent: 'invoke_subagent',
+    colModel: '模型档位',
     readOnly: '只读',
     readWrite: '读写执行',
     rolesSummary: (ro: number, rw: number) =>
@@ -413,9 +386,9 @@ const COPY = {
     autoSwarmOn: 'ON',
     autoSwarmOff: 'OFF',
     autoSwarmDescOn:
-      'Defaults to <code>/swarm</code> for non-trivial engineering work (3+ files, parallel modules, or implementation + independent testing/blind review) with exact Gemini 4 &amp; Helium pinning; skips only for Q&amp;A and small 1–2 file edits.',
+      'Auto-starts <code>/swarm</code> for heavy multi-stream collaboration (3+ parallel workstreams, 5+ batched targets, large cross-module refactors/audits, or <code>/goal</code> runs with early parallel verifiers &amp; peer handoffs); light/medium work (routine 3–5 file edits, 1–2 slices, or author + blind reviewer) uses zero-overhead exact <code>invoke_subagent</code>.',
     autoSwarmDescOff:
-      'Automatic activation is off. You can still type <code>/swarm</code> or <code>/goal /swarm</code> manually for exact Gemini 4 &amp; Helium model pinning.',
+      'Automatic activation is off. Everyday delegation uses exact 6-tier <code>invoke_subagent</code>; type <code>/swarm</code> or <code>/goal /swarm</code> manually whenever you want shared-board multi-stream collaboration.',
     toastAutoSwarm: (on: boolean) =>
       on
         ? 'Auto-Swarm enabled — takes effect next turn.'
@@ -424,13 +397,9 @@ const COPY = {
     tabRouting: 'Routing',
     tabRoles: '8 Roles',
     tabBench: 'AA Benchmarks',
-    surfaceSwarm: '/swarm Exact Pinning',
-    surfaceSubagent: 'invoke_subagent Collapse',
     diffOnly: 'Diff only',
-    treeHintSwarm: (p: string) =>
-      `Live <strong>${p}</strong> mapping (click any branch to inspect AA evidence)`,
-    treeHintSubagent:
-      'Use explicit model names when authorized (e.g. "Gemini Helium (XHigh)", "Gemini Hydrogen (High)", "Gemini Neon (Medium/High)"); coarse fallback: "flash" / "inherit" (avoid "pro")',
+    treeHint: (p: string) =>
+      `Live <strong>${p}</strong> mapping — applies 1:1 to both <code>/swarm</code> (slug) and <code>invoke_subagent</code> (exact display name, e.g. "Gemini Helium (XHigh)"); click any branch to inspect AA evidence`,
     treeRootTitle: 'Incoming Task · Scope Check in Primary',
     treeRootSub: 'Can a single direct step answer or verify it?',
     treeDirectYes: 'Yes → Handle Directly in Primary',
@@ -440,18 +409,15 @@ const COPY = {
         : 'Primary Neon/H–X · skip subagent overhead',
     treeDelegateNo: (autoOn: boolean) =>
       autoOn
-        ? 'No → Auto-Swarm launches /swarm automatically by what governs acceptance (parallel slices from turn 1)'
-        : 'No → Route by What Governs Acceptance (launch parallel slices from turn 1)',
+        ? 'No → Use exact invoke_subagent for light/medium delegation; Auto-Swarm launches /swarm for heavy multi-stream work (3+ streams / large audits)'
+        : 'No → Route by what governs acceptance (exact invoke_subagent by default; manual /swarm for heavy multi-stream work)',
     treeGateTitle: 'Acceptance Gate · Evidence Check + Independent Blind Review',
     treeGateSub:
       'Verify real file versions and command outputs; isolate parallel writes with share/branch; keep workers inside Option B 6 tiers (He/M·H·X · Hy/H · N/M·H) — exclude Minimal/Low, Hydrogen/M·X, Neon/X, and Carbon.',
-    showingSwarm: (p: string) =>
-      `Showing <strong>${p}</strong> /swarm worker models (click any row for AA rationale)`,
-    showingSubagent:
-      'Prefer explicit names ("Gemini Helium (Medium/High/XHigh)", etc.) when authorized; coarse fallback: "flash" / "inherit" (avoid "pro")',
+    showingRouting: (p: string) =>
+      `Showing <strong>${p}</strong> exact tiers — applies 1:1 to both <code>/swarm</code> (slug) and <code>invoke_subagent</code> (exact display name); click any row for AA rationale`,
     colTask: 'Task & Role',
-    colSwarm: '/swarm Worker',
-    colSubagent: 'invoke_subagent',
+    colModel: 'Model Tier',
     readOnly: 'Read-Only',
     readWrite: 'Read + Write',
     rolesSummary: (ro: number, rw: number) =>
@@ -479,7 +445,7 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.8.0.2' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.8.0.3' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;
@@ -493,7 +459,6 @@ let applyingUpdate = false;
 let lang: Lang = navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
 let langPinnedByUser = false;
 let activeTab: 'tree' | 'routing' | 'roles' | 'benchmarks' = 'tree';
-let routingSurface: 'swarm' | 'subagent' = 'swarm';
 let diffOnly = false;
 let selectedBranchId: string | null = null;
 let expandedRowId: string | null = null;
@@ -548,8 +513,6 @@ function pillClass(val: string): string {
     if (/neon(?:\/h|[-_\s]\(?high)/.test(s)) return 'pill-neon-h';
     if (/hydrogen(?:\/m|[-_\s]\(?medium)/.test(s)) return 'pill-hydro-m';
     if (/hydrogen(?:\/h|[-_\s]\(?high)/.test(s)) return 'pill-hydro-h';
-    if (/\binherit\b/.test(s)) return 'pill-neon-h';
-    if (/\bflash\b/.test(s)) return 'pill-hydro-h';
     return null;
   };
   const beforeParen = firstOpt.split('(')[0] || '';
@@ -825,23 +788,21 @@ function renderUpdateCard(report: UpdateReport): string {
     </section>`;
 }
 
-function renderSurfaceToolbar(s: PresetState, showDiffBtn: boolean, hintHtml: string): string {
+function renderToolbar(s: PresetState, showDiffBtn: boolean, hintHtml: string): string {
   const t = COPY[lang];
   const diffCount = s.routing.filter((r) => r.balance !== r.quality).length;
+  if (!showDiffBtn) {
+    return `
+      <div class="toolbar">
+        <span class="muted-note">${hintHtml}</span>
+      </div>`;
+  }
   return `
     <div class="toolbar">
       <div class="toolbar-controls">
-        <div class="seg-control" role="tablist" aria-label="Control surface">
-          <button class="seg-btn ${routingSurface === 'swarm' ? 'active' : ''}" role="tab" aria-selected="${routingSurface === 'swarm'}" data-surface="swarm">${esc(t.surfaceSwarm)}</button>
-          <button class="seg-btn ${routingSurface === 'subagent' ? 'active' : ''}" role="tab" aria-selected="${routingSurface === 'subagent'}" data-surface="subagent">${esc(t.surfaceSubagent)}</button>
-        </div>
-        ${
-          showDiffBtn && routingSurface === 'swarm'
-            ? `<button class="filter-pill ${diffOnly ? 'active' : ''}" id="btn-diff-only" aria-pressed="${diffOnly}">${esc(t.diffOnly)} (${diffCount})</button>`
-            : ''
-        }
+        <span class="muted-note">${hintHtml}</span>
+        <button class="filter-pill ${diffOnly ? 'active' : ''}" id="btn-diff-only" aria-pressed="${diffOnly}">${esc(t.diffOnly)} (${diffCount})</button>
       </div>
-      <span class="muted-note">${hintHtml}</span>
     </div>`;
 }
 
@@ -849,28 +810,14 @@ function renderTreeTab(s: PresetState): string {
   const t = COPY[lang];
   const isQuality = s.activeProfile !== 'balance';
   const profileLabel = isQuality ? t.qualityName : t.balanceName;
-  const hint =
-    routingSurface === 'swarm'
-      ? t.treeHintSwarm(profileLabel)
-      : esc(t.treeHintSubagent);
+  const hint = t.treeHint(profileLabel);
 
   const branchesHtml = TREE_BRANCHES.map((b) => {
     const qSwarm = lang === 'zh' ? b.qualitySwarmZh : b.qualitySwarmEn;
     const bSwarm = lang === 'zh' ? b.balanceSwarmZh : b.balanceSwarmEn;
-    const subLabel = lang === 'zh' ? b.subagentZh : b.subagentEn;
-    const activeModel =
-      routingSurface === 'swarm'
-        ? isQuality
-          ? qSwarm
-          : bSwarm
-        : subLabel;
-    const altModel =
-      routingSurface === 'swarm'
-        ? isQuality
-          ? bSwarm
-          : qSwarm
-        : '';
-    const isDiff = routingSurface === 'swarm' && altModel !== activeModel;
+    const activeModel = isQuality ? qSwarm : bSwarm;
+    const altModel = isQuality ? bSwarm : qSwarm;
+    const isDiff = altModel !== activeModel;
     const isSelected = selectedBranchId === b.id;
     const condition = lang === 'zh' ? b.conditionZh : b.conditionEn;
     const note = lang === 'zh' ? b.noteZh : b.noteEn;
@@ -897,7 +844,7 @@ function renderTreeTab(s: PresetState): string {
   }).join('');
 
   return `
-    ${renderSurfaceToolbar(s, false, hint)}
+    ${renderToolbar(s, false, hint)}
     <div class="dtree">
       <div class="tree-node tree-root">
         <div class="node-title">${esc(t.treeRootTitle)}</div>
@@ -930,33 +877,29 @@ function renderTreeTab(s: PresetState): string {
 function renderRoutingTab(s: PresetState): string {
   const t = COPY[lang];
   const isQuality = s.activeProfile !== 'balance';
-  const visibleRows =
-    routingSurface === 'swarm' && diffOnly
-      ? s.routing.filter((r) => r.balance !== r.quality)
-      : s.routing;
+  const visibleRows = diffOnly
+    ? s.routing.filter((r) => r.balance !== r.quality)
+    : s.routing;
 
   const rowsHtml = visibleRows.length
     ? visibleRows
         .map((r) => {
-          const modelVal =
-            routingSurface === 'swarm'
-              ? isQuality
-                ? r.quality
-                : r.balance
-              : r.invoke_subagent_collapse || '—';
-          const altVal =
-            routingSurface === 'swarm' ? (isQuality ? r.balance : r.quality) : '';
-          const isDiff = routingSurface === 'swarm' && altVal && altVal !== modelVal;
+          const modelVal = isQuality ? r.quality : r.balance;
+          const altVal = isQuality ? r.balance : r.quality;
+          const isDiff = Boolean(altVal && altVal !== modelVal);
           const isExpanded = expandedRowId === r.id;
           const diffBadge = isDiff
             ? `<span class="diff-hint">${isQuality ? t.otherBal : t.otherQual}: ${esc(altVal)}</span>`
             : '';
           const detailRow =
-            isExpanded && (r.qualification || r.benchmark)
+            isExpanded && (r.qualification || r.benchmark || r.invoke_subagent)
               ? `<tr class="detail-row">
                    <td colspan="2">
                      <div class="detail-box">
-                       ${r.benchmark ? `<span class="detail-bench">${esc(r.benchmark)}</span>` : ''}
+                       <div class="detail-chips">
+                         ${r.benchmark ? `<span class="detail-bench">${esc(r.benchmark)}</span>` : ''}
+                         ${r.invoke_subagent ? `<span class="detail-subagent">invoke_subagent: ${esc(r.invoke_subagent)}</span>` : ''}
+                       </div>
                        ${r.qualification ? `<p>${esc(r.qualification)}</p>` : ''}
                      </div>
                    </td>
@@ -978,19 +921,18 @@ function renderRoutingTab(s: PresetState): string {
         .join('')
     : `<tr><td colspan="2" class="empty-cell">${esc(t.emptyDiff)}</td></tr>`;
 
-  const hint =
-    routingSurface === 'swarm'
-      ? t.showingSwarm(s.activeProfile === 'balance' ? t.balanceName : t.qualityName)
-      : esc(t.showingSubagent);
+  const hint = t.showingRouting(
+    s.activeProfile === 'balance' ? t.balanceName : t.qualityName,
+  );
 
   return `
-    ${renderSurfaceToolbar(s, true, hint)}
+    ${renderToolbar(s, true, hint)}
     <div class="table-wrap">
       <table class="route-table">
         <thead>
           <tr>
             <th>${esc(t.colTask)}</th>
-            <th class="col-model">${esc(routingSurface === 'swarm' ? t.colSwarm : t.colSubagent)}</th>
+            <th class="col-model">${esc(t.colModel)}</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -1278,12 +1220,6 @@ function render() {
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.tab as typeof activeTab;
-      render();
-    });
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-surface]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      routingSurface = btn.dataset.surface as typeof routingSurface;
       render();
     });
   });

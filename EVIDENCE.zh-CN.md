@@ -59,5 +59,5 @@ Option B 启用 **`Helium/M`**、**`Helium/H`**、**`Helium/X`**、**`Hydrogen/H
 
 ## Antigravity 运行环境限制说明
 - AA 费用按标准 API 费率与评测框架估算，不等同于 Antigravity 订阅配额扣减，但各档位之间的 token、耗时与成本比例对配额和延迟仍有直接指导意义。
-- `invoke_subagent` 现已在用户或规则明确授权时支持显式显示名（`"Gemini Helium (Medium/High/XHigh)"`、`"Gemini Hydrogen (High)"`、`"Gemini Neon (Medium/High)"`）；粗枚举兜底标签（`"flash"`、`"inherit"`，避开 `"pro"`）在 Helium 上线后不应在未经复测时假设映射不变。
+- `2026-12-21` 实测确认：全部 6 个 Option B `invoke_subagent` 精确显示名（`"Gemini Helium (Medium)"`、`"Gemini Helium (High)"`、`"Gemini Helium (XHigh)"`、`"Gemini Hydrogen (High)"`、`"Gemini Neon (Medium)"`、`"Gemini Neon (High)"`）均与对应 `/swarm` slug（`gemini-helium-medium`、`gemini-helium-high`、`gemini-helium-xhigh`、`gemini-4-hydrogen-high`、`gemini-4-neon-medium`、`gemini-4-neon-high`）1:1 完全一致；调用时始终显式钉定这些精确显示名，不要使用无档位通用别名。
 - 需要多切片并行、工作区隔离或独立只读盲审时，优先使用 `/swarm`。

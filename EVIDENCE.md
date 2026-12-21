@@ -59,5 +59,5 @@ Option B keeps **`Helium/M`**, **`Helium/H`**, **`Helium/X`**, **`Hydrogen/H`**,
 
 ## Antigravity Runtime Caveats
 - AA costs reflect API token rates under AA's harness, not Antigravity subscription quotas; relative token, time, and cost ratios remain informative for quota burn and latency.
-- `invoke_subagent` now accepts explicit display-name strings (`"Gemini Helium (Medium/High/XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium/High)"`) when explicitly authorized by user/rules; coarse fallback tags (`"flash"`, `"inherit"`, avoiding `"pro"`) should not be assumed unchanged post-Helium without fresh runtime verification.
+- Live verification on `2026-12-21` confirmed all 6 Option B `invoke_subagent` exact display-name strings (`"Gemini Helium (Medium)"`, `"Gemini Helium (High)"`, `"Gemini Helium (XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium)"`, `"Gemini Neon (High)"`) resolve 1:1 identically to their `/swarm` slugs (`gemini-helium-medium`, `gemini-helium-high`, `gemini-helium-xhigh`, `gemini-4-hydrogen-high`, `gemini-4-neon-medium`, `gemini-4-neon-high`); always pin these exact display names rather than untiered generic aliases.
 - Use `/swarm` whenever multi-slice parallelism, workspace isolation, or independent blind review is warranted.

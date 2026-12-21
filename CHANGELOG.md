@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.0.3 — 2026-12-21
+
+- **Requires Antigravity App `v2.42.0+`** (verified with Gemini Helium and exact `invoke_subagent` model/effort selection).
+- **Upstream-parity exact pinning everywhere**: Both `/swarm` and `invoke_subagent` now pin the exact same 6 Option B model/effort tiers; retired legacy `flash`/`pro`/`inherit` fallbacks & UI collapse mode, and aligned `profiles/*.md` to the upstream 4-branch dispatch tree.
+- **Smarter Auto-Swarm threshold**: Auto-starts `/swarm` only for heavy multi-stream work (`3+` parallel streams, `5+` batched targets, large audits/refactors, or `/goal`); lighter work uses exact `invoke_subagent`.
+
 ## v0.8.0.2 — 2026-12-20
 
 - Restored Antigravity-native `/swarm` concurrency primitives in [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md) and `profiles/*.md` (one worker per independent target without duplicate work, early parallel `verifier`s on `gemini-helium-high` distinct from fresh blind `reviewer`, direct `author <-> verifier` handoffs, `fork`, worker helpers, `tasks`/`n` pools, `channels`, and short coordinator turns).
