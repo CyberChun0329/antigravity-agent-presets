@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.0.4 — 2026-12-22
+
+- **Restored full upstream `v0.8.0` prose in `profiles/quality.md`, `profiles/balance.md`, and `rules/AGENTS.md`**: Replaced terse routing tables with upstream's complete acceptance-first Delegation, Verification and review, and 4-branch Dispatch decision tree prose (preserving component-owner local fixes, separate test suites, single E2E owner, multi-file single-path traces, and objective acceptance boundaries without subjective labels), while keeping exact 6-tier Option B pinning and Antigravity-native `/swarm` primitives.
+- **Locked durable prose rule & synced `v0.8.0.4`**: Recorded faithful upstream prose inheritance in [AGENTS.md](AGENTS.md) and [UPSTREAM.json](UPSTREAM.json), aligned the `Dispatch decision tree` heading reference in [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md), and bumped version strings across `plugin.json`, `README.md`, and `README.zh-CN.md`.
+
 ## v0.8.0.3 — 2026-12-21
 
 - **Requires Antigravity App `v2.42.0+`** (verified with Gemini Helium and exact `invoke_subagent` model/effort selection).

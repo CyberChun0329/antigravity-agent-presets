@@ -1,6 +1,6 @@
 # Antigravity Agent Presets (Gemini 4 / Helium)
 
-**v0.8.0.3** *(upstream `v0.8.0`)* · [简体中文](README.zh-CN.md)
+**v0.8.0.4** *(upstream `v0.8.0`)* · [简体中文](README.zh-CN.md)
 
 Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, adapting the `v0.8.0` squared-loss selection methodology, acceptance-first routing tree, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.8.0`).
 
@@ -52,13 +52,13 @@ Each tier applies 1:1 to both `/swarm` (slug) and `invoke_subagent` (exact displ
 | `04` | Single-path code/log trace; fixed-reference review | `bounded-analyst` | `Hydrogen/H` | `Hydrogen/H` |
 | `05` | Settled writing & editing (claims fixed) | `bounded-worker` | `Helium/M` | `Helium/M` |
 | `06` | Build, test, ABI & verification gates | `bounded-worker` | `Helium/H` | `Helium/H` |
-| `07` | Ordinary single-component feature/fix/refactor w/ contract tests | `bounded-worker` | `Helium/X` | `Helium/X` |
+| `07` | Single-component feature/fix/refactor w/ contract tests | `bounded-worker` | `Helium/X` | `Helium/X` |
 | `08` | State- or permission-constrained multi-step workflow *(Qual→`Neon/H` only when max completion overrides cost)* | `operator` | `Helium/H` | `Helium/X` |
 | `09` | Evidence & rule judgment, reconciliation, independent blind diff/risk review | `analyst`, `reviewer` | `Neon/M` | `Neon/H` |
 | `10` | Conflicting-record or multi-component reconstruction *(Bal pure read-only repo Q&A may use `Hydrogen/H`)* | `analyst` | `Neon/M` | `Neon/H` |
 | `11` | Terminal-led environment recovery *(budget-tight Qual may use `Helium/X`)* | `implementer` | `Helium/H` | `Neon/H` |
 | `12` | Non-terminal exploratory tool workflows; editable/visual-dense deliverables | `implementer` | `Helium/H` | `Helium/X` |
-| `13` | Demanding cross-component E2E code integration (1 E2E owner) | `implementer` | `Neon/H` | `Neon/H` |
+| `13` | Cross-component E2E code integration (1 E2E owner) | `implementer` | `Neon/H` | `Neon/H` |
 | `14` | Scientific computation & numerical validation *(Bal→`Neon/H` for error bounds/stability)* | `implementer`, `critical` | `Neon/M` | `Neon/H` |
 | `15` | Hard fixed-answer reasoning | `analyst`, `critical` | `Neon/M` | `Neon/H` |
 | `16` | Research-level physics w/ CritPt-like offline tools | `critical` | `Helium/M` | `Helium/M` |
@@ -128,7 +128,7 @@ To switch between `quality` (default) and `balance`, click the toggle switch in 
 Paste this prompt into Antigravity:
 
 ```text
-Install Antigravity Agent Presets v0.8.0.3 from:
+Install Antigravity Agent Presets v0.8.0.4 from:
 https://github.com/CyberChun0329/antigravity-agent-presets
 
 Before writing, ask me which choices are missing:
@@ -149,6 +149,6 @@ After confirmation:
 
 ## Upstream Sync & Versioning
 
-This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.0`, local Antigravity revision **`v0.8.0.3`**).
+This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.0`, local Antigravity revision **`v0.8.0.4`**).
 
 - **Version rule**: Releases synchronized with upstream mirror upstream's `X.Y.Z` version; Antigravity-only revisions while upstream stays on `X.Y.Z` append a fourth segment (`X.Y.Z.1`, `X.Y.Z.2`, …). See [AGENTS.md](AGENTS.md) for maintainer guidelines.

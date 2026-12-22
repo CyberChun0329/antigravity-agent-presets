@@ -1,6 +1,6 @@
 # Antigravity Agent Presets（Gemini 4 / Helium）
 
-**v0.8.0.3** *（上游基线 `v0.8.0`）* · [English](README.md)
+**v0.8.0.4** *（上游基线 `v0.8.0`）* · [English](README.md)
 
 面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4 / Helium**（`Helium`、`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，沿用 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.8.0`）的归一化平方损失选型框架（`dQ² + w × dC²`）、按验收条件分流决策树与八角色契约。
 
@@ -52,13 +52,13 @@ Gemini Helium（`2026-12-18` 发布，API 标价与 Hydrogen 相同：`$1.50/$7.
 | `04` | 单路径代码/日志排查、对照参照复核 | `bounded-analyst` | `Hydrogen/H` | `Hydrogen/H` |
 | `05` | 已定主张文字改写与编辑 | `bounded-worker` | `Helium/M` | `Helium/M` |
 | `06` | 构建、测试、ABI 与既定校验门禁 | `bounded-worker` | `Helium/H` | `Helium/H` |
-| `07` | 常规单组件功能实现/修复/重构（带契约测试） | `bounded-worker` | `Helium/X` | `Helium/X` |
+| `07` | 单组件功能实现/修复/重构（带契约测试） | `bounded-worker` | `Helium/X` | `Helium/X` |
 | `08` | 按既定步骤执行并跟踪状态/权限的多步操作 *（仅最高完成率优先时 Qual 升 `Neon/H`）* | `operator` | `Helium/H` | `Helium/X` |
 | `09` | 取证与规则判断、独立只读盲审（Diff / 风险） | `analyst`、`reviewer` | `Neon/M` | `Neon/H` |
 | `10` | 冲突记录或跨组件交互路径重构 *（Balance 纯只读仓库问答可用 `Hydrogen/H`）* | `analyst` | `Neon/M` | `Neon/H` |
 | `11` | 终端主导的失效环境恢复 *（预算紧张时 Qual 可用 `Helium/X`）* | `implementer` | `Helium/H` | `Neon/H` |
 | `12` | 非终端探索式工具任务、可编辑/视觉密集成品交付 | `implementer` | `Helium/H` | `Helium/X` |
-| `13` | 困难跨模块端到端代码集成（单一 E2E 负责人） | `implementer` | `Neon/H` | `Neon/H` |
+| `13` | 跨模块端到端代码集成（单一 E2E 负责人） | `implementer` | `Neon/H` | `Neon/H` |
 | `14` | 科学计算与数值验证 *（误差界或稳定性决定验收时 Balance 升 `Neon/H`）* | `implementer`、`critical` | `Neon/M` | `Neon/H` |
 | `15` | 答案固定的困难推理题 | `analyst`、`critical` | `Neon/M` | `Neon/H` |
 | `16` | CritPt 离线研究级物理题 | `critical` | `Helium/M` | `Helium/M` |
@@ -126,7 +126,7 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 ### 方式三：在 Antigravity 对话中粘贴提示词安装
 
 ```text
-请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.8.0.3。
+请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.8.0.4。
 
 写入前先向我确认缺项：
 1. 安装范围：全局插件（~/.gemini/config/plugins/antigravity-agent-presets）或当前项目（.agents/plugins/antigravity-agent-presets）。
@@ -146,6 +146,6 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 
 ## 上游同步与版本号规则
 
-本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.8.0`，本地 Antigravity 修订 **`v0.8.0.3`**）。
+本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.8.0`，本地 Antigravity 修订 **`v0.8.0.4`**）。
 
 - **版本号同步规则**：跟随上游同步时直接镜像上游 `X.Y.Z` 版本号；若上游版本未动而本仓单独迭代，则追加第四段小版本（如 `0.8.0.1`、`0.8.0.2`）。完整开发维护规范见 [AGENTS.md](AGENTS.md)。

@@ -167,8 +167,8 @@ const TREE_BRANCHES: TreeBranch[] = [
   },
   {
     id: 'single-comp',
-    conditionZh: '常规单组件功能实现、修复或重构（含契约测试）',
-    conditionEn: 'Ordinary single-component feature, fix, or refactor with contract tests',
+    conditionZh: '单组件功能实现、修复或重构（含契约测试）',
+    conditionEn: 'Single-component feature, fix, or refactor with contract tests',
     roles: 'bounded-worker',
     readOnly: false,
     balanceSwarmZh: 'Helium/X',
@@ -213,7 +213,7 @@ const TREE_BRANCHES: TreeBranch[] = [
   {
     id: 'e2e-sci',
     conditionZh: '跨模块端到端集成、科学数值验证或困难固定答案推理',
-    conditionEn: 'Demanding cross-module E2E, scientific validation, or hard fixed-answer QA',
+    conditionEn: 'Cross-component E2E integration, scientific validation, or hard fixed-answer QA',
     roles: 'implementer · analyst · critical',
     readOnly: false,
     balanceSwarmZh: 'Neon/M (E2E/误差界用 Neon/H)',
@@ -223,7 +223,7 @@ const TREE_BRANCHES: TreeBranch[] = [
     noteZh: '跨模块 E2E 单一负责人 · 科学计算若误差/稳定性主导验收，Balance 升 Neon/H',
     noteEn: 'Single E2E owner · Balance escalates to Neon/H when error bounds/stability govern',
     evidenceZh: '跨模块 E2E 保留 Neon/H（II FC2.0 43.3% · CLI 55.2% / FC 41.4% / TB 64.6%）。TB-Science：Neon/M (54.8%/$4.93) 与 Neon/H (65.7%/$10.15) 优于 Helium/H–X；HLE-Diamond：Neon/M (63.6%/$0.28) 与 Neon/H (68.4%/$0.74) 支配 Helium。',
-    evidenceEn: 'Demanding E2E keeps Neon/H (II FC2.0 43.3% · CLI 55.2% / FC 41.4% / TB 64.6%). TB-Science: Neon/M (54.8%/$4.93) & Neon/H (65.7%/$10.15) beat Helium/H–X; HLE-Diamond: Neon/M (63.6%/$0.28) & Neon/H (68.4%/$0.74) dominate Helium.',
+    evidenceEn: 'Cross-component E2E keeps Neon/H (II FC2.0 43.3% · CLI 55.2% / FC 41.4% / TB 64.6%). TB-Science: Neon/M (54.8%/$4.93) & Neon/H (65.7%/$10.15) beat Helium/H–X; HLE-Diamond: Neon/M (63.6%/$0.28) & Neon/H (68.4%/$0.74) dominate Helium.',
   },
   {
     id: 'critical',
@@ -445,7 +445,7 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.8.0.3' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.8.0.4' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;
