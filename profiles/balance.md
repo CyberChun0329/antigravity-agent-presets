@@ -1,5 +1,5 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: balance; version: 0.8.0.4; upstream: codex-agent-presets@v0.8.0 -->
+<!-- Antigravity delegation preset: balance; version: 0.8.1; upstream: codex-agent-presets@v0.8.1 -->
 
 # Antigravity Delegation Policy (Gemini 4 / Helium)
 
@@ -82,7 +82,7 @@ Use this default for other usable results and verify them against their intended
 Use this default when the deliverable is a new proposal or argument (or handle directly in primary `Neon/H` or `Neon/X`). Keep local design choices with the owner of a working implementation when they are part of the same acceptance check.
 
 - Use the branch default (**Neon/H**) to design rules, contracts or evaluation standards. Check intended cases, boundaries and exceptions. Use the same default (or primary `Neon/X`) when assumptions, methods and observables must be designed together. Check that the proposed observations can test the hypotheses.
-- Use **Neon/H** (or primary `Neon/X`) for a proof, derivation or counterexample. Check the premises and each step. Verify that counterexamples meet the original conditions. For formal work, require the specified checker to accept the exact target and verify that the original assumptions are preserved.
+- For proofs, derivations and counterexamples, use **Neon/M** only when the key steps are clear. Otherwise use **Neon/H** (or primary **Neon/X**), including when a key inference or construction is missing. Check each step against the original assumptions and claim. A counterexample must satisfy the assumptions and refute the claim. For formal work, require the specified checker to accept the exact target under the original assumptions. Running a fixed check alone is prescribed work (**Helium/H**).
 - Use **Neon/H** for visual design. Check that the intended audience can read the meaning and hierarchy of a static design. Use **Neon/H** for an interaction design and for an original interface when visual quality is a primary acceptance criterion. Check available actions, state changes and feedback together with the visual design. A clickable prototype for design review uses these checks. When the deliverable must implement working behavior, use the software route and keep the design requirements in its acceptance checks.
 
 <!-- antigravity-delegation-presets:end -->

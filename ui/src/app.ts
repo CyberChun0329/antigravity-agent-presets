@@ -235,10 +235,10 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/H (主对话 Neon/X)',
     qualitySwarmEn: 'Neon/H (Primary Neon/X)',
-    noteZh: 'Worker 封顶 Neon/H · 主对话保留 Neon/X · 排除 Carbon / Neon/X 派发给 Worker',
-    noteEn: 'Workers cap at Neon/H · primary keeps Neon/X · never pin Carbon / Neon/X to workers',
-    evidenceZh: 'Option B 将 Worker 上限维持在 Neon/H，避免给 Worker 派发更贵的 Neon/X 或 Carbon；主对话协调器继续使用 Neon/X（Quality）或 Neon/H–X（Balance）。',
-    evidenceEn: 'Option B caps workers at Neon/H to avoid spawning pricier Neon/X or Carbon workers, while the primary coordinator keeps Neon/X (Quality) or Neon/H–X (Balance).',
+    noteZh: 'Worker 封顶 Neon/H · 关键步骤已清可降档 (Bal Neon/M / Qual Neon/H) · 缺关键推理或构造留 Neon/H 或主对话 Neon/X · 仅跑固定校验器转 Helium/H',
+    noteEn: 'Workers cap at Neon/H · step down only when key steps are clear (Neon/M Bal / Neon/H Qual) · keep Neon/H (Bal) or primary Neon/X (Qual) if a key inference/construction is missing · fixed checker alone → Helium/H',
+    evidenceZh: 'Option B 将 Worker 上限维持在 Neon/H，避免给 Worker 派发更贵的 Neon/X 或 Carbon；主对话协调器继续使用 Neon/X（Quality）或 Neon/H–X（Balance）。上游 v0.8.1 证明/推导/反例规则：仅在关键步骤清晰时降档（Balance 用 Neon/M / Quality 用 Neon/H），缺关键推理或构造时保留 Neon/H（Balance）或主对话 Neon/X（Quality），仅运行固定检查器归入规定任务（Helium/H）。',
+    evidenceEn: 'Option B caps workers at Neon/H to avoid spawning pricier Neon/X or Carbon workers, while the primary coordinator keeps Neon/X (Quality) or Neon/H–X (Balance). Per upstream v0.8.1 for proofs/derivations/counterexamples: step down effort only when key steps are clear (Neon/M Balance / Neon/H Quality), keep Neon/H (Balance) or primary Neon/X (Quality) when a key inference or construction is missing, and route running a fixed checker alone to prescribed work (Helium/H).',
   },
 ];
 
@@ -445,7 +445,7 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.8.0.4' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.8.1' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;

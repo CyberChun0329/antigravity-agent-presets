@@ -1,8 +1,8 @@
 # Antigravity Agent Presets (Gemini 4 / Helium)
 
-**v0.8.0.4** *(upstream `v0.8.0`)* · [简体中文](README.zh-CN.md)
+**v0.8.1** *(upstream `v0.8.1`)* · [简体中文](README.zh-CN.md)
 
-Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, adapting the `v0.8.0` squared-loss selection methodology, acceptance-first routing tree, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.8.0`).
+Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, adapting the `v0.8.0` squared-loss selection methodology, acceptance-first routing tree, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.8.1`).
 
 See the [Gemini 4 / Helium benchmark evidence](EVIDENCE.md) and [offline AA benchmark suite](benchmarks/README.md) (refreshed `2026-12-19` like-for-like snapshot across 16 Gemini variants, `AutomationBench v1.5` 300 tasks, `10`-row `Antigravity CLI v2.1`, and `v0.8.0.1` `dQ² + w × dC²` replay) behind every routing choice.
 
@@ -62,9 +62,9 @@ Each tier applies 1:1 to both `/swarm` (slug) and `invoke_subagent` (exact displ
 | `14` | Scientific computation & numerical validation *(Bal→`Neon/H` for error bounds/stability)* | `implementer`, `critical` | `Neon/M` | `Neon/H` |
 | `15` | Hard fixed-answer reasoning | `analyst`, `critical` | `Neon/M` | `Neon/H` |
 | `16` | Research-level physics w/ CritPt-like offline tools | `critical` | `Helium/M` | `Helium/M` |
-| `17` | System contracts, original architecture, visual/interaction design, sustained proofs | `critical` / Primary | `Neon/H` | `Neon/H` *(or Primary `Neon/X`)* |
+| `17` | System contracts, original architecture, visual/interaction design, proofs/derivations/counterexamples *(step down only when key steps are clear; fixed check alone → `06` `Helium/H`)* | `critical` / Primary | `Neon/H` *(clear steps: `Neon/M`)* | `Neon/H` *(missing step: Primary `Neon/X`)* |
 
-Full structured table: [benchmarks/routing-0.8.0.1.csv](benchmarks/routing-0.8.0.1.csv) (archived: [routing-0.8.0.csv](benchmarks/routing-0.8.0.csv), [routing-0.7.3.csv](benchmarks/routing-0.7.3.csv)).
+Full structured table: [benchmarks/routing-0.8.1.csv](benchmarks/routing-0.8.1.csv) (archived: [routing-0.8.0.1.csv](benchmarks/routing-0.8.0.1.csv), [routing-0.8.0.csv](benchmarks/routing-0.8.0.csv), [routing-0.7.3.csv](benchmarks/routing-0.7.3.csv)).
 
 ## Eight Least-Privilege Subagent Roles (`agents/*.md`)
 
@@ -128,7 +128,7 @@ To switch between `quality` (default) and `balance`, click the toggle switch in 
 Paste this prompt into Antigravity:
 
 ```text
-Install Antigravity Agent Presets v0.8.0.4 from:
+Install Antigravity Agent Presets v0.8.1 from:
 https://github.com/CyberChun0329/antigravity-agent-presets
 
 Before writing, ask me which choices are missing:
@@ -149,6 +149,6 @@ After confirmation:
 
 ## Upstream Sync & Versioning
 
-This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.0`, local Antigravity revision **`v0.8.0.4`**).
+This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.1`, local Antigravity revision **`v0.8.1`**).
 
 - **Version rule**: Releases synchronized with upstream mirror upstream's `X.Y.Z` version; Antigravity-only revisions while upstream stays on `X.Y.Z` append a fourth segment (`X.Y.Z.1`, `X.Y.Z.2`, …). See [AGENTS.md](AGENTS.md) for maintainer guidelines.

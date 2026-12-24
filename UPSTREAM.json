@@ -1,16 +1,17 @@
 {
   "upstream_methodology_repo": "https://github.com/CyberChun0329/codex-agent-presets",
   "upstream_branch": "main",
-  "upstream_version": "0.8.0",
-  "upstream_commit_sha": "a48fc726f76c235ef7bc1c26ef83d37e6f283f09",
-  "local_version": "0.8.0.4",
+  "upstream_version": "0.8.1",
+  "upstream_commit_sha": "8b529becbc979af09c0b74204e3d80bd0c39ad25",
+  "local_version": "0.8.1",
   "versioning_rule": "Track upstream codex-agent-presets version X.Y.Z on every upstream sync. For Antigravity-only iterations while upstream remains on X.Y.Z, append a fourth revision segment: X.Y.Z.1, X.Y.Z.2, etc.",
-  "synced_at": "2026-12-22",
+  "synced_at": "2026-12-24",
   "shared_framework": [
     "Upstream v0.8.0 normalized squared-loss selection model (dQ^2 + w * dC^2, balance w=1.0, quality w=0.5) paired with linear cross-checks, skip_anchor endpoint leave-one-out sensitivity, guardrail risk, and per-task time review",
     "Two focused Gemini 4 / Helium profiles (balance / quality) using the 6-tier Option B worker pool derived from the 2026-12-19 AA like-for-like snapshot and native Antigravity CLI v2.1 data",
     "Eight least-privilege subagent roles (scout, bounded-analyst, bounded-worker, operator, analyst, implementer, reviewer, critical)",
     "Acceptance-first delegation principles with faithful upstream v0.8.0 prose inheritance (never compress profiles/*.md into terse tables that drop acceptance checks or boundary sentences): primary ownership, outcome-owner revisions, reassess on scope change, role-vs-model decoupling, single-writer isolation, independent blind review, evidence-based acceptance",
+    "Upstream v0.8.1 proof-effort refinement: use lower reasoning effort for proofs, derivations, and counterexamples only when the key steps are clear (Neon/M in balance, Neon/H in quality), keeping Neon/H (balance) or primary Neon/X (quality) when a key inference or construction is missing; running a fixed checker alone is prescribed work (Helium/H)",
     "Offline reproducible stdlib benchmark evaluator (benchmarks/evaluate.py) producing exact Fraction Pareto frontiers, 0-mismatch token-to-cost checks, v0.8.0.1 selection/sensitivity tables, and native CLI cache=0/1 component checks"
   ],
   "antigravity_gemini4_divergences": [

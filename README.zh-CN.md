@@ -1,8 +1,8 @@
 # Antigravity Agent Presets（Gemini 4 / Helium）
 
-**v0.8.0.4** *（上游基线 `v0.8.0`）* · [English](README.md)
+**v0.8.1** *（上游基线 `v0.8.1`）* · [English](README.md)
 
-面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4 / Helium**（`Helium`、`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，沿用 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.8.0`）的归一化平方损失选型框架（`dQ² + w × dC²`）、按验收条件分流决策树与八角色契约。
+面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4 / Helium**（`Helium`、`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，沿用 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.8.1`）的归一化平方损失选型框架（`dQ² + w × dC²`）、按验收条件分流决策树与八角色契约。
 
 每一项选型均以 [Gemini 4 / Helium 评测依据](EVIDENCE.zh-CN.md) 与 [可复算 AA 评测数据](benchmarks/README.zh-CN.md)（`2026-12-19` 同口径快照、16 个 Gemini 变体、`AutomationBench v1.5` 300 题、10 行 `Antigravity CLI v2.1` 及 `v0.8.0.1` 平方损失复算）为实证基础。
 
@@ -62,9 +62,9 @@ Gemini Helium（`2026-12-18` 发布，API 标价与 Hydrogen 相同：`$1.50/$7.
 | `14` | 科学计算与数值验证 *（误差界或稳定性决定验收时 Balance 升 `Neon/H`）* | `implementer`、`critical` | `Neon/M` | `Neon/H` |
 | `15` | 答案固定的困难推理题 | `analyst`、`critical` | `Neon/M` | `Neon/H` |
 | `16` | CritPt 离线研究级物理题 | `critical` | `Helium/M` | `Helium/M` |
-| `17` | 系统契约、原创架构、视觉/交互方案、持续困难证明与推导 | `critical` / 主对话 | `Neon/H` | `Neon/H` *（或主对话 `Neon/X`）* |
+| `17` | 系统契约、原创架构、视觉/交互方案、证明/推导/反例 *（仅关键步骤明确时降档；仅跑既定检查器归入 `06` `Helium/H`）* | `critical` / 主对话 | `Neon/H` *（步骤明确证明：`Neon/M`）* | `Neon/H` *（缺关键推理证明：主对话 `Neon/X`）* |
 
-完整结构化路由表见 [benchmarks/routing-0.8.0.1.csv](benchmarks/routing-0.8.0.1.csv)（历史归档：[routing-0.8.0.csv](benchmarks/routing-0.8.0.csv)、[routing-0.7.3.csv](benchmarks/routing-0.7.3.csv)）。
+完整结构化路由表见 [benchmarks/routing-0.8.1.csv](benchmarks/routing-0.8.1.csv)（历史归档：[routing-0.8.0.1.csv](benchmarks/routing-0.8.0.1.csv)、[routing-0.8.0.csv](benchmarks/routing-0.8.0.csv)、[routing-0.7.3.csv](benchmarks/routing-0.7.3.csv)）。
 
 ## 8 个最小权限原生子代理角色（`agents/*.md`）
 
@@ -126,7 +126,7 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 ### 方式三：在 Antigravity 对话中粘贴提示词安装
 
 ```text
-请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.8.0.4。
+请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.8.1。
 
 写入前先向我确认缺项：
 1. 安装范围：全局插件（~/.gemini/config/plugins/antigravity-agent-presets）或当前项目（.agents/plugins/antigravity-agent-presets）。
@@ -146,6 +146,6 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 
 ## 上游同步与版本号规则
 
-本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.8.0`，本地 Antigravity 修订 **`v0.8.0.4`**）。
+本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.8.1`，本地 Antigravity 修订 **`v0.8.1`**）。
 
 - **版本号同步规则**：跟随上游同步时直接镜像上游 `X.Y.Z` 版本号；若上游版本未动而本仓单独迭代，则追加第四段小版本（如 `0.8.0.1`、`0.8.0.2`）。完整开发维护规范见 [AGENTS.md](AGENTS.md)。

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.1 — 2026-12-24
+
+- **Synced with `codex-agent-presets@v0.8.1` (`8b529be`)**: Lower reasoning effort for proofs, derivations, and counterexamples only when the key steps are clear (`Neon/M` in Balance, `Neon/H` in Quality), keeping `Neon/H` (Balance) or primary `Neon/X` (Quality) when a key inference or construction is missing; running a fixed checker alone is prescribed work (`06`, `Helium/H`).
+- **Synced plugin, routing table, UI, and docs to `v0.8.1`**: Added [benchmarks/routing-0.8.1.csv](benchmarks/routing-0.8.1.csv) (keeping `routing-0.8.0.1.csv` archived for the unchanged `2026-12-19` AA squared-loss replay) and updated profiles, `rules/AGENTS.md`, metadata, UI, and documentation while preserving exact Option B pinning and native `/swarm` primitives.
+
 ## v0.8.0.4 — 2026-12-22
 
 - **Restored full upstream `v0.8.0` prose in `profiles/quality.md`, `profiles/balance.md`, and `rules/AGENTS.md`**: Replaced terse routing tables with upstream's complete acceptance-first Delegation, Verification and review, and 4-branch Dispatch decision tree prose (preserving component-owner local fixes, separate test suites, single E2E owner, multi-file single-path traces, and objective acceptance boundaries without subjective labels), while keeping exact 6-tier Option B pinning and Antigravity-native `/swarm` primitives.
