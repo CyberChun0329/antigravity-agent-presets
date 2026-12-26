@@ -1,6 +1,6 @@
 # Antigravity Agent Presets (Gemini 4 / Helium)
 
-**v0.9.0** *(upstream `v0.9.0`)* · [简体中文](README.zh-CN.md)
+**v0.9.0.1** *(upstream `v0.9.0`)* · [简体中文](README.zh-CN.md)
 
 Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, adapting the `v0.8.0` squared-loss selection methodology, acceptance-first routing tree, `v0.9.0` multi-round collaboration rules, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.9.0`).
 
@@ -134,7 +134,7 @@ To switch between `quality` (default) and `balance`, click the toggle switch in 
 Paste this prompt into Antigravity:
 
 ```text
-Install Antigravity Agent Presets v0.9.0 from:
+Install Antigravity Agent Presets v0.9.0.1 from:
 https://github.com/CyberChun0329/antigravity-agent-presets
 
 Before writing, ask me which choices are missing:
@@ -155,6 +155,6 @@ After confirmation:
 
 ## Upstream Sync & Versioning
 
-This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.9.0`, commit `203858d`, local Antigravity revision **`v0.9.0`**).
+This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.9.0`, commit `203858d`, local Antigravity revision **`v0.9.0.1`**).
 
 - **Version rule**: Releases synchronized with upstream mirror upstream's `X.Y.Z` version; Antigravity-only revisions while upstream stays on `X.Y.Z` append a fourth segment (`X.Y.Z.1`, `X.Y.Z.2`, …). See [AGENTS.md](AGENTS.md) for maintainer guidelines.

@@ -1,5 +1,5 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: quality; version: 0.9.0; upstream: codex-agent-presets@v0.9.0 -->
+<!-- Antigravity delegation preset: quality; version: 0.9.0.1; upstream: codex-agent-presets@v0.9.0 -->
 
 # Antigravity Delegation Policy (Gemini 4 / Helium)
 

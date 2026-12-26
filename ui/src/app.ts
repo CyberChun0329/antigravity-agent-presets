@@ -445,7 +445,7 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.9.0' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.9.0.1' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;

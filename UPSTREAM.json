@@ -3,9 +3,9 @@
   "upstream_branch": "main",
   "upstream_version": "0.9.0",
   "upstream_commit_sha": "203858d91d23ac941d826bcdf5554a470c7f28f2",
-  "local_version": "0.9.0",
+  "local_version": "0.9.0.1",
   "versioning_rule": "Track upstream codex-agent-presets version X.Y.Z on every upstream sync. For Antigravity-only iterations while upstream remains on X.Y.Z, append a fourth revision segment: X.Y.Z.1, X.Y.Z.2, etc.",
-  "synced_at": "2026-12-26",
+  "synced_at": "2026-12-27",
   "shared_framework": [
     "Upstream v0.8.0 normalized squared-loss selection model (dQ^2 + w * dC^2, balance w=1.0, quality w=0.5) paired with linear cross-checks, skip_anchor endpoint leave-one-out sensitivity, guardrail risk, and per-task time review",
     "Two focused Gemini 4 / Helium profiles (balance / quality) using the 6-tier Option B worker pool derived from the 2026-12-19 AA like-for-like snapshot and native Antigravity CLI v2.1 data",

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.0.1 — 2026-12-27
+
+- **Fixed Windows one-click tarball updates** (`[WinError 5]` / `[WinError 32]` on watched/open directories) by replacing whole-directory `rename` swaps with transactional in-place file sync (byte-identical skip, Windows lock retries, read-only attribute handling, NTFS junction refusal, `msvcrt` cross-process locking, full rollback, and safe temp-dir cleanup).
+- **Verified on native Windows NTFS + Python `3.15.2`** with live Antigravity watchers and synced plugin/UI version metadata to `v0.9.0.1` (upstream policy and [benchmarks/routing-0.8.1.csv](benchmarks/routing-0.8.1.csv) unchanged at `v0.9.0` / `v0.8.1`).
+
 ## v0.9.0 — 2026-12-26
 
 - **Synced with `codex-agent-presets@v0.9.0` (`203858d`)**: Added the `## Working together` section and updated `## Delegation` and `## Verification and review` across `profiles/quality.md`, `profiles/balance.md`, and `rules/AGENTS.md` (ready-start work, early provisional input sharing, native peer messaging without scope expansion, parallel follow-ups and resumable owners, shared-state checks counting as writes with stop/settle/readback handoff, single integration-owner whole-result checks, and cross-channel blind-reviewer isolation), preserving the full `v0.8.1` Decision tree, exact Option B pinning, and native `/swarm` primitives.
