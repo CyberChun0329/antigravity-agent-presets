@@ -36,8 +36,8 @@ except ImportError:
 
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
-DEFAULT_PLUGIN_VERSION = "0.8.1"
-DEFAULT_UPSTREAM_VERSION = "0.8.1"
+DEFAULT_PLUGIN_VERSION = "0.9.0"
+DEFAULT_UPSTREAM_VERSION = "0.9.0"
 PLUGIN_REPO = "CyberChun0329/antigravity-agent-presets"
 DEFAULT_UPSTREAM_REPO = "CyberChun0329/codex-agent-presets"
 ALLOWED_ARCHIVE_HOSTS = frozenset(

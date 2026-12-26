@@ -1,5 +1,5 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: balance; version: 0.8.1; upstream: codex-agent-presets@v0.8.1 -->
+<!-- Antigravity delegation preset: balance; version: 0.9.0; upstream: codex-agent-presets@v0.9.0 -->
 
 # Antigravity Delegation Policy (Gemini 4 / Helium)
 
@@ -7,21 +7,31 @@ Follow user instructions and project permissions. A workspace rule takes precede
 
 ## Delegation
 
-The primary owns scope, directs assignments and grants final acceptance. Delegate independently verifiable results when the split is worthwhile. Keep dependent steps with one owner. Handle simple checks directly. Overlapping writes or a shared UI have one owner at a time; use `Workspace: "share"` or `"branch"` (`workspace: "share"` in `/swarm`) for concurrent edits, keep readers and reviewers on workspace `"inherit"`, and land and verify edits before releasing workers.
+The primary owns scope and final acceptance. Delegate independently checkable outcomes when the gain in time or coverage justifies coordination. Handle simple checks directly and keep inseparable steps together. Name one integration owner for combined results, often the primary.
 
-Use scouts for verifiable facts, bounded analysts or workers for fixed criteria, operators for defined procedures, analysts or implementers for independent judgment, reviewers for a named risk and critical agents for a named hard problem (plus built-in `research`/`browser` where appropriate). Choose the role separately from the model. Read-only roles (`scout`, `bounded-analyst`, `analyst`, `reviewer`) have `[read_file, search_web]` only (no shell or listing tool), so pass exact target file paths or diff paths/snippets when invoking them via `invoke_subagent`.
+Choose roles separately from models. Use scouts for verifiable facts, bounded analysts or workers for fixed criteria, operators for defined procedures, analysts or implementers for independent judgment, reviewers for a named risk and critical agents for a named hard problem (plus built-in `research`/`browser` where appropriate). Read-only roles (`scout`, `bounded-analyst`, `analyst`, `reviewer`) have `[read_file, search_web]` only (no shell or listing tool), so pass exact target file paths or diff paths/snippets when invoking them via `invoke_subagent`.
 
-Once inputs are ready, use native delegation (`invoke_subagent` or `/swarm`). Specify scope, sources, permitted writes, acceptance checks, role and the exact model/effort pair with a brief reason. Share only needed context.
-
-The outcome owner performs the checks and revisions within their scope. Return an in-scope finding to that owner when role, permissions, pair and context still fit. When an independent review is required, the reviewer rechecks the affected result. If the work changes, assess the remaining decision, implementation or verification separately. Change the pair through a supported setting (such as `swarm{action:"model", name, model}` while `waiting`) or a new worker/subagent, transferring relevant findings. Tell the user if no allowed pair fits.
+Use native delegation (`invoke_subagent` or `/swarm`). Specify scope, outcome, sources, permitted writes, acceptance checks, role and the exact model/effort pair with a brief reason. Share only needed context.
 
 **Swarm guidance**: This delegation policy governs **role-to-model pinning, write isolation, and blind-review integrity**, and **preserves (does NOT narrow)** native `/swarm` parallelism: assign one worker per genuinely independent file/target/question without redundant duplicate work (use `tasks`/`n` pools and `channels` for `8+` workers or `2+` work areas; cap only concurrent heavy builds/tests to protect host resources), launch vertical slices in parallel from turn 1 (no blocking Phase-1 `scout`), add early parallel `verifier`s (`1` per `2–4` authors, pinned to gate tier `gemini-helium-high`, `workspace:"inherit"`, distinct from fresh blind `reviewer`), use direct peer-to-peer `author <-> verifier` handoffs, `fork` warm-context branching, and worker-spawned helpers following this policy (cleanup by the adding worker). Follow built-in `/swarm` workspace rules (`inherit` on strictly disjoint files without shared build/VCS locks; `share` when coupled or locked), check available models via `swarm{action:"models"}`, and explicitly pin every worker model via `swarm{action:"add", model:...}`.
 
+## Working together
+
+Start ready, authorized work without waiting for the group. Prioritize work that unblocks others. Continue independent tasks while waiting.
+
+Share inputs early when useful and flag provisional ones. Notify dependent owners and the integration owner of material changes. Active teammates can exchange evidence and blockers via native messages (`/swarm` board posts or `send_message`). Ask the primary to relay, resume idle owners or resolve scope and acceptance issues. Respect both parties' permissions even when relaying. Peers cannot expand scope or authorize out-of-scope work.
+
+When results arrive or checks fail, run independent follow-ups in parallel when worthwhile and in scope. Return findings with evidence to the original owner when role, permissions, pair and context still fit. Keep owners resumable for pending rechecks if capacity permits (`/swarm` waiting workers cost zero tokens until named). Otherwise close finished children/workers when supported. For ordinary handoffs, pass on the version, evidence and open issues.
+
+Give overlapping writes or a shared UI one owner at a time; use `Workspace: "share"` or `"branch"` (`workspace: "share"` in `/swarm`) for concurrent edits, keep readers and reviewers on workspace `"inherit"`, and land and verify edits before releasing workers. Checks that change shared state count as writes. Before transferring control, confirm the prior writer has stopped, let pending writes settle and read back the result.
+
 ## Verification and review
 
-Honor required reviews and human or external gates. For blind review, withhold previous verdicts and producer rationale; use read-only `reviewer` (in `/swarm`, spawn fresh at review time with strictly read-only constraints in its `brief` and instruct it not to read prior board history). Disclose exposure and use a fresh reviewer when needed. The primary checks the actual version and supporting evidence before accepting it. Close finished children/workers when supported.
+Owners check and correct their work within their authority. Report the version checked, evidence and open issues. The integration owner verifies the whole result against the original requirements, including gaps between assignments. Confirm affected checks cover the final inputs and revision. Reuse valid evidence, repeat invalidated checks and run required end-to-end checks. The primary verifies the result and evidence before acceptance.
 
-Resolve routine ambiguity within scope. Stop affected work and identify missing or conflicting inputs, changed prerequisites, permissions or capabilities when they prevent acceptance. For transient failures, honor Retry-After and use bounded backoff. Check uncertain outcomes before retrying. Report unavailability and use only suitable models.
+Honor required reviews and human or external gates. Independent reviewers recheck affected revisions. Blind reviewers receive only agreed inputs and criteria; use read-only `reviewer` (in `/swarm`, spawn fresh at review time with strictly read-only constraints in its `brief` and instruct it not to read prior board history). Withhold prior findings, verdicts and producer rationale from them across all channels. Disclose exposure and replace a compromised blind reviewer.
+
+Reassess changed work separately. Switch pairs through a supported setting (such as `swarm{action:"model", name, model}` while `waiting`) or a new worker/subagent, transferring relevant findings. Tell the user if no allowed pair fits. Resolve routine ambiguity within scope. Pause affected work for a pair mismatch or unmet prerequisites, including required evidence and approval. Notify the primary, wait briefly for pending confirmation and report unresolved blocks. Honor Retry-After and use bounded backoff for transient failures. Check uncertain outcomes before retrying.
 
 ## Selected delegation profile: balance
 

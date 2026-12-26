@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.0 — 2026-12-26
+
+- **Synced with `codex-agent-presets@v0.9.0` (`203858d`)**: Added the `## Working together` section and updated `## Delegation` and `## Verification and review` across `profiles/quality.md`, `profiles/balance.md`, and `rules/AGENTS.md` (ready-start work, early provisional input sharing, native peer messaging without scope expansion, parallel follow-ups and resumable owners, shared-state checks counting as writes with stop/settle/readback handoff, single integration-owner whole-result checks, and cross-channel blind-reviewer isolation), preserving the full `v0.8.1` Decision tree, exact Option B pinning, and native `/swarm` primitives.
+- **Synced plugin metadata, UI, and docs to `v0.9.0`**: Updated `plugin.json`, `UPSTREAM.json`, `AGENTS.md`, `README.md`, `README.zh-CN.md` (adding `How agents work together` / `子代理如何协作`), and version defaults in `bin/` and `ui/` while keeping [benchmarks/routing-0.8.1.csv](benchmarks/routing-0.8.1.csv) unchanged.
+
 ## v0.8.1 — 2026-12-24
 
 - **Synced with `codex-agent-presets@v0.8.1` (`8b529be`)**: Lower reasoning effort for proofs, derivations, and counterexamples only when the key steps are clear (`Neon/M` in Balance, `Neon/H` in Quality), keeping `Neon/H` (Balance) or primary `Neon/X` (Quality) when a key inference or construction is missing; running a fixed checker alone is prescribed work (`06`, `Helium/H`).

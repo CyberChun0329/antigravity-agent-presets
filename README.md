@@ -1,8 +1,8 @@
 # Antigravity Agent Presets (Gemini 4 / Helium)
 
-**v0.8.1** *(upstream `v0.8.1`)* · [简体中文](README.zh-CN.md)
+**v0.9.0** *(upstream `v0.9.0`)* · [简体中文](README.zh-CN.md)
 
-Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, adapting the `v0.8.0` squared-loss selection methodology, acceptance-first routing tree, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.8.1`).
+Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, adapting the `v0.8.0` squared-loss selection methodology, acceptance-first routing tree, `v0.9.0` multi-round collaboration rules, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.9.0`).
 
 See the [Gemini 4 / Helium benchmark evidence](EVIDENCE.md) and [offline AA benchmark suite](benchmarks/README.md) (refreshed `2026-12-19` like-for-like snapshot across 16 Gemini variants, `AutomationBench v1.5` 300 tasks, `10`-row `Antigravity CLI v2.1`, and `v0.8.0.1` `dQ² + w × dC²` replay) behind every routing choice.
 
@@ -39,6 +39,12 @@ Both `/swarm` and `invoke_subagent` pin the exact 6 Option B model/effort tiers 
 
 - **`/swarm` mode**: Built-in `/swarm` leaves `model` unset (inheriting the coordinator). This plugin checks `swarm{action:"models"}` and pins every worker via `swarm{action:"add", model:"<slug>"}`, adding shared-board parallelism (independent-target granularity without duplicate work, early parallel `verifier`s, peer-to-peer handoffs, `fork`, worker-spawned helpers, `tasks`/`n` pools, and `channels`).
 - **`invoke_subagent` mode**: Pin the exact display-name string above on the 8 least-privilege native subagents (`agents/*.md`, with tool-level read-only enforcement for `scout`, `bounded-analyst`, `analyst`, and `reviewer`). Never leave `Model` unset or rely on untiered generic aliases.
+
+## How agents work together
+
+Work can start as soon as its inputs are ready without waiting for the whole group. When results arrive or a check fails, independent follow-ups run in parallel and findings return to the original owner when role, permissions, pair, and context still fit (keeping `/swarm` owners resumable at zero idle token cost). For example, one agent can reproduce a bug on the failing revision while another prepares a fix in a separate `Workspace: "share"` / `"branch"` copy. Overlapping writes, a shared UI, and checks that change shared state have one owner at a time, and control transfers only after the prior writer stops, pending writes settle, and the result is read back.
+
+Active teammates can exchange findings and blockers via `/swarm` board posts or `send_message` within their permissions (peers cannot expand scope or authorize out-of-scope work). When a source changes, affected work is checked again — for example, a revised dataset may change both a chart and the conclusion drawn from it. One integration owner checks the combined result against the original request, including gaps between assignments; the primary gives final approval. Blind reviewers stay isolated across all channels and receive only the agreed inputs and criteria.
 
 ## Task Routing Summary (17-Row Option B)
 
@@ -128,7 +134,7 @@ To switch between `quality` (default) and `balance`, click the toggle switch in 
 Paste this prompt into Antigravity:
 
 ```text
-Install Antigravity Agent Presets v0.8.1 from:
+Install Antigravity Agent Presets v0.9.0 from:
 https://github.com/CyberChun0329/antigravity-agent-presets
 
 Before writing, ask me which choices are missing:
@@ -149,6 +155,6 @@ After confirmation:
 
 ## Upstream Sync & Versioning
 
-This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.8.1`, local Antigravity revision **`v0.8.1`**).
+This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.9.0`, commit `203858d`, local Antigravity revision **`v0.9.0`**).
 
 - **Version rule**: Releases synchronized with upstream mirror upstream's `X.Y.Z` version; Antigravity-only revisions while upstream stays on `X.Y.Z` append a fourth segment (`X.Y.Z.1`, `X.Y.Z.2`, …). See [AGENTS.md](AGENTS.md) for maintainer guidelines.
