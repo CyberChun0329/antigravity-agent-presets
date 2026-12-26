@@ -8,6 +8,7 @@ import concurrent.futures
 import contextlib
 import csv
 import datetime as dt
+import errno
 import hashlib
 import io
 import json
@@ -33,6 +34,21 @@ try:
     import fcntl as _fcntl
 except ImportError:
     _fcntl = None  # type: ignore[assignment]
+
+try:
+    import msvcrt as _msvcrt
+except ImportError:
+    _msvcrt = None  # type: ignore[assignment]
+
+_RETRY_DELAYS = (0.05, 0.1, 0.2, 0.4, 0.8)
+_LOCK_TIMEOUT_SEC = 30.0
+_LOCK_POLL_SEC = 0.05
+_LINK_REPARSE_TAGS = frozenset(
+    {
+        getattr(stat, "IO_REPARSE_TAG_SYMLINK", 0xA000000C),
+        getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", 0xA0000003),
+    }
+)
 
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
@@ -143,25 +159,266 @@ def _lock_path_for_root(root: Path) -> Path:
     return Path(tempfile.gettempdir()) / f"antigravity-agent-presets-{digest}.lock"
 
 
+def _is_link_or_junction(path: Path) -> bool:
+    """Return True for symlinks and Windows NTFS junctions (including broken ones)."""
+    try:
+        if path.is_symlink():
+            return True
+        isjunction = getattr(os.path, "isjunction", None)
+        if isjunction is not None and isjunction(path):
+            return True
+        if os.name == "nt":
+            st = os.lstat(path)
+            return getattr(st, "st_reparse_tag", 0) in _LINK_REPARSE_TAGS
+        return False
+    except OSError:
+        return False
+
+
+def _path_identity(path: Path) -> tuple[int, int] | None:
+    """Return (st_dev, st_ino) via lstat, or None if unavailable or st_ino is 0."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return None
+    return (st.st_dev, st.st_ino) if st.st_ino != 0 else None
+
+
+def _clear_readonly(path: Path) -> None:
+    """Best-effort clear read-only bit without following symlinks/junctions or dropping dir exec bit."""
+    if _is_link_or_junction(path):
+        return
+    try:
+        st = os.lstat(path)
+        if stat.S_ISLNK(st.st_mode):
+            return
+        if os.name == "nt" and getattr(st, "st_reparse_tag", 0) in _LINK_REPARSE_TAGS:
+            return
+        mode = stat.S_IMODE(st.st_mode) | stat.S_IWRITE | stat.S_IREAD
+        if stat.S_ISDIR(st.st_mode):
+            mode |= stat.S_IEXEC
+        os.chmod(path, mode)
+    except OSError:
+        pass
+
+
+def _is_retryable_fs_error(exc: OSError) -> bool:
+    return isinstance(exc, PermissionError) or getattr(exc, "winerror", None) in (5, 32, 33, 145)
+
+
+def _unlink_safe(path: Path) -> None:
+    for attempt in range(len(_RETRY_DELAYS) + 1):
+        try:
+            path.unlink(missing_ok=True)
+            return
+        except OSError as exc:
+            if not _is_retryable_fs_error(exc) or attempt >= len(_RETRY_DELAYS):
+                raise
+            _clear_readonly(path)
+            time.sleep(_RETRY_DELAYS[attempt])
+
+
+def _rmtree_safe(path: Path, ignore_errors: bool = False) -> None:
+    if _is_link_or_junction(path):
+        if path.is_symlink():
+            try:
+                _unlink_safe(path)
+            except OSError:
+                if not ignore_errors:
+                    raise
+            return
+        for attempt in range(len(_RETRY_DELAYS) + 1):
+            try:
+                os.rmdir(path)
+                return
+            except FileNotFoundError:
+                return
+            except OSError as exc:
+                if _is_retryable_fs_error(exc) and attempt < len(_RETRY_DELAYS):
+                    time.sleep(_RETRY_DELAYS[attempt])
+                    continue
+                if ignore_errors:
+                    return
+                raise
+    if not path.exists():
+        return
+    if not path.is_dir():
+        if ignore_errors:
+            return
+        raise NotADirectoryError(errno.ENOTDIR, os.strerror(errno.ENOTDIR), str(path))
+
+    def _remove_with_retry(func: Any, target: Path, allow_retry: bool) -> None:
+        try:
+            func(target)
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            if _is_retryable_fs_error(exc):
+                _clear_readonly(target)
+                try:
+                    func(target)
+                    return
+                except FileNotFoundError:
+                    return
+                except OSError as retry_exc:
+                    if _is_retryable_fs_error(retry_exc) and allow_retry:
+                        raise
+                    if ignore_errors:
+                        return
+                    raise
+            if ignore_errors:
+                return
+            raise
+
+    for attempt in range(len(_RETRY_DELAYS) + 1):
+        if not path.exists() and not _is_link_or_junction(path):
+            return
+        allow_retry = attempt < len(_RETRY_DELAYS)
+        try:
+            if os.name == "nt" or sys.version_info < (3, 12):
+                dirs_to_remove: list[Path] = []
+                junctions_to_remove: list[Path] = []
+
+                def _on_walk_error(exc: OSError) -> None:
+                    if _is_retryable_fs_error(exc) and allow_retry:
+                        raise exc
+                    if not ignore_errors:
+                        raise exc
+
+                for dirpath, dirnames, filenames in os.walk(
+                    path, topdown=True, followlinks=False, onerror=_on_walk_error
+                ):
+                    cur_dir = Path(dirpath)
+                    dirs_to_remove.append(cur_dir)
+                    kept_dirs: list[str] = []
+                    for dname in dirnames:
+                        sub = cur_dir / dname
+                        if _is_link_or_junction(sub):
+                            if sub.is_symlink():
+                                _remove_with_retry(os.unlink, sub, allow_retry)
+                            else:
+                                junctions_to_remove.append(sub)
+                        else:
+                            kept_dirs.append(dname)
+                    dirnames[:] = kept_dirs
+                    for fname in filenames:
+                        sub = cur_dir / fname
+                        if _is_link_or_junction(sub) and not sub.is_symlink():
+                            junctions_to_remove.append(sub)
+                        else:
+                            _remove_with_retry(os.unlink, sub, allow_retry)
+                for jdir in junctions_to_remove:
+                    try:
+                        os.rmdir(jdir)
+                    except FileNotFoundError:
+                        pass
+                    except OSError as exc:
+                        if _is_retryable_fs_error(exc) and allow_retry:
+                            raise
+                        if not ignore_errors:
+                            raise
+                for d in reversed(dirs_to_remove):
+                    _remove_with_retry(os.rmdir, d, allow_retry)
+                return
+
+            def _handle_exc(func: Any, target: str, exc: BaseException) -> None:
+                if isinstance(exc, FileNotFoundError):
+                    return
+                if isinstance(exc, OSError) and _is_retryable_fs_error(exc):
+                    _clear_readonly(Path(target))
+                    if func in (os.unlink, os.rmdir, os.remove):
+                        try:
+                            func(target)
+                            return
+                        except FileNotFoundError:
+                            return
+                        except OSError as retry_exc:
+                            if _is_retryable_fs_error(retry_exc) and allow_retry:
+                                raise
+                            if ignore_errors:
+                                return
+                            raise
+                    if allow_retry:
+                        raise exc
+                if ignore_errors:
+                    return
+                raise exc
+
+            shutil.rmtree(path, onexc=_handle_exc)
+            return
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            if _is_retryable_fs_error(exc) and allow_retry:
+                time.sleep(_RETRY_DELAYS[attempt])
+                continue
+            if ignore_errors:
+                return
+            raise
+
+
+def _has_pycache_part(rel_path: Path) -> bool:
+    return any(p.lower() == "__pycache__" for p in rel_path.parts)
+
+
+def _is_ignored_runtime_path(rel_path: Path) -> bool:
+    if _has_pycache_part(rel_path):
+        return True
+    name_lower = rel_path.name.lower()
+    return name_lower in (".ds_store", "thumbs.db") or name_lower.endswith((".pyc", ".pyo"))
+
+
 @contextlib.contextmanager
 def _mutation_lock(root: Path) -> Iterator[None]:
-    """Serialize rules/update mutations across threads and POSIX processes."""
+    """Serialize rules/update mutations across threads and processes."""
     lock_path = _lock_path_for_root(root)
     with _MUTATION_THREAD_LOCK:
-        if _fcntl is None:
+        if _fcntl is None and _msvcrt is None:
             yield
             return
         lock_path.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+        flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_BINARY", 0)
+        fd = os.open(str(lock_path), flags, 0o600)
         try:
-            _fcntl.flock(fd, _fcntl.LOCK_EX)
-            try:
-                yield
-            finally:
+            if _fcntl is not None:
+                _fcntl.flock(fd, _fcntl.LOCK_EX)
                 try:
-                    _fcntl.flock(fd, _fcntl.LOCK_UN)
-                except OSError:
-                    pass
+                    yield
+                finally:
+                    try:
+                        _fcntl.flock(fd, _fcntl.LOCK_UN)
+                    except OSError:
+                        pass
+            else:
+                assert _msvcrt is not None
+                deadline = time.monotonic() + _LOCK_TIMEOUT_SEC
+                locked = False
+                while not locked:
+                    if os.fstat(fd).st_size == 0:
+                        os.lseek(fd, 0, os.SEEK_SET)
+                        try:
+                            os.write(fd, b"\0")
+                        except OSError as exc:
+                            if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK) and not _is_retryable_fs_error(exc):
+                                raise
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    try:
+                        _msvcrt.locking(fd, _msvcrt.LK_NBLCK, 1)
+                        locked = True
+                    except OSError as exc:
+                        if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK) and not _is_retryable_fs_error(exc):
+                            raise
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError(f"Timed out acquiring mutation lock: {lock_path}") from exc
+                        time.sleep(_LOCK_POLL_SEC)
+                try:
+                    yield
+                finally:
+                    try:
+                        os.lseek(fd, 0, os.SEEK_SET)
+                        _msvcrt.locking(fd, _msvcrt.LK_UNLCK, 1)
+                    except OSError:
+                        pass
         finally:
             os.close(fd)
 
@@ -169,22 +426,33 @@ def _mutation_lock(root: Path) -> Iterator[None]:
 def _atomic_write_bytes(dst: Path, data: bytes) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     mode = 0o644
-    try:
-        st = dst.stat()
-        if stat.S_ISREG(st.st_mode):
-            existing_mode = stat.S_IMODE(st.st_mode)
-            mode = 0o644 if existing_mode == 0o600 else existing_mode
-    except OSError:
-        mode = 0o644
+    if os.name != "nt":
+        try:
+            st = dst.stat()
+            if stat.S_ISREG(st.st_mode):
+                existing_mode = stat.S_IMODE(st.st_mode)
+                mode = 0o644 if existing_mode == 0o600 else (existing_mode | stat.S_IWUSR)
+        except OSError:
+            mode = 0o644
     fd, tmp_name = tempfile.mkstemp(prefix=f".{dst.name}.", suffix=".tmp", dir=str(dst.parent))
     try:
         with os.fdopen(fd, "wb") as tmp_file:
             tmp_file.write(data)
             tmp_file.flush()
             os.fsync(tmp_file.fileno())
-        os.chmod(tmp_name, mode)
-        os.replace(tmp_name, dst)
+        if os.name != "nt":
+            os.chmod(tmp_name, mode)
+        for attempt in range(len(_RETRY_DELAYS) + 1):
+            try:
+                os.replace(tmp_name, dst)
+                break
+            except OSError as exc:
+                if not _is_retryable_fs_error(exc) or attempt >= len(_RETRY_DELAYS):
+                    raise
+                _clear_readonly(dst)
+                time.sleep(_RETRY_DELAYS[attempt])
     except Exception:
+        _clear_readonly(Path(tmp_name))
         try:
             os.unlink(tmp_name)
         except OSError:
@@ -685,8 +953,9 @@ def _apply_tarball_update(
         user_agent=user_agent,
         allow_file_uri=bool(tarball_url_override),
     )
-    with tempfile.TemporaryDirectory(prefix="agp-update-") as tmp:
-        stage = _safe_extract_tarball(tar_bytes, Path(tmp))
+    tmp_dir = Path(tempfile.mkdtemp(prefix="agp-update-"))
+    try:
+        stage = _safe_extract_tarball(tar_bytes, tmp_dir)
         # Validate release bundle integrity before touching installed files.
         required_files = [
             stage / "plugin.json",
@@ -726,74 +995,186 @@ def _apply_tarball_update(
         if not isinstance(new_mcp, dict) or not isinstance(new_mcp.get("mcpServers"), dict):
             raise RuntimeError("Invalid mcp_config.json in release archive.")
 
-        # Transactional multi-dir and multi-file swap with rollback on any error.
-        swapped_dirs: list[tuple[Path, Path | None]] = []
+        # Transactional in-place file sync with rollback on any error.
+        # Avoids directory renames (dst_dir.rename), which fail with WinError 5
+        # on Windows when any process holds a handle inside the directory.
         file_backups: list[tuple[Path, bytes | None]] = []
-        staged_new_dirs: list[Path] = []
+        created_dirs: list[Path] = []
         try:
             for rel_dir in MANAGED_DIRS:
+                for suffix in (".old", ".new"):
+                    leftover = root / f".{rel_dir}{suffix}"
+                    if _is_link_or_junction(leftover):
+                        raise RuntimeError(
+                            f"Refusing to remove symlink or junction path: {leftover.relative_to(root)}"
+                        )
+                    if leftover.exists():
+                        _rmtree_safe(leftover, ignore_errors=True)
                 src_dir = stage / rel_dir
                 if not src_dir.is_dir():
                     continue
                 dst_dir = root / rel_dir
-                backup_dir = root / f".{rel_dir}.old"
-                new_dir = root / f".{rel_dir}.new"
-                if new_dir.exists():
-                    shutil.rmtree(new_dir)
-                if backup_dir.exists():
-                    shutil.rmtree(backup_dir)
-                staged_new_dirs.append(new_dir)
-                shutil.copytree(src_dir, new_dir)
-                old_backup: Path | None = None
-                if dst_dir.exists():
-                    dst_dir.rename(backup_dir)
-                    old_backup = backup_dir
-                swapped_dirs.append((dst_dir, old_backup))
-                new_dir.rename(dst_dir)
-                staged_new_dirs.remove(new_dir)
+                if _is_link_or_junction(dst_dir) or (dst_dir.exists() and not dst_dir.is_dir()):
+                    raise RuntimeError(
+                        f"Refusing to update symlink, junction, or non-directory path: {dst_dir.relative_to(root)}"
+                    )
+                if not dst_dir.exists():
+                    dst_dir.mkdir(parents=True, exist_ok=True)
+                    created_dirs.append(dst_dir)
+
+                src_rel_files: set[Path] = set()
+                src_rel_dirs: set[Path] = set()
+                synced_file_inodes: set[tuple[int, int]] = set()
+                synced_dir_inodes: set[tuple[int, int]] = set()
+                dst_dir_id = _path_identity(dst_dir)
+                if dst_dir_id is not None:
+                    synced_dir_inodes.add(dst_dir_id)
+
+                for entry in sorted(src_dir.rglob("*")):
+                    rel_path = entry.relative_to(src_dir)
+                    if entry.is_dir():
+                        src_rel_dirs.add(rel_path)
+                        dst_sub = dst_dir / rel_path
+                        if not _is_link_or_junction(dst_sub):
+                            sub_id = _path_identity(dst_sub)
+                            if sub_id is not None:
+                                synced_dir_inodes.add(sub_id)
+                        continue
+                    if not entry.is_file():
+                        continue
+                    src_rel_files.add(rel_path)
+                    for rel_parent in rel_path.parents:
+                        if rel_parent != Path("."):
+                            src_rel_dirs.add(rel_parent)
+
+                    rel_parents: list[Path] = []
+                    cur = dst_dir
+                    for part in rel_path.parts[:-1]:
+                        cur = cur / part
+                        if _is_link_or_junction(cur) or (cur.exists() and not cur.is_dir()):
+                            raise RuntimeError(
+                                f"Refusing to traverse symlink, junction, or non-directory path: {cur.relative_to(root)}"
+                            )
+                        cur_id = _path_identity(cur)
+                        if cur_id is not None:
+                            synced_dir_inodes.add(cur_id)
+                        rel_parents.append(cur)
+
+                    dst_file = dst_dir / rel_path
+                    if _is_link_or_junction(dst_file) or (dst_file.exists() and not dst_file.is_file()):
+                        raise RuntimeError(
+                            f"Refusing to update symlink, junction, or non-file path: {dst_file.relative_to(root)}"
+                        )
+
+                    src_bytes = entry.read_bytes()
+                    prev = dst_file.read_bytes() if dst_file.is_file() else None
+                    if prev == src_bytes:
+                        dst_file_id = _path_identity(dst_file)
+                        if dst_file_id is not None:
+                            synced_file_inodes.add(dst_file_id)
+                        continue
+
+                    file_backups.append((dst_file, prev))
+                    for parent_dir in rel_parents:
+                        if not parent_dir.exists():
+                            parent_dir.mkdir(exist_ok=True)
+                            created_dirs.append(parent_dir)
+                        parent_id = _path_identity(parent_dir)
+                        if parent_id is not None:
+                            synced_dir_inodes.add(parent_id)
+                    _atomic_write_bytes(dst_file, src_bytes)
+                    dst_file_id = _path_identity(dst_file)
+                    if dst_file_id is not None:
+                        synced_file_inodes.add(dst_file_id)
+
+                candidate_stale_dirs: list[Path] = []
+                for dirpath, dirnames, filenames in os.walk(
+                    dst_dir, topdown=True, followlinks=False
+                ):
+                    cur_dir = Path(dirpath)
+                    rel_cur_dir = cur_dir.relative_to(dst_dir)
+                    if _is_link_or_junction(cur_dir) or _has_pycache_part(rel_cur_dir):
+                        dirnames[:] = []
+                        continue
+                    kept_dirnames: list[str] = []
+                    for dname in sorted(dirnames):
+                        sub_dir = cur_dir / dname
+                        rel_sub = sub_dir.relative_to(dst_dir)
+                        if _is_link_or_junction(sub_dir) or _has_pycache_part(rel_sub):
+                            continue
+                        kept_dirnames.append(dname)
+                        if rel_sub not in src_rel_dirs:
+                            sub_id = _path_identity(sub_dir)
+                            if sub_id is None or sub_id not in synced_dir_inodes:
+                                candidate_stale_dirs.append(sub_dir)
+                    dirnames[:] = kept_dirnames
+                    for fname in sorted(filenames):
+                        old_file = cur_dir / fname
+                        if _is_link_or_junction(old_file) or not old_file.is_file():
+                            continue
+                        rel_file = old_file.relative_to(dst_dir)
+                        if _is_ignored_runtime_path(rel_file) or rel_file in src_rel_files:
+                            continue
+                        old_id = _path_identity(old_file)
+                        if old_id is not None and old_id in synced_file_inodes:
+                            continue
+                        file_backups.append((old_file, old_file.read_bytes()))
+                        _unlink_safe(old_file)
+
+                for sub_dir in sorted(
+                    candidate_stale_dirs, key=lambda p: len(p.parts), reverse=True
+                ):
+                    try:
+                        sub_dir.rmdir()
+                    except OSError:
+                        pass
 
             for rel_file in (*MANAGED_FILES, "plugin.json"):
                 src_file = stage / rel_file
                 if not src_file.is_file():
                     continue
                 dst_file = root / rel_file
+                if _is_link_or_junction(dst_file) or (dst_file.exists() and not dst_file.is_file()):
+                    raise RuntimeError(
+                        f"Refusing to update symlink, junction, or non-file path: {dst_file.relative_to(root)}"
+                    )
+                src_bytes = src_file.read_bytes()
                 prev = dst_file.read_bytes() if dst_file.is_file() else None
+                if prev == src_bytes:
+                    continue
                 file_backups.append((dst_file, prev))
-                _atomic_write_bytes(dst_file, src_file.read_bytes())
+                _atomic_write_bytes(dst_file, src_bytes)
 
             server_script = root / "bin" / "presets-mcp-server.py"
-            if server_script.is_file():
+            if os.name != "nt" and server_script.is_file():
                 server_script.chmod(0o755)
             _restore_preserved_profile(root, saved_profile, saved_auto_swarm, saved_rules_bytes)
         except Exception:
             for dst_file, prev in reversed(file_backups):
                 try:
                     if prev is None:
-                        dst_file.unlink(missing_ok=True)
-                    else:
+                        if dst_file.exists() or _is_link_or_junction(dst_file):
+                            _unlink_safe(dst_file)
+                    elif not dst_file.is_file() or dst_file.read_bytes() != prev:
+                        dst_file.parent.mkdir(parents=True, exist_ok=True)
                         _atomic_write_bytes(dst_file, prev)
                 except OSError:
                     pass
-            for dst_dir, old_backup in reversed(swapped_dirs):
+            for created_dir in reversed(created_dirs):
                 try:
-                    if dst_dir.exists():
-                        shutil.rmtree(dst_dir)
-                    if old_backup and old_backup.exists():
-                        old_backup.rename(dst_dir)
+                    created_dir.rmdir()
                 except OSError:
                     pass
-            for tmp_dir in staged_new_dirs:
-                shutil.rmtree(tmp_dir, ignore_errors=True)
             if saved_rules_bytes is not None:
+                rules_path = root / "rules" / "AGENTS.md"
                 try:
-                    _atomic_write_bytes(root / "rules" / "AGENTS.md", saved_rules_bytes)
+                    if not rules_path.is_file() or rules_path.read_bytes() != saved_rules_bytes:
+                        _atomic_write_bytes(rules_path, saved_rules_bytes)
                 except OSError:
                     pass
             raise
-        else:
-            for _, old_backup in swapped_dirs:
-                if old_backup and old_backup.exists():
-                    shutil.rmtree(old_backup, ignore_errors=True)
+    finally:
+        _rmtree_safe(tmp_dir, ignore_errors=True)
 
 
 def apply_plugin_update(root: Path) -> dict[str, Any]:
