@@ -52,8 +52,8 @@ _LINK_REPARSE_TAGS = frozenset(
 
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
-DEFAULT_PLUGIN_VERSION = "0.9.0.1"
-DEFAULT_UPSTREAM_VERSION = "0.9.0"
+DEFAULT_PLUGIN_VERSION = "0.10.0"
+DEFAULT_UPSTREAM_VERSION = "0.10.0"
 PLUGIN_REPO = "CyberChun0329/antigravity-agent-presets"
 DEFAULT_UPSTREAM_REPO = "CyberChun0329/codex-agent-presets"
 ALLOWED_ARCHIVE_HOSTS = frozenset(
@@ -82,7 +82,7 @@ FALLBACK_AUTO_SWARM_BLOCK = """<!-- antigravity-auto-swarm:start -->
 ## Auto-Swarm Mode (Enabled)
 
 - **Auto-start `/swarm` for heavy multi-stream collaboration**: When no swarm is active and the user did not ask to skip swarm, automatically read the `auto-swarm` skill and start a swarm via the `swarm` tool (applying the active profile's exact Gemini worker pinning above) for tasks that justify swarm startup overhead — **3+ independent parallel workstreams/modules**, **5+ independent targets/files** batched via `tasks`, **large cross-module refactors or repo-wide multi-angle audits** needing early parallel `verifier`s (`author <-> verifier` peer handoffs), `fork`, `channels`, or `/goal` long-running runs — **before** editing files or starting a long inline investigation (at most 1–2 quick read-only lookups to orient).
-- **Prefer exact `invoke_subagent` or direct chat for lighter work**: Handle pure Q&A, 1–2 step lookups, and small 1–2 file edits directly; use standard `invoke_subagent` (with exact Option B model pinning and tool-level read-only `scout`/`reviewer` roles, zero swarm startup tax) for single-module work, routine 3–5 file edits, 1–2 parallel slices, or a simple author + blind reviewer handoff. Also skip swarm when missing requirements need user clarification first.
+- **Prefer exact `invoke_subagent` or direct chat for lighter work**: Handle pure Q&A, 1–2 step lookups, and small 1–2 file edits directly; use standard `invoke_subagent` (with exact `v0.10.0` Gemini model pinning and tool-level read-only `scout`/`reviewer` roles, zero swarm startup tax) for single-module work, routine 3–5 file edits, 1–2 parallel slices, or a simple author + blind reviewer handoff. Also skip swarm when missing requirements need user clarification first.
 <!-- antigravity-auto-swarm:end -->"""
 
 _AUTO_SWARM_RE = re.compile(
@@ -111,17 +111,27 @@ BENCHMARK_PANELS = [
     ("hle-diamond", "HLE Diamond"),
     ("omniscience", "AA-Omniscience"),
     ("aa-briefcase", "AA-Briefcase"),
+    ("critpt-v2", "CritPt v2"),
+    ("frontierphysics", "FrontierPhysics"),
+    ("mka", "MKA"),
+    ("harvey-lab-aa", "Harvey LAB-AA"),
+    ("aa-3d", "AA-3D"),
+    ("aa-inboxbench", "AA-InboxBench"),
 ]
 KEY_PAIRS = [
+    "Helium/low",
     "Helium/medium",
     "Helium/high",
     "Helium/xhigh",
+    "Hydrogen/low",
     "Hydrogen/medium",
     "Hydrogen/high",
     "Hydrogen/xhigh",
+    "Neon/low",
     "Neon/medium",
     "Neon/high",
     "Neon/xhigh",
+    "Carbon/low",
     "Carbon/medium",
     "Carbon/high",
 ]
@@ -1331,6 +1341,8 @@ def load_routing(
                     "invoke_subagent": row.get("invoke_subagent") or row.get("invoke_subagent_collapse", ""),
                     "benchmark": row.get("benchmark", ""),
                     "qualification": row.get("qualification", ""),
+                    "parent": row.get("parent", ""),
+                    "conditional": str(row.get("conditional", "")).lower() == "true",
                 }
             )
     return rows
@@ -1385,7 +1397,7 @@ def load_antigravity_cli_panel(root: Path) -> dict[str, Any] | None:
     }
 
 
-def _load_v080_picks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> dict[str, dict[str, str]]:
+def _load_v080_picks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> dict[str, dict[str, Any]]:
     results_dir = root / "benchmarks" / "results"
     sorted_sens = sorted(
         results_dir.glob("sensitivity-v*.csv"),
@@ -1400,12 +1412,13 @@ def _load_v080_picks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> dict[
             [
                 results_dir / f"sensitivity-v{version}.csv",
                 *sorted_sens,
+                results_dir / "sensitivity-v0.10.0.csv",
                 results_dir / "sensitivity-v0.8.0.csv",
             ]
         )
     )
     sens_path = next((p for p in candidates if p.is_file()), None)
-    picks: dict[str, dict[str, str]] = {}
+    picks: dict[str, dict[str, Any]] = {}
     if sens_path is None:
         return picks
     with sens_path.open("r", encoding="utf-8", newline="") as f:
@@ -1414,8 +1427,26 @@ def _load_v080_picks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> dict[
             tier = row.get("tier", "")
             pick = row.get("pick", "")
             if panel and tier in ("balance", "quality") and pick:
-                picks.setdefault(panel, {})[tier] = pick
+                entry = picks.setdefault(panel, {})
+                entry[tier] = pick
+                if row.get("mode"):
+                    entry["mode"] = row["mode"]
+                if row.get("weight"):
+                    entry[f"{tier}Weight"] = row["weight"]
+                if row.get("alternatives"):
+                    entry[f"{tier}Alternatives"] = row["alternatives"]
+                if row.get("worker_pool_pick"):
+                    entry[f"{tier}WorkerPick"] = row["worker_pool_pick"]
     return picks
+
+
+def _pick_payload(info: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any]]:
+    compat: dict[str, str] = {}
+    if "balance" in info:
+        compat["balance"] = str(info["balance"])
+    if "quality" in info:
+        compat["quality"] = str(info["quality"])
+    return compat, dict(info)
 
 
 def _load_automation_violations(root: Path) -> dict[str, int]:
@@ -1437,11 +1468,13 @@ def _load_automation_violations(root: Path) -> dict[str, int]:
 
 def load_benchmarks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> list[dict[str, Any]]:
     panels: list[dict[str, Any]] = []
-    v080_picks = _load_v080_picks(root, version)
+    sens_picks = _load_v080_picks(root, version)
     cli_panel = load_antigravity_cli_panel(root)
     if cli_panel:
-        if "CLI:Index" in v080_picks:
-            cli_panel["v080"] = v080_picks["CLI:Index"]
+        if "CLI:Index" in sens_picks:
+            compat, full = _pick_payload(sens_picks["CLI:Index"])
+            cli_panel["v080"] = compat
+            cli_panel["v010"] = full
         panels.append(cli_panel)
 
     comp_path = root / "benchmarks" / "results" / "comparisons.csv"
@@ -1503,8 +1536,10 @@ def load_benchmarks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> list[d
             "unit": info["unit"],
             "points": points,
         }
-        if slug in v080_picks:
-            panel_obj["v080"] = v080_picks[slug]
+        if slug in sens_picks:
+            compat, full = _pick_payload(sens_picks[slug])
+            panel_obj["v080"] = compat
+            panel_obj["v010"] = full
         panels.append(panel_obj)
     return panels
 
@@ -1580,10 +1615,10 @@ def get_tools_list() -> list[dict[str, Any]]:
             "title": "Gemini 4 Presets",
             "description": (
                 "Open the interactive Gemini 4 & Helium Presets panel to switch between Quality "
-                "and Balance profiles (Option B 6-tier pool: Helium/M,H,X + Hydrogen/H + Neon/M,H), "
-                "toggle Auto-Swarm Mode, inspect the live decision tree, 17-row routing matrix, "
-                "8 least-privilege roles, AA Pareto benchmarks (score, cost, time & violations), "
-                "and check/apply updates."
+                "and Balance profiles (v0.10.0 10-tier pool: Helium/L,M,H,X + Hydrogen/L,H + "
+                "Neon/L,M,H,X), toggle Auto-Swarm Mode, inspect the live 38-case decision tree, "
+                "39-row routing matrix, 8 least-privilege roles, AA IIA + C/p benchmarks "
+                "(score, cost, time & violations), and check/apply updates."
             ),
             "inputSchema": {
                 "type": "object",

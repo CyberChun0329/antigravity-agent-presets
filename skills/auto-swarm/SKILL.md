@@ -33,7 +33,7 @@ Choose the lightest execution surface that fits the task's parallelism and coord
   - **3+ independent parallel workstreams/modules**.
   - **5+ independent targets/files** batched via `tasks`.
   - **Large cross-module refactors, repo-wide multi-angle audits, or `/goal` long-running runs** that benefit from early parallel `verifier`s (`author <-> verifier` peer handoffs), `fork` warm-context branching, worker-spawned helpers, `channels`, stall `monitor`, or mid-run quota model switching.
-- **Use exact `invoke_subagent` instead of `/swarm`**: single-module features or fixes, routine **3–5 file** edits, **1–2 parallel slices**, or a simple **`author + independent blind reviewer`** handoff. Use the exact 6-tier Option B `Model` display names from your active Delegation Policy rules (`rules/AGENTS.md`) — zero swarm startup tax, with tool-level hard read-only enforcement on `scout`, `bounded-analyst`, `analyst`, and `reviewer`.
+- **Use exact `invoke_subagent` instead of `/swarm`**: single-module features or fixes, routine **3–5 file** edits, **1–2 parallel slices**, or a simple **`author + independent blind reviewer`** handoff. Use the exact 10-pair `v0.10.0` Gemini `Model` display names from your active Delegation Policy rules (`rules/AGENTS.md`) — zero swarm startup tax, with tool-level hard read-only enforcement on `scout`, `bounded-analyst`, `analyst`, and `reviewer`.
 - **Stay direct in primary chat**: pure Q&A, explanation, or brainstorming; 1–2 step read-only lookups; small, self-contained **1–2 file** edits; ambiguous requirements needing user clarification first; or when the user explicitly asks not to use swarm (e.g., "direct", "no swarm", "不用 swarm") or Auto-Swarm Mode is disabled (no `Auto-Swarm Mode (Enabled)` block in `rules/AGENTS.md`).
 
 ## 2. Launch Sequence (Turn 1)
@@ -45,12 +45,13 @@ Choose the lightest execution surface that fits the task's parallelism and coord
 4. Check available models via `swarm{action:"models"}` and **explicitly pin
    every worker's `model`** per the active `quality` or `balance` Dispatch
    decision tree in your active Delegation Policy rules (`rules/AGENTS.md`):
-   - Allowed worker pool (Option B, 6 tiers): `gemini-helium-medium`,
-     `gemini-helium-high`, `gemini-helium-xhigh`, `gemini-4-hydrogen-high`,
-     `gemini-4-neon-medium`, `gemini-4-neon-high`.
-   - Never assign `minimal`, `low`, `gemini-4-hydrogen-medium`,
-     `gemini-4-hydrogen-xhigh`, `gemini-4-neon-xhigh`, or `carbon` to swarm
-     workers (unless the user explicitly requests otherwise).
+   - Allowed worker pool (`v0.10.0`, 10 adopted pairs): `gemini-helium-low`,
+     `gemini-helium-medium`, `gemini-helium-high`, `gemini-helium-xhigh`,
+     `gemini-4-hydrogen-low`, `gemini-4-hydrogen-high`, `gemini-4-neon-low`,
+     `gemini-4-neon-medium`, `gemini-4-neon-high`, `gemini-4-neon-xhigh`.
+   - Never assign `minimal`, `gemini-4-hydrogen-medium`,
+     `gemini-4-hydrogen-xhigh`, or `carbon` to swarm workers (unless the user
+     explicitly requests otherwise).
 5. **Size to true independent granularity & launch Turn 1 in parallel** (no
    blocking Phase-1 `scout`):
    - **One worker per genuinely independent file, target, or question**: split
@@ -130,7 +131,7 @@ Choose the lightest execution surface that fits the task's parallelism and coord
   worker whose history matters) so the new worker inherits warm context. Tell
   workers on heavy slices they may `swarm{action:"add"}` helpers for genuinely
   independent sub-tasks or parallel checks — pinning every helper's `model` per
-  the active profile's Option B table, having helpers report back to the adding
+  the active profile's `v0.10.0` Gemini pool table, having helpers report back to the adding
   worker (not `@coordinator`), and killing/cleaning up their own helpers when
   done while integrating results upward.
 - **Stay Coordinator ("Do not be the bottleneck")**: Technical work (code,

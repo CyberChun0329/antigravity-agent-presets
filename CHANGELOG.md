@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.0 — 2026-12-27
+
+- **Synced with `codex-agent-presets@v0.10.0` (`4ffd8b2`)**: Expanded `profiles/quality.md`, `profiles/balance.md`, and `rules/AGENTS.md` to all **38 upstream decision-tree cases** (adding `09p`, `31h`, `38/38e/38v`, `57t`, `64/64a`, `71/73`, etc.), record-splitting coverage and cross-deliverable consistency in `## Working together`, and risk-based blind-review selection in `## Verification and review`, while preserving Antigravity-native `/swarm` primitives and the Windows `v0.9.0.1` transactional updater.
+- **Refreshed 2026-12-27 benchmarks & IIA + `C/p` minimax-regret model**: Updated [benchmarks/evaluate.py](benchmarks/evaluate.py) to upstream's `v0.10.0` formula across all **15** selectable Gemini pairs (`246 match, 0 mismatch, 1 unknown`), added verified [benchmarks/writing-0.10.0.csv](benchmarks/writing-0.10.0.csv) and [benchmarks/routing-0.10.0.csv](benchmarks/routing-0.10.0.csv) (`00` monitor + 38 cases, `10` adopted pairs: `Helium/L·M·H·X`, `Hydrogen/L·H`, `Neon/L·M·H·X`, `0` Carbon defaults, `8` documented departures).
+- **Synced metadata, UI & docs to `v0.10.0`**: Updated `plugin.json`, `UPSTREAM.json`, `skills/auto-swarm/SKILL.md`, `profiles/auto-swarm.md`, `bin/`, `ui/` (38-case decision tree + IIA picks + refreshed charts), `README*.md`, and `EVIDENCE*.md`.
+
 ## v0.9.0.1 — 2026-12-27
 
 - **Fixed Windows one-click tarball updates** (`[WinError 5]` / `[WinError 32]` on watched/open directories) by replacing whole-directory `rename` swaps with transactional in-place file sync (byte-identical skip, Windows lock retries, read-only attribute handling, NTFS junction refusal, `msvcrt` cross-process locking, full rollback, and safe temp-dir cleanup).

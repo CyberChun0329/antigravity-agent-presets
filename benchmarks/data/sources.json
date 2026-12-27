@@ -1,121 +1,181 @@
 {
-  "capture_date": "2026-12-19",
-  "captured_at": "2026-12-18T20:33:54Z",
+  "capture_date": "2026-12-27",
+  "captured_at": "2026-12-27T08:07:08Z",
   "models_scope": [
-    "gemini-helium (minimal, low, medium, high, xhigh)",
+    "gemini-helium (minimal, low, medium, high, xhigh; Minimal excluded from Antigravity 15-pair selector)",
     "gemini-4-hydrogen (low, medium, high, xhigh)",
     "gemini-4-neon (low, medium, high, xhigh)",
     "gemini-4-carbon (low, medium, high)"
   ],
-  "prior_manifests_retained_for_capability_indexes_and_speed": {
-    "models_all": {
-      "url": "https://artificialanalysis.ai/data/8bcfe416eb9bf19e.txt",
-      "sha256": "c400de4b7ea94a53d70a048d2dd466fa06d4ee607646c58b420be0382ad8681f",
-      "manifest_key": "67deb9672f0a2e285b96564a5e7629aa4737c6af3a34ef50fea1cbfa7a69aaeb"
+  "antigravity_selectable_pairs": [
+    "Helium/low",
+    "Helium/medium",
+    "Helium/high",
+    "Helium/xhigh",
+    "Hydrogen/low",
+    "Hydrogen/medium",
+    "Hydrogen/high",
+    "Hydrogen/xhigh",
+    "Neon/low",
+    "Neon/medium",
+    "Neon/high",
+    "Neon/xhigh",
+    "Carbon/low",
+    "Carbon/medium",
+    "Carbon/high"
+  ],
+  "coding_agents_page": {
+    "url": "https://artificialanalysis.ai/agents/coding-agents/antigravity-cli",
+    "sha256": "0e36e8b5ca04b173cec78826619cb8b2e3e3f14ca15ea6742f31cc7ebfd4a7e0"
+  },
+  "model_pages_capability_indexes": {
+    "gemini-4-carbon": {
+      "url": "https://artificialanalysis.ai/models/gemini-4-carbon",
+      "sha256": "142e1b61c28d7ef73bee63f6a98beab3f135af12261dcb639395d7f2edda039e"
     },
-    "models_comparison_ii_v5": {
-      "url": "https://artificialanalysis.ai/data/36d166d239fb91a4.txt",
-      "sha256": "082185e03b3de0c3c2300a38e0f6b011b83f749dd336bf279abf24a70270cc9e",
-      "manifest_key": "3d76ebc210407d819bfa0b3ca05a08b12ceda0d5f21b5b498a141f0d52abeeb2"
+    "gemini-4-hydrogen": {
+      "url": "https://artificialanalysis.ai/models/gemini-4-hydrogen",
+      "sha256": "8c01df623dbb063a4231504e79221cd8e52b15d1e5d39546d9a7a8e83941a167"
     },
-    "capability_indexes": {
-      "url": "https://artificialanalysis.ai/data/27a632a1e7e990a8.txt",
-      "sha256": "31bec7ab804f5b952c7d89d4a9c8ce4a8fc928af732ec7d01277d193ca9bb00b",
-      "manifest_key": "b7f5da1c06ef3d195423fff759c69cdf4f8ea8bad02e0007a4937f203f8ac6c4"
+    "gemini-4-neon": {
+      "url": "https://artificialanalysis.ai/models/gemini-4-neon",
+      "sha256": "0d6ef4b0b3ccb6c9152bf39d3b635b368562702393363f6b762de47bb6454c1d"
+    },
+    "gemini-helium": {
+      "url": "https://artificialanalysis.ai/models/gemini-helium",
+      "sha256": "ba56209b33d7f969dcf4bee9cc8f3d4320c70df8f1e7f7f87e5949ec8016a305"
     }
   },
-  "coding_agents_page": {
-    "url": "https://artificialanalysis.ai/agents/coding-agents",
-    "sha256": "3f5fe84b136696b85b4077c2866b8ca67f76675a838e353ebe0c8c0fcb73c98c"
+  "writing_sources": {
+    "tonebench_google": {
+      "url": "https://benchmark.towardsai.com/compare/family-google.html",
+      "sha256": "675278add6c41492352c1ceb48aff9d4bf2012a66859f88254828773aa474a64"
+    },
+    "modeldial_writing": {
+      "url": "https://modeldial.com/en/leaderboard/writing",
+      "sha256": "2ec9fb4c2b6f56fb50d02be7d3ea2c07d7256c6105272bf543e060cd449518f7"
+    },
+    "ai_writing_benchmark": {
+      "url": "https://aiwritingbenchmark.com/leaderboard/",
+      "sha256": "04254d59183951d377ebf3c13ba9c7aad0bcb1cc5223c400b7045abc363cd4d2"
+    },
+    "newslabs": {
+      "url": "https://newslabs.io/leaderboard",
+      "sha256": "3601c2a9d7d0beb9f5ced8b66ebdaa09c7c5fe7e6a8497054c81aeff56bc7458"
+    }
   },
   "evaluation_api_endpoints": {
     "aa-3d": {
       "url": "https://artificialanalysis.ai/api/evaluations/aa-3d/models",
-      "sha256": "d59fc41ff67a2e1c11637ecfc75424a27270d247c59596fcd7708a36fcb6e768"
+      "sha256": "7a1b3dee9d209f7c72913cbd5407d743b3adf2ce5087be0234bfc0d078f11321"
     },
     "aa-briefcase": {
       "url": "https://artificialanalysis.ai/api/evaluations/aa-briefcase/models",
-      "sha256": "f6df113bf02cbc43e9cd24a6b42e1cdeab55276b9e7c1d00ec9e2c34f3933b15"
+      "sha256": "0d5e6b996124f60355980525a29dd54d1aa707d8acdc0eaa62377005570cceca"
+    },
+    "aa-calendarbench": {
+      "url": "https://artificialanalysis.ai/api/evaluations/aa-calendarbench/models",
+      "sha256": "7af396b7a56692912aeb4f6a5869956caabbdeda688861117da1e3ac00b8fcda"
+    },
+    "aa-inboxbench": {
+      "url": "https://artificialanalysis.ai/api/evaluations/aa-inboxbench/models",
+      "sha256": "1d62a993752c439c17e61fa8ad017a023b86973cce25e52a81c4ef16991e80d3"
+    },
+    "aa-personalitybench": {
+      "url": "https://artificialanalysis.ai/api/evaluations/aa-personalitybench/models",
+      "sha256": "9c1bf6bd1982b8403050f0f0e55ea18e8280dc8464ccd861b1989ba56061d9a7"
     },
     "artificial-analysis-intelligence-index": {
       "url": "https://artificialanalysis.ai/api/evaluations/artificial-analysis-intelligence-index/models",
-      "sha256": "0d2b934659ab643cdf7f2bd37006e25660fdbc7cfe9e7cf71ad1d0cf15e6078f"
+      "sha256": "117f4006dc29ddaa0801103dc7039bee370528e196c65004c482e75e45946180"
+    },
+    "atlas-finance-aa": {
+      "url": "https://artificialanalysis.ai/api/evaluations/atlas-finance-aa/models",
+      "sha256": "de321044add1f3ad0703a6b8ebbcf20f148587bf935e09ca4401f3d6b681535b"
     },
     "automationbench-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/automationbench-aa/models",
-      "sha256": "9e99878e24c6ebc5852cbbd0c04e8ffa33dab60e15c1c8cfea8280455010c964"
+      "sha256": "0fc97c72785d80f1ad8d39866a589fd2c9d3e994c2c7470ff26820d32ad8105e"
     },
     "critpt-v2": {
       "url": "https://artificialanalysis.ai/api/evaluations/critpt-v2/models",
-      "sha256": "5508a42b780b2bde188a224c31772a9578bd4cb84ce19ba0f35cb80d6da27a87"
+      "sha256": "f85f90cecea4f3b47b5ec6e8833f68c39534d339bffdb73e2ed9b4758c77478a"
     },
     "critpt-v2-hard": {
       "url": "https://artificialanalysis.ai/api/evaluations/critpt-v2-hard/models",
-      "sha256": "fceca3457c7d9ca7b3f9df9d2c5c7ceff9ea1bc07d2265b12f6919c1e6c67f38"
+      "sha256": "2c88c1713aa1a26e27ea5c5262cfc531197428746f5a64688e93c6b44488ad54"
+    },
+    "deeprsi": {
+      "url": "https://artificialanalysis.ai/api/evaluations/deeprsi/models",
+      "sha256": "d445158fa5fb5d53f377a2eb038f989a3a978b642e12792d307961dee15fb9b9"
     },
     "frontiercode-2-0": {
       "url": "https://artificialanalysis.ai/api/evaluations/frontiercode-2-0/models",
-      "sha256": "ddaa6c1ab22a1e78e7e6c38972f0354a82b237e1470493ec475d4c1a1f2d123c"
+      "sha256": "08653de39e0862b31303aaf3a17133a4054907d45824312e0acdecd235581beb"
     },
     "frontierphysics": {
       "url": "https://artificialanalysis.ai/api/evaluations/frontierphysics/models",
-      "sha256": "73a63e8600f0623aeea45385b38c16afe837338856d59be4f3beaf569fd345f6"
+      "sha256": "a42f82fa2df1a9a65271fdb4cd6cd21a40a4e4e3c637587afce1049354bbf29a"
     },
     "gdp-pdf": {
       "url": "https://artificialanalysis.ai/api/evaluations/gdp-pdf/models",
-      "sha256": "339ab173cf090b5e5d627caabc0ad561e6952f0075624aa2dc150dd018219045"
+      "sha256": "000aace38869e47810b50f73e06596c7923005b32a47588110a6d064b6e526dc"
     },
     "gdpval-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/gdpval-aa/models",
-      "sha256": "0bf52c89b4b908762ef06a4e9715bb3f21556a29f554a11bc846abcf96faa276"
+      "sha256": "47689b5c220581bc257568af35c7b45a2dd8a18e142404a77d25bdb6ce4fcbb4"
     },
     "harvey-lab-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/harvey-lab-aa/models",
-      "sha256": "0c22cb4a68aadf2c433883d7958c0788cc5316c9c5dea937df61027c1256cba1"
+      "sha256": "b689eb7db8dc98e5da78625af2cfa8ffbad4b2f9a546829d3aa03bb3f6c17db5"
     },
     "healthbench": {
       "url": "https://artificialanalysis.ai/api/evaluations/healthbench/models",
-      "sha256": "c21a3c70c9d15236807ee9a0cfa99212bc53747828aa81c878a5bc45d1ad81e3"
+      "sha256": "5ca836c45a4c06909a192479c5bcaa927d62fc82e3e133ef52fc4a1fbd1c333f"
     },
     "healthbench-professional": {
       "url": "https://artificialanalysis.ai/api/evaluations/healthbench-professional/models",
-      "sha256": "7d6ccce160652af63848c3fb19456619e2a2994afe7d263437ea1159c7dd50e1"
+      "sha256": "32049f2b7340559d9e2686d443e64e2c9498fab567ad1e2c68f18d5254085776"
     },
     "hle-diamond": {
       "url": "https://artificialanalysis.ai/api/evaluations/hle-diamond/models",
-      "sha256": "fb9ba4b733d653b4d97a16ecf9af295f0315b3bfd5a3f89bc2d5b3ded7f59c68"
+      "sha256": "9598f16ca073b6ca5fb644ad06ef548d06ec3d0d7c8653d9f3a43c56a7039cd9"
     },
     "mka": {
       "url": "https://artificialanalysis.ai/api/evaluations/mka/models",
-      "sha256": "800289c0d94b7de45b98455765aa588fabc46d9a87c503b9bd21814a709b1d12"
+      "sha256": "9d1bb9449770a88a6ff9dd9959789ec17190c45bbeeff628c8fd5f37b873b07f"
     },
     "mlcr-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/mlcr-aa/models",
-      "sha256": "8b4f930a6d884c9453c3a1b32146c9b5c95064913420808cbfc4e439a1ab4895"
+      "sha256": "633ec9e19db6de8ef848420d39e953897e7aa2dcaed945d2bdc2f59cbd28682b"
     },
     "mmmu-pro": {
       "url": "https://artificialanalysis.ai/api/evaluations/mmmu-pro/models",
-      "sha256": "7c4c6b899acc878a07630d2449bf97a1ef13e886beb12f63ca90067d434506f0"
+      "sha256": "580fdf739ee74b3f9cdd439ac1fa2e76b64dd029f501ca953dd0bb175f27c68d"
     },
     "omniscience": {
       "url": "https://artificialanalysis.ai/api/evaluations/omniscience/models",
-      "sha256": "d8480a732a03e21887ea2152a9ba35c3f592ef935e79593f9169e924b26dcea8"
+      "sha256": "885394df0d144bfb213ba5cc4a4dd42a1219c67cb31b4e1f448c3a8d9e077734"
     },
     "terminal-bench-science": {
       "url": "https://artificialanalysis.ai/api/evaluations/terminal-bench-science/models",
-      "sha256": "1816cc92dfafe3b61c83131b81d1d799cadf9bca3f1fdae6986313c0aa0b7ca9"
+      "sha256": "8f7a4fa09401fa62f5ad3f6105af355375882fa7e640f645e0f8088e82c5a88b"
     },
     "terminalbench-4-0": {
       "url": "https://artificialanalysis.ai/api/evaluations/terminalbench-4-0/models",
-      "sha256": "d7a3069eb2760e057c9b8f3fa39d81111669b2dbd5e0f319bd2770618a6304f5"
+      "sha256": "c9a9072e2efd193c06e12a1c51f46732fefc2bc72b5c90fb41c9cd757165de56"
     },
     "terminalbench-4-1": {
       "url": "https://artificialanalysis.ai/api/evaluations/terminalbench-4-1/models",
-      "sha256": "d48585fbfd47abce94a39728af3fa6114b5d68f6bd22da206d7283d7cc0036bd"
+      "sha256": "c1094931096a9e7514ba56628ea21146df003e6707d851f4cb3835c231f2e35e"
+    },
+    "tinkerbench-aa": {
+      "url": "https://artificialanalysis.ai/api/evaluations/tinkerbench-aa/models",
+      "sha256": "74769890fe6863f526945ef18939cec4da79629e5433c9b40f8d304da08534e2"
     },
     "vials-aa": {
       "url": "https://artificialanalysis.ai/api/evaluations/vials-aa/models",
-      "sha256": "f4722d7c3366623c9b684d80deb19e30126640c141896db4f2a6aeb9fa13ea07"
+      "sha256": "71cff51fcb81bf5b88d2de168c8e43ffbef6f1e283983b83f08d0a485d4c12ec"
     }
   },
   "nominal_task_counts": {
@@ -127,13 +187,11 @@
     "gdp-pdf": 100,
     "mlcr-aa": 60,
     "aa-briefcase": 91,
-    "briefcase-rubric": 91,
     "omniscience": 3000,
-    "omniscience-accuracy": 3000,
     "hle-diamond": 1000,
     "critpt-v2": 70,
     "critpt-v2-hard": 40,
-    "frontierphysics": null,
+    "frontierphysics": 54,
     "healthbench": 5000,
     "healthbench-professional": null,
     "mka": 200,
@@ -141,16 +199,31 @@
     "harvey-lab-aa": 120,
     "mmmu-pro": 1730,
     "vials-aa": 161,
-    "gdpval-aa": 220
+    "gdpval-aa": 220,
+    "aa-inboxbench": null,
+    "aa-calendarbench": null,
+    "deeprsi": null,
+    "tinkerbench-aa": null,
+    "atlas-finance-aa": null
+  },
+  "capability_index_cost_denominators": {
+    "aa-briefcase": 91,
+    "omniscience": 3000,
+    "hle-diamond": 1000,
+    "automationbench-aa": 100,
+    "gdp-pdf": 100,
+    "mlcr-aa": 60,
+    "frontierphysics": 54,
+    "terminal-bench-science": 70,
+    "terminalbench-4-1": 66,
+    "frontiercode-2-0": 132
   },
   "cost_formula": "eval_cost_total = (non_cache_input_tokens * price_input + cache_read_tokens * price_cache_hit + cache_write_tokens * price_cache_write + (answer_tokens + reasoning_tokens) * price_output) / 1,000,000; usd_per_task = eval_cost_total / task_count (when nominal task_count is verified).",
   "caveats": [
-    "Snapshot reflects Artificial Analysis public data captured on 2026-12-19 across all 16 Gemini variants (5 Helium + 4 Hydrogen + 4 Neon + 3 Carbon) under AA Intelligence Index v5.1.",
-    "AutomationBench updated on AA from v1 (657 tasks) to v1.5 (observedTaskCount = 300 tasks) with strictScore = null across all 16 variants; separate automation-strict rows are dropped and automationbench-aa is recorded cleanly on the 300-task denominator.",
-    "gdp-pdf scores were refreshed across all families in AA's 2026-12-19 snapshot; all comparisons are strictly like-for-like within this snapshot.",
-    "Gemini Helium is not yet published on mlcr-aa, terminalbench-4-0, healthbench, healthbench-professional, aa-3d, harvey-lab-aa, mmmu-pro, vials-aa, or gdpval-aa (and only Helium/xhigh is published on mka); missing rows are omitted rather than zero-filled.",
-    "aa-capability-indexes.csv preserves the 2026-12-10 11-variant Gemini 4 capability index snapshot (66 rows) because AA's public evaluation JSON endpoints do not yet publish weighted USD/task breakdowns for Helium capability indexes.",
-    "AA Coding Agent Index v2.1 now includes all 10 native antigravity-cli rows: Gemini 4 Neon (High, Xhigh), Hydrogen (High, Xhigh), Carbon (High), Argon (High), and Gemini Helium (Low, Medium, High, Xhigh), including per-component inputTokens and outputTokens.",
-    "On mlcr-aa, Carbon/low has no evalCost published on AA (status: cost_unknown). FrontierPhysics and HealthBench Professional preserve exact AA evalCost.total while leaving usd_per_task blank until AA publishes an explicit single-number denominator."
+    "Snapshot reflects Artificial Analysis & public writing data captured on 2026-12-27 across all 16 Gemini variants (5 Helium + 4 Hydrogen + 4 Neon + 3 Carbon; 15 Antigravity-selectable excluding Helium/minimal) under AA Intelligence Index v5.1.",
+    "MLCR-AA now includes Gemini Helium (Xhigh) at 35.56% (accuracy 51.40%, completeness 64.80%, $0.197/task), and Vials-AA now includes Hydrogen/xhigh and Neon/xhigh; Helium/minimal-high remain unpublished on MLCR-AA and Healthcare & Medical Index.",
+    "AA Capability Indexes (92 scored rows, 91 priced rows across 6 domains) use exact 2026-12-27 scores from AA /models/* RSC pages and AA's exact weighted USD/task formula (verified to 8.88e-16 across 112 upstream Codex rows and 4.44e-16 across all 18 flagship Gemini index rows). Carbon/low Healthcare cost is blank because AA publishes no evalCost for Carbon/low on mlcr-aa.",
+    "AA Coding Agent Index v2.1 refreshed to live 2026-12-27 /agents/coding-agents/antigravity-cli across all 10 native rows (Neon/X updated to 58.81%/$9.96, Helium/X to 50.12%/$1.72, Helium/H to 46.88%/$1.27).",
+    "Writing observations (writing-0.10.0.csv) record real verified 2026-12-27 public measurements from ToneBench (Google family), ModelDial (Chinese), AI Writing Benchmark, NewsLabs, AA PersonalityBench, AA HealthBench Professional, and AA-Briefcase docx/xlsx allocated USD/task; unavailable cells remain blank."
   ]
 }

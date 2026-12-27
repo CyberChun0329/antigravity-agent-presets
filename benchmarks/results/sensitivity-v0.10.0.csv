@@ -1,0 +1,103 @@
+tier,weight,panel,mode,n,pick,single,worker_pool_pick,alternatives
+balance,0.05,artificial-analysis-intelligence-index,single,15,Neon/H,Neon/H,Neon/H,Neon/H | Neon/M
+balance,0.05,Industry,single,15,unresolved,unresolved,unresolved,Helium/X | unresolved
+balance,0.05,IDX:Finance,single,15,Helium/M,Helium/M,Helium/M,Helium/L | Helium/M | Helium/X
+balance,0.05,IDX:Strategy,single,15,Helium/X,Helium/X,Helium/X,Helium/M | Helium/X
+balance,0.05,IDX:Legal,single,15,Neon/L,Neon/L,Neon/L,Helium/M | Neon/L | Neon/M
+balance,0.05,IDX:Healthcare,single,11,Helium/X,Helium/X,Helium/X,Helium/X | Neon/L
+balance,0.05,IDX:Engineering,single,15,Neon/H,Neon/H,Neon/H,Neon/H | Neon/M
+balance,0.05,IDX:Economics,single,15,Helium/M,Helium/M,Helium/M,Helium/L | Helium/M | Neon/M
+balance,0.05,frontiercode-2-0,single,15,Hydrogen/M,Hydrogen/M,Neon/H,Hydrogen/M | Neon/H
+balance,0.05,terminalbench-4-1,pass,15,Helium/X,Helium/X,Helium/X,Helium/H | Helium/X | Neon/H
+balance,0.05,terminalbench-4-0,pass,11,Neon/X,Neon/H,Neon/X,Neon/H | Neon/X
+balance,0.05,terminal-bench-science,pass,15,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,automationbench-aa,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,gdp-pdf,pass,15,Hydrogen/M,Hydrogen/M,Neon/L,Hydrogen/M | Neon/L
+balance,0.05,mlcr-aa,pass,11,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,aa-briefcase,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,briefcase-analytical,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,briefcase-presentation,single,15,Helium/X,Helium/X,Helium/X,Helium/M | Helium/X
+balance,0.05,briefcase-rubric,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,briefcase-docx,single,15,Helium/M,Helium/M,Helium/M,Helium/M | Helium/X
+balance,0.05,briefcase-xlsx,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,omniscience,single,15,Carbon/L,Carbon/L,Helium/L,Carbon/L
+balance,0.05,omniscience-accuracy,single,15,Helium/L,Helium/L,Helium/L,Carbon/L | Helium/L
+balance,0.05,hle-diamond,pass,15,Neon/M,Neon/M,Neon/M,Neon/L | Neon/M
+balance,0.05,critpt-v2,pass,15,Helium/L,Helium/L,Helium/L,Helium/L
+balance,0.05,critpt-v2-hard,pass,15,Helium/L,Helium/L,Helium/L,Helium/L | Helium/M
+balance,0.05,frontierphysics,pass,15,Helium/X,Helium/X,Helium/X,Helium/L | Helium/X | Neon/X
+balance,0.05,harvey-lab-aa,single,2,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,aa-3d,single,3,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,mka,single,6,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,vials-aa,pass,3,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,healthbench,single,8,Hydrogen/L,Hydrogen/L,Hydrogen/L,Hydrogen/L
+balance,0.05,healthbench-professional,single,8,Hydrogen/H,Hydrogen/H,Hydrogen/H,Hydrogen/H
+balance,0.05,aa-inboxbench,single,6,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,aa-calendarbench,single,4,Hydrogen/H,Hydrogen/H,Hydrogen/H,Hydrogen/H
+balance,0.05,deeprsi,single,2,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,tinkerbench-aa,single,2,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,atlas-finance-aa,single,2,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,ToneBench-Elo,single,9,Hydrogen/L,Hydrogen/L,Hydrogen/L,Hydrogen/L
+balance,0.05,ToneBench-Score,single,9,Hydrogen/L,Hydrogen/L,Hydrogen/L,Hydrogen/L
+balance,0.05,NewsLabs,single,2,Neon/L,Neon/L,Neon/L,Neon/L
+balance,0.05,CLI:Index,single,9,Helium/X,Helium/X,Helium/X,Helium/X | Neon/H
+balance,0.05,CLI:FC,single,9,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,CLI:FC@cache=1,single,9,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,CLI:FC@cache=0,single,9,Helium/X,Helium/X,Helium/X,Helium/X
+balance,0.05,CLI:QA,pass,9,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,CLI:QA@cache=1,pass,9,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,CLI:QA@cache=0,pass,9,Neon/X,Neon/X,Neon/X,Neon/X
+balance,0.05,CLI:TB,pass,9,Helium/H,Helium/H,Helium/H,Helium/H | Neon/H
+balance,0.05,CLI:TB@cache=1,pass,9,Helium/H,Helium/H,Helium/H,Helium/H | Neon/H
+balance,0.05,CLI:TB@cache=0,pass,9,Helium/H,Helium/H,Helium/H,Helium/H | Neon/H
+quality,0.025,artificial-analysis-intelligence-index,single,15,Neon/H,Neon/H,Neon/H,Neon/H | Neon/X
+quality,0.025,Industry,single,15,Neon/X,Neon/X,Neon/X,Helium/X | Neon/X
+quality,0.025,IDX:Finance,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,IDX:Strategy,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,IDX:Legal,single,15,Neon/H,Neon/H,Neon/H,Neon/H
+quality,0.025,IDX:Healthcare,single,11,Helium/X,Helium/X,Helium/X,Helium/X | Neon/X
+quality,0.025,IDX:Engineering,single,15,Neon/X,Neon/X,Neon/X,Neon/H | Neon/X
+quality,0.025,IDX:Economics,single,15,Helium/X,Helium/X,Helium/X,Helium/X | Neon/X
+quality,0.025,frontiercode-2-0,single,15,Neon/H,Neon/H,Neon/H,Neon/H
+quality,0.025,terminalbench-4-1,pass,15,Carbon/H,Carbon/H,Neon/X,Carbon/H | Neon/X
+quality,0.025,terminalbench-4-0,pass,11,Carbon/H,Carbon/H,Neon/X,Carbon/H | Neon/X
+quality,0.025,terminal-bench-science,pass,15,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,automationbench-aa,single,15,Neon/X,Neon/X,Neon/X,Neon/H | Neon/X
+quality,0.025,gdp-pdf,pass,15,Neon/L,Neon/L,Neon/L,Neon/L
+quality,0.025,mlcr-aa,pass,11,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,aa-briefcase,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,briefcase-analytical,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,briefcase-presentation,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,briefcase-rubric,single,15,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,briefcase-docx,single,15,Carbon/H,Carbon/H,Neon/H,Carbon/H
+quality,0.025,briefcase-xlsx,single,15,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,omniscience,single,15,Carbon/L,Carbon/L,Neon/L,Carbon/L | Neon/L
+quality,0.025,omniscience-accuracy,single,15,Neon/L,Neon/L,Neon/L,Helium/L | Neon/L
+quality,0.025,hle-diamond,pass,15,Neon/H,Neon/H,Neon/H,Neon/H | Neon/X
+quality,0.025,critpt-v2,pass,15,Helium/M,Helium/M,Helium/M,Helium/L | Helium/M
+quality,0.025,critpt-v2-hard,pass,15,Helium/M,Helium/M,Helium/M,Carbon/M | Helium/M
+quality,0.025,frontierphysics,pass,15,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,harvey-lab-aa,single,2,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,aa-3d,single,3,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,mka,single,6,Helium/X,Helium/X,Helium/X,Helium/X | Neon/X
+quality,0.025,vials-aa,pass,3,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,healthbench,single,8,Hydrogen/M,Hydrogen/M,Hydrogen/L,Hydrogen/L | Hydrogen/M
+quality,0.025,healthbench-professional,single,8,Neon/M,Neon/M,Neon/M,Neon/M
+quality,0.025,aa-inboxbench,single,6,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,aa-calendarbench,single,4,Hydrogen/H,Hydrogen/H,Hydrogen/H,Hydrogen/H
+quality,0.025,deeprsi,single,2,Neon/X,Neon/X,Neon/X,Carbon/H | Neon/X
+quality,0.025,tinkerbench-aa,single,2,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,atlas-finance-aa,single,2,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,ToneBench-Elo,single,9,Hydrogen/L,Hydrogen/L,Hydrogen/L,Hydrogen/H | Hydrogen/L
+quality,0.025,ToneBench-Score,single,9,Hydrogen/L,Hydrogen/L,Hydrogen/L,Hydrogen/L
+quality,0.025,NewsLabs,single,2,Neon/H,Neon/H,Neon/H,Neon/H
+quality,0.025,CLI:Index,single,9,Neon/X,Neon/X,Neon/X,Neon/H | Neon/X
+quality,0.025,CLI:FC,single,9,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,CLI:FC@cache=1,single,9,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,CLI:FC@cache=0,single,9,Helium/X,Helium/X,Helium/X,Helium/X
+quality,0.025,CLI:QA,pass,9,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,CLI:QA@cache=1,pass,9,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,CLI:QA@cache=0,pass,9,Neon/X,Neon/X,Neon/X,Neon/X
+quality,0.025,CLI:TB,pass,9,Neon/H,Neon/H,Neon/H,Neon/H
+quality,0.025,CLI:TB@cache=1,pass,9,Neon/H,Neon/H,Neon/H,Neon/H
+quality,0.025,CLI:TB@cache=0,pass,9,Neon/H,Neon/H,Neon/H,Neon/H

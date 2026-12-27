@@ -1,0 +1,77 @@
+tier,id,panel,fit,signal,single,alternatives,decision,default
+balance,01,artificial-analysis-intelligence-index,context,Neon/H,Neon/H,Neon/H | Neon/M,retain,Neon/H
+balance,02,gdp-pdf,context,Hydrogen/M,Hydrogen/M,Hydrogen/M | Neon/L,retain,Helium/M
+balance,03,gdp-pdf,context,Hydrogen/M,Hydrogen/M,Hydrogen/M | Neon/L,retain,Helium/L
+balance,05,vials-aa,context,Neon/X,Neon/X,Neon/X,retain,Helium/H
+balance,09,omniscience,context,Carbon/L,Carbon/L,Carbon/L,retain,Neon/M
+balance,09p,Industry,review,unresolved,unresolved,Helium/X | unresolved,override,Helium/X
+balance,12,gdp-pdf,related,Hydrogen/M,Hydrogen/M,Hydrogen/M | Neon/L,override,Neon/L
+balance,13,CLI:QA@cache=1,context,Neon/X,Neon/X,Neon/X,retain,Hydrogen/H
+balance,14,mlcr-aa,review,Helium/X,Helium/X,Helium/X,adopt,Helium/X
+balance,14c,CLI:QA,direct,Neon/X,Neon/X,Neon/X,override,Neon/H
+balance,18,briefcase-rubric,context,Helium/X,Helium/X,Helium/X,retain,Hydrogen/H
+balance,30,harvey-lab-aa,review,Neon/X,Neon/X,Neon/X,adopt,Neon/X
+balance,31,hle-diamond,context,Neon/M,Neon/M,Neon/L | Neon/M,retain,Neon/M
+balance,31h,hle-diamond,related,Neon/M,Neon/M,Neon/L | Neon/M,adopt,Neon/M
+balance,33,hle-diamond,context,Neon/M,Neon/M,Neon/L | Neon/M,retain,Neon/X
+balance,35,critpt-v2,direct,Helium/L,Helium/L,Helium/L,adopt,Helium/L
+balance,37,aa-briefcase,context,Helium/X,Helium/X,Helium/X,retain,Helium/X
+balance,38,briefcase-docx,review,Helium/M,Helium/M,Helium/M | Helium/X,adopt,Helium/M
+balance,38e,briefcase-docx,context,Helium/M,Helium/M,Helium/M | Helium/X,retain,Helium/M
+balance,38v,ToneBench-Elo,related,Hydrogen/L,Hydrogen/L,Hydrogen/L,adopt,Hydrogen/L
+balance,39,CLI:FC,context,Helium/X,Helium/X,Helium/X,retain,Helium/X
+balance,44,CLI:FC,review,Helium/X,Helium/X,Helium/X,adopt,Helium/X
+balance,44m,frontiercode-2-0,context,Hydrogen/M,Hydrogen/M,Hydrogen/M | Neon/H,retain,Neon/X
+balance,71,aa-3d,context,Neon/X,Neon/X,Neon/X,retain,Neon/H
+balance,73,aa-3d,direct,Neon/X,Neon/X,Neon/X,adopt,Neon/X
+balance,48,automationbench-aa,review,Helium/X,Helium/X,Helium/X,adopt,Helium/X
+balance,56,CLI:TB,related,Helium/H,Helium/H,Helium/H | Neon/H,adopt,Helium/H
+balance,56o,mka,context,Helium/X,Helium/X,Helium/X,retain,Helium/H
+balance,52,briefcase-xlsx,context,Helium/X,Helium/X,Helium/X,retain,Helium/X
+balance,55,IDX:Engineering,context,Neon/H,Neon/H,Neon/H | Neon/M,retain,Neon/H
+balance,57,terminal-bench-science,context,Neon/X,Neon/X,Neon/X,retain,Neon/M
+balance,57t,terminal-bench-science,related,Neon/X,Neon/X,Neon/X,override,Neon/H
+balance,58,terminal-bench-science,context,Neon/X,Neon/X,Neon/X,retain,Neon/H
+balance,60,briefcase-analytical,context,Helium/X,Helium/X,Helium/X,retain,Neon/H
+balance,63,deeprsi,context,Neon/X,Neon/X,Neon/X,retain,Neon/H
+balance,64,frontierphysics,context,Helium/X,Helium/X,Helium/L | Helium/X | Neon/X,retain,Neon/H
+balance,64a,frontierphysics,context,Helium/X,Helium/X,Helium/L | Helium/X | Neon/X,retain,Neon/M
+balance,70,briefcase-presentation,context,Helium/X,Helium/X,Helium/M | Helium/X,retain,Helium/X
+quality,01,artificial-analysis-intelligence-index,context,Neon/H,Neon/H,Neon/H | Neon/X,retain,Neon/X
+quality,02,gdp-pdf,context,Neon/L,Neon/L,Neon/L,retain,Helium/H
+quality,03,gdp-pdf,context,Neon/L,Neon/L,Neon/L,retain,Helium/M
+quality,05,vials-aa,context,Neon/X,Neon/X,Neon/X,retain,Helium/H
+quality,09,omniscience,context,Carbon/L,Carbon/L,Carbon/L | Neon/L,retain,Neon/H
+quality,09p,Industry,review,Neon/X,Neon/X,Helium/X | Neon/X,override,Neon/H
+quality,12,gdp-pdf,related,Neon/L,Neon/L,Neon/L,adopt,Neon/L
+quality,13,CLI:QA@cache=1,context,Neon/X,Neon/X,Neon/X,retain,Hydrogen/H
+quality,14,mlcr-aa,review,Helium/X,Helium/X,Helium/X,adopt,Helium/X
+quality,14c,CLI:QA,direct,Neon/X,Neon/X,Neon/X,adopt,Neon/X
+quality,18,briefcase-rubric,context,Helium/X,Helium/X,Helium/X,retain,Hydrogen/H
+quality,30,harvey-lab-aa,review,Neon/X,Neon/X,Neon/X,adopt,Neon/X
+quality,31,hle-diamond,context,Neon/H,Neon/H,Neon/H | Neon/X,retain,Neon/H
+quality,31h,hle-diamond,related,Neon/H,Neon/H,Neon/H | Neon/X,adopt,Neon/H
+quality,33,hle-diamond,context,Neon/H,Neon/H,Neon/H | Neon/X,retain,Neon/X
+quality,35,critpt-v2,direct,Helium/M,Helium/M,Helium/L | Helium/M,adopt,Helium/M
+quality,37,aa-briefcase,context,Helium/X,Helium/X,Helium/X,retain,Neon/H
+quality,38,briefcase-docx,review,Carbon/H,Carbon/H,Carbon/H,override,Helium/X
+quality,38e,briefcase-docx,context,Carbon/H,Carbon/H,Carbon/H,retain,Helium/M
+quality,38v,ToneBench-Elo,related,Hydrogen/L,Hydrogen/L,Hydrogen/H | Hydrogen/L,override,Hydrogen/H
+quality,39,CLI:FC,context,Helium/X,Helium/X,Helium/X,retain,Helium/X
+quality,44,CLI:FC,review,Helium/X,Helium/X,Helium/X,override,Neon/H
+quality,44m,frontiercode-2-0,context,Neon/H,Neon/H,Neon/H,retain,Neon/X
+quality,71,aa-3d,context,Neon/X,Neon/X,Neon/X,retain,Neon/X
+quality,73,aa-3d,direct,Neon/X,Neon/X,Neon/X,adopt,Neon/X
+quality,48,automationbench-aa,review,Neon/X,Neon/X,Neon/H | Neon/X,adopt,Neon/X
+quality,56,CLI:TB,related,Neon/H,Neon/H,Neon/H,adopt,Neon/H
+quality,56o,mka,context,Helium/X,Helium/X,Helium/X | Neon/X,retain,Helium/X
+quality,52,briefcase-xlsx,context,Neon/X,Neon/X,Neon/X,retain,Helium/X
+quality,55,IDX:Engineering,context,Neon/X,Neon/X,Neon/H | Neon/X,retain,Neon/X
+quality,57,terminal-bench-science,context,Neon/X,Neon/X,Neon/X,retain,Neon/H
+quality,57t,terminal-bench-science,related,Neon/X,Neon/X,Neon/X,adopt,Neon/X
+quality,58,terminal-bench-science,context,Neon/X,Neon/X,Neon/X,retain,Neon/H
+quality,60,briefcase-analytical,context,Helium/X,Helium/X,Helium/X,retain,Neon/H
+quality,63,deeprsi,context,Neon/X,Neon/X,Carbon/H | Neon/X,retain,Neon/X
+quality,64,frontierphysics,context,Neon/X,Neon/X,Neon/X,retain,Neon/X
+quality,64a,frontierphysics,context,Neon/X,Neon/X,Neon/X,retain,Neon/H
+quality,70,briefcase-presentation,context,Helium/X,Helium/X,Helium/X,retain,Neon/H

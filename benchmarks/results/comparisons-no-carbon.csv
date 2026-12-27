@@ -1,202 +1,232 @@
 benchmark,pair,model,effort,quality,metric_kind,metric_unit,usd_per_task,eval_time_per_task_sec,observation_status,pareto_observed_set,linear_supported,v_min_exact,v_max_exact
-artificial-analysis-intelligence-index,Helium/minimal,gemini-helium,minimal,20.878648602724,composite,index points,0.14992334719473382,45.54812495340732,observed,True,True,0,1484577178137287/105762573706537500
-artificial-analysis-intelligence-index,Helium/low,gemini-helium,low,25.1091515509855,composite,index points,0.2093064343202253,63.12449516087261,observed,True,True,1484577178137287/105762573706537500,6997257147922731/148153836333094000
-artificial-analysis-intelligence-index,Helium/medium,gemini-helium,medium,39.9245351842949,composite,index points,0.9090321491124984,172.05656960192454,observed,True,True,6997257147922731/148153836333094000,12702639170287913/105833159482948000
-artificial-analysis-intelligence-index,Helium/high,gemini-helium,high,49.8110294411515,composite,index points,2.280243190094752,382.4179352171139,observed,False,False,,
-artificial-analysis-intelligence-index,Helium/xhigh,gemini-helium,xhigh,54.7610961734445,composite,index points,3.7997387860125786,661.097564436155,observed,True,False,,
-artificial-analysis-intelligence-index,Hydrogen/low,gemini-4-hydrogen,low,22.0302924315659,composite,index points,0.41049526265382497,90.38643351597447,observed,False,False,,
-artificial-analysis-intelligence-index,Hydrogen/medium,gemini-4-hydrogen,medium,35.9804283726483,composite,index points,0.9025166145486208,245.82713688876072,observed,True,False,,
-artificial-analysis-intelligence-index,Hydrogen/high,gemini-4-hydrogen,high,46.772830123134,composite,index points,2.1653767055079887,515.4929060470486,observed,True,False,,
-artificial-analysis-intelligence-index,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,49.9286098794641,composite,index points,3.606091858262653,897.9426266361281,observed,False,False,,
-artificial-analysis-intelligence-index,Neon/low,gemini-4-neon,low,38.7964784032115,composite,index points,1.0164353217586686,202.85071143348648,observed,False,False,,
-artificial-analysis-intelligence-index,Neon/medium,gemini-4-neon,medium,50.5078511325897,composite,index points,2.1792960661412897,451.1506572578496,observed,True,True,12702639170287913/105833159482948000,22093849290312403/63239952026026000
-artificial-analysis-intelligence-index,Neon/high,gemini-4-neon,high,56.8318463351923,composite,index points,4.38868099517253,821.968123874713,observed,True,True,22093849290312403/63239952026026000,3132313308837841/2272888740257100
-artificial-analysis-intelligence-index,Neon/xhigh,gemini-4-neon,xhigh,59.1047350754494,composite,index points,7.520994304010371,1288.7089044207673,observed,True,True,3132313308837841/2272888740257100,
-frontiercode-2-0,Helium/minimal,gemini-helium,minimal,0.0605651515151515,rubric_credit,fraction,0.18193855493409086,38.66201411525362,observed,True,True,0,6144577809261381/3503787878787880
-frontiercode-2-0,Helium/low,gemini-helium,low,0.0956030303030303,rubric_credit,fraction,0.24338433302670467,51.22490698394526,observed,True,True,6144577809261381/3503787878787880,71845866522670493/21963636363636370
-frontiercode-2-0,Helium/medium,gemini-helium,medium,0.237686616161616,rubric_credit,fraction,1.3194838359960235,115.81361916472744,observed,False,False,,
-frontiercode-2-0,Helium/high,gemini-helium,high,0.370557575757576,rubric_credit,fraction,2.904218450953978,257.1954226199406,observed,True,False,,
-frontiercode-2-0,Helium/xhigh,gemini-helium,xhigh,0.401617424242424,rubric_credit,fraction,3.3153771803568186,411.7637669579959,observed,True,True,4457406234363793/161744949494950,7983384353948477/155776515151515
-frontiercode-2-0,Hydrogen/low,gemini-4-hydrogen,low,0.0928621212121212,rubric_credit,fraction,0.6075033208800403,96.98017087767238,observed,False,False,,
-frontiercode-2-0,Hydrogen/medium,gemini-4-hydrogen,medium,0.315239393939394,rubric_credit,fraction,0.9618429982534096,207.0796695851728,observed,True,True,71845866522670493/21963636363636370,609188723012771/22512100168350
-frontiercode-2-0,Hydrogen/high,gemini-4-hydrogen,high,0.363275252525253,rubric_credit,fraction,2.580183292205683,463.52723408589026,observed,False,False,,
-frontiercode-2-0,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.389591919191919,rubric_credit,fraction,4.46516215856932,829.7374303677074,observed,False,False,,
-frontiercode-2-0,Neon/low,gemini-4-neon,low,0.269490151515151,rubric_credit,fraction,1.1646112356162104,163.88724702244878,observed,False,False,,
-frontiercode-2-0,Neon/medium,gemini-4-neon,medium,0.369268434343434,rubric_credit,fraction,2.42389593348406,365.0648053841969,observed,True,True,609188723012771/22512100168350,4457406234363793/161744949494950
-frontiercode-2-0,Neon/high,gemini-4-neon,high,0.432772727272727,rubric_credit,fraction,4.912054051146514,685.5805069917674,observed,True,True,7983384353948477/155776515151515,3736080359593009/11332575757576
-frontiercode-2-0,Neon/xhigh,gemini-4-neon,xhigh,0.444105303030303,rubric_credit,fraction,8.648134410739523,1117.9172443848227,observed,True,True,3736080359593009/11332575757576,
-terminalbench-4-1,Helium/minimal,gemini-helium,minimal,0.0707070707070707,success_fraction,fraction,0.16350083863295456,49.21802038861907,observed,True,True,0,3866279540056819/1262626262626265
-terminalbench-4-1,Helium/low,gemini-helium,low,0.095959595959596,success_fraction,fraction,0.24082642943409094,75.3017788871195,observed,True,True,3866279540056819/1262626262626265,26539364770482959/7449494949494950
-terminalbench-4-1,Helium/medium,gemini-helium,medium,0.393939393939394,success_fraction,fraction,1.3024010202534093,224.60497497458104,observed,True,True,26539364770482959/7449494949494950,11425800902556817/1868686868686870
-terminalbench-4-1,Helium/high,gemini-helium,high,0.580808080808081,success_fraction,fraction,2.444981110509091,440.8295084036289,observed,True,True,11425800902556817/1868686868686870,1402503770997729/35353535353535
-terminalbench-4-1,Helium/xhigh,gemini-helium,xhigh,0.616161616161616,success_fraction,fraction,3.84748488150682,744.3220363977201,observed,True,True,1402503770997729/35353535353535,268056321178487/5050505050505
-terminalbench-4-1,Hydrogen/low,gemini-4-hydrogen,low,0.0656565656565657,success_fraction,fraction,0.6592881888879205,145.99172982636478,observed,False,False,,
-terminalbench-4-1,Hydrogen/medium,gemini-4-hydrogen,medium,0.282828282828283,success_fraction,fraction,1.5814724424738635,368.4528623968558,observed,False,False,,
-terminalbench-4-1,Hydrogen/high,gemini-4-hydrogen,high,0.560606060606061,success_fraction,fraction,2.7986649858863646,645.5431543586267,observed,False,False,,
-terminalbench-4-1,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.55050505050505,success_fraction,fraction,3.657172764611365,995.0195197901824,observed,False,False,,
-terminalbench-4-1,Neon/low,gemini-4-neon,low,0.328282828282828,success_fraction,fraction,1.5813122012991276,263.4331211053962,observed,False,False,,
-terminalbench-4-1,Neon/medium,gemini-4-neon,medium,0.55050505050505,success_fraction,fraction,2.9241534220103165,530.1317628603126,observed,False,False,,
-terminalbench-4-1,Neon/high,gemini-4-neon,high,0.636363636363636,success_fraction,fraction,4.919710166220768,926.3958945966779,observed,True,True,268056321178487/5050505050505,1776813159854326/15151515151515
-terminalbench-4-1,Neon/xhigh,gemini-4-neon,xhigh,0.651515151515151,success_fraction,fraction,6.696523326075094,1363.9464184173235,observed,True,True,1776813159854326/15151515151515,
-terminalbench-4-0,Hydrogen/low,gemini-4-hydrogen,low,0.0656565656565657,success_fraction,fraction,0.6592881888879205,145.99172982636478,observed,True,True,0,9220240124112071/2626262626262623
-terminalbench-4-0,Hydrogen/medium,gemini-4-hydrogen,medium,0.292929292929293,success_fraction,fraction,1.5814724424738635,368.4528623968558,observed,False,False,,
-terminalbench-4-0,Hydrogen/high,gemini-4-hydrogen,high,0.54040404040404,success_fraction,fraction,2.7986649858863646,645.5431543586267,observed,True,True,1217352784587237/212121212121212,1254884361239519/50505050505050
-terminalbench-4-0,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.535353535353535,success_fraction,fraction,3.657172764611365,995.0195197901824,observed,False,False,,
-terminalbench-4-0,Neon/low,gemini-4-neon,low,0.328282828282828,success_fraction,fraction,1.5813122012991276,263.4331211053962,observed,True,True,9220240124112071/2626262626262623,1217352784587237/212121212121212
-terminalbench-4-0,Neon/medium,gemini-4-neon,medium,0.545454545454545,success_fraction,fraction,2.9241534220103165,530.1317628603126,observed,True,True,1254884361239519/50505050505050,3991113488420903/141414141414142
-terminalbench-4-0,Neon/high,gemini-4-neon,high,0.616161616161616,success_fraction,fraction,4.919710166220768,926.3958945966779,observed,True,True,3991113488420903/141414141414142,888406579927163/10101010101010
-terminalbench-4-0,Neon/xhigh,gemini-4-neon,xhigh,0.636363636363636,success_fraction,fraction,6.696523326075094,1363.9464184173235,observed,True,True,888406579927163/10101010101010,
-terminal-bench-science,Helium/minimal,gemini-helium,minimal,0.019047619047619,success_fraction,fraction,0.16312270255607145,54.3155021463069,observed,True,True,0,33126740128499993/5904761904761900
-terminal-bench-science,Helium/low,gemini-helium,low,0.0238095238095238,success_fraction,fraction,0.2384257803610714,80.95331922434912,observed,True,False,,
-terminal-bench-science,Helium/medium,gemini-helium,medium,0.314285714285714,success_fraction,fraction,1.8194597089810711,366.8574136517336,observed,True,True,33126740128499993/5904761904761900,31065373801082759/2333333333333340
-terminal-bench-science,Helium/high,gemini-helium,high,0.5,success_fraction,fraction,6.0937150748742885,924.1298350887458,observed,False,False,,
-terminal-bench-science,Helium/xhigh,gemini-helium,xhigh,0.59047619047619,success_fraction,fraction,10.825928245638222,1508.8673462633515,observed,False,False,,
-terminal-bench-science,Hydrogen/low,gemini-4-hydrogen,low,0.0238095238095238,success_fraction,fraction,0.9445966936962482,164.8295661593746,observed,False,False,,
-terminal-bench-science,Hydrogen/medium,gemini-4-hydrogen,medium,0.152380952380952,success_fraction,fraction,2.1597780703125005,530.4257919390773,observed,False,False,,
-terminal-bench-science,Hydrogen/high,gemini-4-hydrogen,high,0.414285714285714,success_fraction,fraction,5.268755986607142,1157.4643148307225,observed,False,False,,
-terminal-bench-science,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.495238095238095,success_fraction,fraction,8.297211051934287,1817.506781809751,observed,False,False,,
-terminal-bench-science,Neon/low,gemini-4-neon,low,0.271428571428571,success_fraction,fraction,2.168765136357105,401.37075015768835,observed,False,False,,
-terminal-bench-science,Neon/medium,gemini-4-neon,medium,0.547619047619048,success_fraction,fraction,4.925997089089347,966.0905856371294,observed,True,True,31065373801082759/2333333333333340,5223617820553535/109523809523809
-terminal-bench-science,Neon/high,gemini-4-neon,high,0.657142857142857,success_fraction,fraction,10.149614909642882,1690.696326244344,observed,True,True,5223617820553535/109523809523809,8235213702869682/42857142857143
-terminal-bench-science,Neon/xhigh,gemini-4-neon,xhigh,0.7,success_fraction,fraction,18.384828612512564,2486.865287507171,observed,True,True,8235213702869682/42857142857143,
-automationbench-aa,Helium/minimal,gemini-helium,minimal,0.5755477441456115,partial_score,fraction,0.06015597471200001,43.338096328879196,observed,True,True,0,11021999348125/78325500160439
-automationbench-aa,Helium/low,gemini-helium,low,0.6068779442097871,partial_score,fraction,0.06456477445125001,50.39735888390992,observed,True,True,11021999348125/78325500160439,284060606727941/538009458859570
-automationbench-aa,Helium/medium,gemini-helium,medium,0.698339552215914,partial_score,fraction,0.11285507759499998,67.78214444622597,observed,True,True,284060606727941/538009458859570,4407060597200001/5345051138823865
-automationbench-aa,Helium/high,gemini-helium,high,0.8052405749923913,partial_score,fraction,0.200996289539,110.61080393910889,observed,True,True,4407060597200001/5345051138823865,778207418721667/310822360257120
-automationbench-aa,Helium/xhigh,gemini-helium,xhigh,0.8518639290309593,partial_score,fraction,0.31772740234725005,174.98321635499562,observed,True,True,778207418721667/310822360257120,401758197497809/46653467441960
-automationbench-aa,Hydrogen/low,gemini-4-hydrogen,low,0.5255400144877868,partial_score,fraction,0.0703353209877212,61.14651590802247,observed,False,False,,
-automationbench-aa,Hydrogen/medium,gemini-4-hydrogen,medium,0.6866386093036477,partial_score,fraction,0.10769165003100002,99.410020082068,observed,True,False,,
-automationbench-aa,Hydrogen/high,gemini-4-hydrogen,high,0.7855641583620274,partial_score,fraction,0.20265952353400007,159.18829248689582,observed,False,False,,
-automationbench-aa,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.8535602333500556,partial_score,fraction,0.35426216357474993,306.46624967947184,observed,True,False,,
-automationbench-aa,Neon/low,gemini-4-neon,low,0.7042087258442388,partial_score,fraction,0.19069580963048582,109.58888055843487,observed,True,False,,
-automationbench-aa,Neon/medium,gemini-4-neon,medium,0.7837784914073533,partial_score,fraction,0.28772223187578383,171.5685517707041,observed,False,False,,
-automationbench-aa,Neon/high,gemini-4-neon,high,0.8728579893798413,partial_score,fraction,0.4985185912212641,272.30988869194556,observed,True,True,401758197497809/46653467441960,398432035941461/28108366361190
-automationbench-aa,Neon/xhigh,gemini-4-neon,xhigh,0.8925338458326743,partial_score,fraction,0.7774210163802868,437.11918707095674,observed,True,True,398432035941461/28108366361190,
-gdp-pdf,Helium/minimal,gemini-helium,minimal,0.326,all_pass_fraction,fraction,0.07610470047750001,20.470606691068397,observed,True,False,,
-gdp-pdf,Helium/low,gemini-helium,low,0.38,all_pass_fraction,fraction,0.09026145454275004,25.607307166529797,observed,True,True,1047940543799667/2000000000000000,968051888943749/950000000000000
-gdp-pdf,Helium/medium,gemini-helium,medium,0.42,all_pass_fraction,fraction,0.1577255913765,44.456074152614626,observed,True,False,,
-gdp-pdf,Helium/high,gemini-helium,high,0.364,all_pass_fraction,fraction,0.33765027146250004,93.59425459869033,observed,False,False,,
-gdp-pdf,Helium/xhigh,gemini-helium,xhigh,0.374,all_pass_fraction,fraction,0.65165275702875,182.41782302016648,observed,False,False,,
-gdp-pdf,Hydrogen/low,gemini-4-hydrogen,low,0.32,all_pass_fraction,fraction,0.05882323822876003,23.10264565762645,observed,True,True,0,1047940543799667/2000000000000000
-gdp-pdf,Hydrogen/medium,gemini-4-hydrogen,medium,0.418,all_pass_fraction,fraction,0.1289835301005,53.20699833205898,observed,True,True,968051888943749/950000000000000,113841863884567/45000000000000
-gdp-pdf,Hydrogen/high,gemini-4-hydrogen,high,0.418,all_pass_fraction,fraction,0.2420775066285,90.73616853042932,observed,False,False,,
-gdp-pdf,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.38,all_pass_fraction,fraction,0.5553483425760001,210.69122492901636,observed,False,False,,
-gdp-pdf,Neon/low,gemini-4-neon,low,0.436,all_pass_fraction,fraction,0.1745202756543268,50.656879335122674,observed,True,True,113841863884567/45000000000000,
-gdp-pdf,Neon/medium,gemini-4-neon,medium,0.432,all_pass_fraction,fraction,0.34698387028213706,101.90282372655233,observed,False,False,,
-gdp-pdf,Neon/high,gemini-4-neon,high,0.42,all_pass_fraction,fraction,0.631258687593761,181.21277421067333,observed,False,False,,
-gdp-pdf,Neon/xhigh,gemini-4-neon,xhigh,0.41,all_pass_fraction,fraction,1.0689725659224079,300.8159997889193,observed,False,False,,
-mlcr-aa,Hydrogen/low,gemini-4-hydrogen,low,0.222222222222222,answer_pass_fraction,fraction,0.07714217500000001,9.381073954081062,observed,True,True,0,1086349999999999/2500000000000000
-mlcr-aa,Hydrogen/medium,gemini-4-hydrogen,medium,0.2,answer_pass_fraction,fraction,0.088734175,17.646111059141102,observed,False,False,,
-mlcr-aa,Hydrogen/high,gemini-4-hydrogen,high,0.272222222222222,answer_pass_fraction,fraction,0.09886917499999999,24.380650587652454,observed,True,True,1086349999999999/2500000000000000,2249241875000001/833333333333350
-mlcr-aa,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.211111111111111,answer_pass_fraction,fraction,0.189241925,88.2803103420085,observed,False,False,,
-mlcr-aa,Neon/low,gemini-4-neon,low,0.261111111111111,answer_pass_fraction,fraction,0.16391609999999998,18.202132108284,observed,False,False,,
-mlcr-aa,Neon/medium,gemini-4-neon,medium,0.305555555555556,answer_pass_fraction,fraction,0.18883885000000003,31.325997225236467,observed,True,True,2249241875000001/833333333333350,17560189999999997/1111111111111100
-mlcr-aa,Neon/high,gemini-4-neon,high,0.288888888888889,answer_pass_fraction,fraction,0.21174459999999998,43.86104073216908,observed,False,False,,
-mlcr-aa,Neon/xhigh,gemini-4-neon,xhigh,0.316666666666667,answer_pass_fraction,fraction,0.36444075,126.90792219723926,observed,True,True,17560189999999997/1111111111111100,
-aa-briefcase,Helium/minimal,gemini-helium,minimal,1132.87,elo,Elo rating,0.2470175600315934,114.83651657698624,observed,True,True,891074357292363/18571000000000000000,102847531846669/100828125000000000
-aa-briefcase,Helium/low,gemini-helium,low,1197.4,elo,Elo rating,0.31283998041346156,151.91413554545395,observed,True,True,102847531846669/100828125000000000,30140237495027477/16036000000000000000
-aa-briefcase,Helium/medium,gemini-helium,medium,1518.12,elo,Elo rating,0.9156447303140111,316.9960727713062,observed,True,True,30140237495027477/16036000000000000000,5838520103423081/671900000000000000
-aa-briefcase,Helium/high,gemini-helium,high,1652.5,elo,Elo rating,2.0833487509986273,632.9657191985228,observed,True,True,5838520103423081/671900000000000000,10120869914241747/1003000000000000000
-aa-briefcase,Helium/xhigh,gemini-helium,xhigh,1752.8,elo,Elo rating,3.095435742422802,946.988370308317,observed,True,True,10120869914241747/1003000000000000000,
-aa-briefcase,Hydrogen/low,gemini-4-hydrogen,low,947.16,elo,Elo rating,0.23810681645866977,128.58110181674775,observed,True,True,0,891074357292363/18571000000000000000
-aa-briefcase,Hydrogen/medium,gemini-4-hydrogen,medium,1294.97,elo,Elo rating,0.6507497660546703,276.61009225557825,observed,True,False,,
-aa-briefcase,Hydrogen/high,gemini-4-hydrogen,high,1495.86,elo,Elo rating,1.7343048636412086,587.6891770524828,observed,False,False,,
-aa-briefcase,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,1562.77,elo,Elo rating,3.188216335830494,1109.2542358828573,observed,False,False,,
-aa-briefcase,Neon/low,gemini-4-neon,low,1291.7,elo,Elo rating,0.9284522241978225,283.0599937358835,observed,False,False,,
-aa-briefcase,Neon/medium,gemini-4-neon,medium,1517.27,elo,Elo rating,2.1677853994664384,601.1542426009638,observed,False,False,,
-aa-briefcase,Neon/high,gemini-4-neon,high,1626.81,elo,Elo rating,4.226097945956676,1098.2449720385252,observed,False,False,,
-aa-briefcase,Neon/xhigh,gemini-4-neon,xhigh,1692.5,elo,Elo rating,6.691328575429038,1609.3105965715981,observed,False,False,,
-briefcase-rubric,Helium/minimal,gemini-helium,minimal,0.2808080808080808,rubric_check_fraction,fraction,0.2470175600315934,114.83651657698624,observed,True,True,891074357292363/5858585858585860,6582242038186816/2525252525252523
-briefcase-rubric,Helium/low,gemini-helium,low,0.30606060606060603,rubric_check_fraction,fraction,0.31283998041346156,151.91413554545395,observed,True,True,6582242038186816/2525252525252523,33790978564120874/12020202020202027
-briefcase-rubric,Helium/medium,gemini-helium,medium,0.4767676767676768,rubric_check_fraction,fraction,0.9156447303140111,316.9960727713062,observed,True,True,2648949642593408/505050505050505,327464053330879/18989898989899
-briefcase-rubric,Helium/high,gemini-helium,high,0.5414141414141415,rubric_check_fraction,fraction,2.0833487509986273,632.9657191985228,observed,True,False,,
-briefcase-rubric,Helium/xhigh,gemini-helium,xhigh,0.601010101010101,rubric_check_fraction,fraction,3.095435742422802,946.988370308317,observed,True,True,1047023752908918/59052059052059,499429560139755/2665544332211
-briefcase-rubric,Hydrogen/low,gemini-4-hydrogen,low,0.2222222222222222,rubric_check_fraction,fraction,0.23810681645866977,128.58110181674775,observed,True,True,0,891074357292363/5858585858585860
-briefcase-rubric,Hydrogen/medium,gemini-4-hydrogen,medium,0.4262626262626263,rubric_check_fraction,fraction,0.6507497660546703,276.61009225557825,observed,True,True,33790978564120874/12020202020202027,2648949642593408/505050505050505
-briefcase-rubric,Hydrogen/high,gemini-4-hydrogen,high,0.5242424242424243,rubric_check_fraction,fraction,1.7343048636412086,587.6891770524828,observed,True,True,327464053330879/18989898989899,1047023752908918/59052059052059
-briefcase-rubric,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.5595959595959596,rubric_check_fraction,fraction,3.188216335830494,1109.2542358828573,observed,False,False,,
-briefcase-rubric,Neon/low,gemini-4-neon,low,0.3898989898989899,rubric_check_fraction,fraction,0.9284522241978225,283.0599937358835,observed,False,False,,
-briefcase-rubric,Neon/medium,gemini-4-neon,medium,0.5323232323232323,rubric_check_fraction,fraction,2.1677853994664384,601.1542426009638,observed,False,False,,
-briefcase-rubric,Neon/high,gemini-4-neon,high,0.5818181818181818,rubric_check_fraction,fraction,4.226097945956676,1098.2449720385252,observed,False,False,,
-briefcase-rubric,Neon/xhigh,gemini-4-neon,xhigh,0.6202020202020202,rubric_check_fraction,fraction,6.691328575429038,1609.3105965715981,observed,True,True,499429560139755/2665544332211,
-omniscience,Helium/minimal,gemini-helium,minimal,18.4,net_score,net score (-100 to 100),0.0004989910000000001,0.14850954999740246,observed,True,True,0,14876039999999999/183666666666667000000
-omniscience,Helium/low,gemini-helium,low,36.7666666666667,net_score,net score (-100 to 100),0.001986595,1.0605692900270292,observed,True,True,14876039999999999/183666666666667000000,22277100000/67333333333333
-omniscience,Helium/medium,gemini-helium,medium,43.5,net_score,net score (-100 to 100),0.004214305,2.0628107621902947,observed,True,True,22277100000/67333333333333,756213/1000000000
-omniscience,Helium/high,gemini-helium,high,46.5333333333333,net_score,net score (-100 to 100),0.017486575,9.070675999965976,observed,False,False,,
-omniscience,Helium/xhigh,gemini-helium,xhigh,47.9666666666667,net_score,net score (-100 to 100),0.2396380005,117.09991011857971,observed,False,False,,
-omniscience,Hydrogen/low,gemini-4-hydrogen,low,36.1,net_score,net score (-100 to 100),0.0033053949999999996,2.3235592976573196,observed,False,False,,
-omniscience,Hydrogen/medium,gemini-4-hydrogen,medium,41.9,net_score,net score (-100 to 100),0.0086981225,6.223556203837547,observed,False,False,,
-omniscience,Hydrogen/high,gemini-4-hydrogen,high,43.6666666666667,net_score,net score (-100 to 100),0.014063241500000002,9.853689510130538,observed,False,False,,
-omniscience,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,46.2666666666667,net_score,net score (-100 to 100),0.1675039235,112.11306954505395,observed,False,False,,
-omniscience,Neon/low,gemini-4-neon,low,48.5,net_score,net score (-100 to 100),0.00799537,3.979892813171227,observed,True,True,756213/1000000000,10870830000000003/2600000000000000000
-omniscience,Neon/medium,gemini-4-neon,medium,51.1,net_score,net score (-100 to 100),0.018866200000000003,9.70859101017551,observed,True,True,10870830000000003/2600000000000000000,28000102999999997/2666666666666700000
-omniscience,Neon/high,gemini-4-neon,high,53.7666666666667,net_score,net score (-100 to 100),0.046866303,24.696805766749044,observed,True,True,28000102999999997/2666666666666700000,347718101/1000000000
-omniscience,Neon/xhigh,gemini-4-neon,xhigh,54.7666666666667,net_score,net score (-100 to 100),0.394584404,200.56815354736491,observed,True,True,347718101/1000000000,
-omniscience-accuracy,Helium/minimal,gemini-helium,minimal,0.48733333333333334,accuracy,fraction,0.0004989910000000001,0.14850954999740246,observed,True,True,0,14876039999999999/249999999999999600
-omniscience-accuracy,Helium/low,gemini-helium,low,0.5123333333333333,accuracy,fraction,0.001986595,1.0605692900270292,observed,True,True,14876039999999999/249999999999999600,60087750000000/540000000000001
-omniscience-accuracy,Helium/medium,gemini-helium,medium,0.5286666666666666,accuracy,fraction,0.004214305,2.0628107621902947,observed,True,False,,
-omniscience-accuracy,Helium/high,gemini-helium,high,0.5383333333333333,accuracy,fraction,0.017486575,9.070675999965976,observed,False,False,,
-omniscience-accuracy,Helium/xhigh,gemini-helium,xhigh,0.5593333333333333,accuracy,fraction,0.2396380005,117.09991011857971,observed,False,False,,
-omniscience-accuracy,Hydrogen/low,gemini-4-hydrogen,low,0.4623333333333333,accuracy,fraction,0.0033053949999999996,2.3235592976573196,observed,False,False,,
-omniscience-accuracy,Hydrogen/medium,gemini-4-hydrogen,medium,0.48333333333333334,accuracy,fraction,0.0086981225,6.223556203837547,observed,False,False,,
-omniscience-accuracy,Hydrogen/high,gemini-4-hydrogen,high,0.4816666666666667,accuracy,fraction,0.014063241500000002,9.853689510130538,observed,False,False,,
-omniscience-accuracy,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.5046666666666667,accuracy,fraction,0.1675039235,112.11306954505395,observed,False,False,,
-omniscience-accuracy,Neon/low,gemini-4-neon,low,0.5663333333333334,accuracy,fraction,0.00799537,3.979892813171227,observed,True,True,60087750000000/540000000000001,10870830000000003/13000000000000000
-omniscience-accuracy,Neon/medium,gemini-4-neon,medium,0.5793333333333334,accuracy,fraction,0.018866200000000003,9.70859101017551,observed,True,True,10870830000000003/13000000000000000,28000102999999997/14666666666666600
-omniscience-accuracy,Neon/high,gemini-4-neon,high,0.594,accuracy,fraction,0.046866303,24.696805766749044,observed,True,True,28000102999999997/14666666666666600,3477181010000000/106666666666667
-omniscience-accuracy,Neon/xhigh,gemini-4-neon,xhigh,0.6046666666666667,accuracy,fraction,0.394584404,200.56815354736491,observed,True,True,3477181010000000/106666666666667,
-hle-diamond,Helium/minimal,gemini-helium,minimal,0.271,accuracy,fraction,0.009565197,4.853552432506701,observed,True,True,0,2960209/44000000
-hle-diamond,Helium/low,gemini-helium,low,0.337,accuracy,fraction,0.0140055105,7.924207175956232,observed,True,True,2960209/44000000,6736809149999999/20500000000000000
-hle-diamond,Helium/medium,gemini-helium,medium,0.45,accuracy,fraction,0.0518435805,26.393467558942234,observed,True,False,,
-hle-diamond,Helium/high,gemini-helium,high,0.571,accuracy,fraction,0.2291882895,109.39254789377904,observed,True,False,,
-hle-diamond,Helium/xhigh,gemini-helium,xhigh,0.647,accuracy,fraction,1.3488746580000002,517.2369697318288,observed,False,False,,
-hle-diamond,Hydrogen/low,gemini-4-hydrogen,low,0.322,accuracy,fraction,0.0260428905,18.98794690334345,observed,False,False,,
-hle-diamond,Hydrogen/medium,gemini-4-hydrogen,medium,0.477,accuracy,fraction,0.1438707225,97.79395646606368,observed,False,False,,
-hle-diamond,Hydrogen/high,gemini-4-hydrogen,high,0.549,accuracy,fraction,0.372531147,217.12840938679642,observed,False,False,,
-hle-diamond,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.588,accuracy,fraction,1.291320477,660.0735420088039,observed,False,False,,
-hle-diamond,Neon/low,gemini-4-neon,low,0.542,accuracy,fraction,0.08137360199999999,41.90703456445536,observed,True,True,6736809149999999/20500000000000000,4957161900000001/2350000000000000
-hle-diamond,Neon/medium,gemini-4-neon,medium,0.636,accuracy,fraction,0.27966007800000003,139.75409164780038,observed,True,True,4957161900000001/2350000000000000,46247150700000007/4800000000000000
-hle-diamond,Neon/high,gemini-4-neon,high,0.684,accuracy,fraction,0.7421315850000001,344.784582709643,observed,True,True,46247150700000007/4800000000000000,12044334899999999/290000000000000
-hle-diamond,Neon/xhigh,gemini-4-neon,xhigh,0.713,accuracy,fraction,1.946565075,824.3531628535522,observed,True,True,12044334899999999/290000000000000,
-critpt-v2,Helium/minimal,gemini-helium,minimal,0.674285714285714,accuracy,fraction,0.06397217492892858,28.789900413977822,observed,True,True,0,290845857892857/1095238095238100
-critpt-v2,Helium/low,gemini-helium,low,0.74,accuracy,fraction,0.0814229264025,39.27976487200701,observed,True,True,290845857892857/1095238095238100,790471127207143/228571428571430
-critpt-v2,Helium/medium,gemini-helium,medium,0.785714285714286,accuracy,fraction,0.2395171518439286,93.27626903253858,observed,True,True,790471127207143/228571428571430,6097622212542857/100000000000000
-critpt-v2,Helium/high,gemini-helium,high,0.791428571428571,accuracy,fraction,0.6871475298717857,254.22712637865163,observed,True,False,,
-critpt-v2,Helium/xhigh,gemini-helium,xhigh,0.788571428571429,accuracy,fraction,1.6868303989875,609.5334087810307,observed,False,False,,
-critpt-v2,Hydrogen/low,gemini-4-hydrogen,low,0.66,accuracy,fraction,0.10651791099724654,59.97565495994864,observed,False,False,,
-critpt-v2,Hydrogen/medium,gemini-4-hydrogen,medium,0.777142857142857,accuracy,fraction,0.29562986331,163.86803014174302,observed,False,False,,
-critpt-v2,Hydrogen/high,gemini-4-hydrogen,high,0.78,accuracy,fraction,0.661200260112857,343.06303591684343,observed,False,False,,
-critpt-v2,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.805714285714286,accuracy,fraction,1.4590415943525,737.1601014932208,observed,True,True,6097622212542857/100000000000000,
-critpt-v2,Neon/low,gemini-4-neon,low,0.78,accuracy,fraction,0.30293346681001043,122.27569021659235,observed,False,False,,
-critpt-v2,Neon/medium,gemini-4-neon,medium,0.78,accuracy,fraction,0.8043839459029744,309.39112629163543,observed,False,False,,
-critpt-v2,Neon/high,gemini-4-neon,high,0.765714285714286,accuracy,fraction,1.5726741913529554,591.5698932571978,observed,False,False,,
-critpt-v2,Neon/xhigh,gemini-4-neon,xhigh,0.774285714285714,accuracy,fraction,2.698741435030317,997.769839795449,observed,False,False,,
-critpt-v2-hard,Helium/minimal,gemini-helium,minimal,0.475,accuracy,fraction,0.069243514235625,30.945501670908673,observed,True,True,0,36100320087/136000000000
-critpt-v2-hard,Helium/low,gemini-helium,low,0.56,accuracy,fraction,0.09180621429,44.07053524958273,observed,True,True,36100320087/136000000000,20554101248437503/6500000000000000
-critpt-v2-hard,Helium/medium,gemini-helium,medium,0.625,accuracy,fraction,0.29734722677437503,113.82615342358189,observed,True,True,20554101248437503/6500000000000000,160212402076874997/3500000000000000
-critpt-v2-hard,Helium/high,gemini-helium,high,0.635,accuracy,fraction,0.900875304433125,325.23940977144576,observed,True,False,,
-critpt-v2-hard,Helium/xhigh,gemini-helium,xhigh,0.63,accuracy,fraction,2.1606156526293754,761.6837950267951,observed,False,False,,
-critpt-v2-hard,Hydrogen/low,gemini-4-hydrogen,low,0.48,accuracy,fraction,0.12861780784798724,70.8363591607934,observed,False,False,,
-critpt-v2-hard,Hydrogen/medium,gemini-4-hydrogen,medium,0.61,accuracy,fraction,0.37441336269750003,204.70755458512198,observed,False,False,,
-critpt-v2-hard,Hydrogen/high,gemini-4-hydrogen,high,0.615,accuracy,fraction,0.8776583609325002,448.76564223773306,observed,False,False,,
-critpt-v2-hard,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.66,accuracy,fraction,1.899471247543125,941.3425834778677,observed,True,True,160212402076874997/3500000000000000,
-critpt-v2-hard,Neon/low,gemini-4-neon,low,0.62,accuracy,fraction,0.3715907153420731,147.46166154391221,observed,False,False,,
-critpt-v2-hard,Neon/medium,gemini-4-neon,medium,0.615,accuracy,fraction,1.0504983011014746,394.7717996941976,observed,False,False,,
-critpt-v2-hard,Neon/high,gemini-4-neon,high,0.59,accuracy,fraction,2.0631224661264587,758.3840276168957,observed,False,False,,
-critpt-v2-hard,Neon/xhigh,gemini-4-neon,xhigh,0.605,accuracy,fraction,3.464886309112457,1251.816503024711,observed,False,False,,
-healthbench,Hydrogen/low,gemini-4-hydrogen,low,0.5386865288913519,rubric_score,fraction,0.0089490189,6.543723298571759,observed,True,True,0,3742423499999999/13932622845962800
-healthbench,Hydrogen/medium,gemini-4-hydrogen,medium,0.5526191517373147,rubric_score,fraction,0.012691442399999999,9.117295035090166,observed,True,True,3742423499999999/13932622845962800,
-healthbench,Hydrogen/high,gemini-4-hydrogen,high,0.5504397268686085,rubric_score,fraction,0.0150779754,10.562160895229946,observed,False,False,,
-healthbench,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.5261558584350032,rubric_score,fraction,0.0262244175,18.3833027299559,observed,False,False,,
-healthbench,Neon/low,gemini-4-neon,low,0.5426181328576475,rubric_score,fraction,0.021501858000000002,11.049852388436578,observed,False,False,,
-healthbench,Neon/medium,gemini-4-neon,medium,0.5461254541100713,rubric_score,fraction,0.0277720776,14.344772677244274,observed,False,False,,
-healthbench,Neon/high,gemini-4-neon,high,0.5455900736860836,rubric_score,fraction,0.032016810599999994,16.757205595729832,observed,False,False,,
-healthbench,Neon/xhigh,gemini-4-neon,xhigh,0.5297991220940478,rubric_score,fraction,0.046157214,24.80108907959613,observed,False,False,,
-mka,Helium/xhigh,gemini-helium,xhigh,0.5380580701999018,climb_wsr,fraction,2.1130560627165003,488.30048869880045,observed,True,True,506190788251981/26355214650466,32489623200655457/267636887645955
-mka,Neon/low,gemini-4-neon,low,0.43350291001177554,climb_wsr,fraction,0.7237146827693686,192.97760368654681,observed,True,True,0,41626575643497630/3778221203630683
-mka,Neon/medium,gemini-4-neon,medium,0.5090673340843892,climb_wsr,fraction,1.5562461956393212,422.55206235442324,observed,True,True,41626575643497630/3778221203630683,506190788251981/26355214650466
-mka,Neon/high,gemini-4-neon,high,0.5459386898347637,climb_wsr,fraction,3.289420634551147,820.5771477770809,observed,True,False,,
-mka,Neon/xhigh,gemini-4-neon,xhigh,0.5648217589644973,climb_wsr,fraction,5.362018382782046,1268.794336851913,observed,True,True,32489623200655457/267636887645955,
-aa-3d,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,1119.0745,elo,Elo rating,4.334461960940453,1236.5006895953993,observed,True,True,0,3623468407384207/100001100000000000
-aa-3d,Neon/xhigh,gemini-4-neon,xhigh,1219.0756,elo,Elo rating,7.95793036832466,1836.1262663354398,observed,True,True,3623468407384207/100001100000000000,
-harvey-lab-aa,Neon/xhigh,gemini-4-neon,xhigh,0.058333333333333334,all_pass_fraction,fraction,7.565369197181962,1469.0569471971087,observed,True,True,0,
+artificial-analysis-intelligence-index,Helium/minimal,gemini-helium,minimal,20.878648602724,composite,index points,,55.12176206099909,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Helium/low,gemini-helium,low,25.1091515509855,composite,index points,,70.31353039696195,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Helium/medium,gemini-helium,medium,39.9245351842949,composite,index points,,200.55959198129824,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Helium/high,gemini-helium,high,50.0758202059422,composite,index points,,443.08484536955393,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Helium/xhigh,gemini-helium,xhigh,55.3116012239496,composite,index points,,726.146446241571,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Hydrogen/low,gemini-4-hydrogen,low,22.0302924315659,composite,index points,,85.28246774767219,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Hydrogen/medium,gemini-4-hydrogen,medium,36.3880762802963,composite,index points,,236.61351940200308,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Hydrogen/high,gemini-4-hydrogen,high,47.2728301231341,composite,index points,,509.882058019925,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,50.8867628376171,composite,index points,,845.061164362682,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Neon/low,gemini-4-neon,low,38.7964784032115,composite,index points,,207.23165342886497,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Neon/medium,gemini-4-neon,medium,50.5078511325897,composite,index points,,461.506003196626,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Neon/high,gemini-4-neon,high,56.8318463351923,composite,index points,,821.2976226999097,cost_or_quality_missing,,,,
+artificial-analysis-intelligence-index,Neon/xhigh,gemini-4-neon,xhigh,59.3904493611637,composite,index points,,1247.2008694485578,cost_or_quality_missing,,,,
+frontiercode-2-0,Helium/minimal,gemini-helium,minimal,0.0605651515151515,rubric_credit,fraction,0.18193855493409086,46.78827822308799,observed,True,True,0,6144577809261381/3503787878787880
+frontiercode-2-0,Helium/low,gemini-helium,low,0.0956030303030303,rubric_credit,fraction,0.24338433302670467,57.05873837276633,observed,True,True,6144577809261381/3503787878787880,71845866522670493/21963636363636370
+frontiercode-2-0,Helium/medium,gemini-helium,medium,0.237686616161616,rubric_credit,fraction,1.3194838359960235,134.99939153323317,observed,False,False,,
+frontiercode-2-0,Helium/high,gemini-helium,high,0.370557575757576,rubric_credit,fraction,2.904218450953978,299.95099788591756,observed,True,False,,
+frontiercode-2-0,Helium/xhigh,gemini-helium,xhigh,0.401617424242424,rubric_credit,fraction,3.3153771803568186,451.67486396701605,observed,True,True,4457406234363793/161744949494950,7983384353948477/155776515151515
+frontiercode-2-0,Hydrogen/low,gemini-4-hydrogen,low,0.0928621212121212,rubric_credit,fraction,0.6075033208800403,91.50386815049082,observed,False,False,,
+frontiercode-2-0,Hydrogen/medium,gemini-4-hydrogen,medium,0.315239393939394,rubric_credit,fraction,0.9618429982534096,194.59452486247795,observed,True,True,71845866522670493/21963636363636370,609188723012771/22512100168350
+frontiercode-2-0,Hydrogen/high,gemini-4-hydrogen,high,0.363275252525253,rubric_credit,fraction,2.580183292205683,453.5393457708138,observed,False,False,,
+frontiercode-2-0,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.389591919191919,rubric_credit,fraction,4.46516215856932,765.4910619492418,observed,False,False,,
+frontiercode-2-0,Neon/low,gemini-4-neon,low,0.269490151515151,rubric_credit,fraction,1.1646112356162104,167.42669984424987,observed,False,False,,
+frontiercode-2-0,Neon/medium,gemini-4-neon,medium,0.369268434343434,rubric_credit,fraction,2.42389593348406,373.44420656428844,observed,True,True,609188723012771/22512100168350,4457406234363793/161744949494950
+frontiercode-2-0,Neon/high,gemini-4-neon,high,0.432772727272727,rubric_credit,fraction,4.912054051146514,687.3401105503274,observed,True,True,7983384353948477/155776515151515,3736080359593009/11332575757576
+frontiercode-2-0,Neon/xhigh,gemini-4-neon,xhigh,0.444105303030303,rubric_credit,fraction,8.648134410739523,1081.285828869623,observed,True,True,3736080359593009/11332575757576,
+terminalbench-4-1,Helium/minimal,gemini-helium,minimal,0.0707070707070707,success_fraction,fraction,0.16350083863295456,59.56302288513662,observed,True,True,0,3866279540056819/1262626262626265
+terminalbench-4-1,Helium/low,gemini-helium,low,0.095959595959596,success_fraction,fraction,0.24082642943409094,83.87764377728756,observed,True,True,3866279540056819/1262626262626265,26539364770482959/7449494949494950
+terminalbench-4-1,Helium/medium,gemini-helium,medium,0.393939393939394,success_fraction,fraction,1.3024010202534093,261.813206215218,observed,True,True,26539364770482959/7449494949494950,3718211241613639/639730639730640
+terminalbench-4-1,Helium/high,gemini-helium,high,0.585858585858586,success_fraction,fraction,2.417864392737501,513.712694776898,observed,True,True,3718211241613639/639730639730640,2830810260986361/70707070707070
+terminalbench-4-1,Helium/xhigh,gemini-helium,xhigh,0.621212121212121,success_fraction,fraction,3.8332695232306815,823.006543903165,observed,True,True,2830810260986361/70707070707070,724293761993391/10101010101010
+terminalbench-4-1,Hydrogen/low,gemini-4-hydrogen,low,0.0656565656565657,success_fraction,fraction,0.6592881888879205,137.74782902727736,observed,False,False,,
+terminalbench-4-1,Hydrogen/medium,gemini-4-hydrogen,medium,0.287878787878788,success_fraction,fraction,1.5893341936215912,347.4204659836775,observed,False,False,,
+terminalbench-4-1,Hydrogen/high,gemini-4-hydrogen,high,0.560606060606061,success_fraction,fraction,2.816735683443182,639.7595236440337,observed,False,False,,
+terminalbench-4-1,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.560606060606061,success_fraction,fraction,3.705660326851136,938.8600468078092,observed,False,False,,
+terminalbench-4-1,Neon/low,gemini-4-neon,low,0.328282828282828,success_fraction,fraction,1.5813122012991276,269.1224539900022,observed,False,False,,
+terminalbench-4-1,Neon/medium,gemini-4-neon,medium,0.55050505050505,success_fraction,fraction,2.9241534220103165,542.2999769795583,observed,False,False,,
+terminalbench-4-1,Neon/high,gemini-4-neon,high,0.636363636363636,success_fraction,fraction,4.919710166220768,928.7735723400554,observed,True,True,724293761993391/10101010101010,1776813159854326/15151515151515
+terminalbench-4-1,Neon/xhigh,gemini-4-neon,xhigh,0.651515151515151,success_fraction,fraction,6.696523326075094,1319.2532282509906,observed,True,True,1776813159854326/15151515151515,
+terminalbench-4-0,Hydrogen/low,gemini-4-hydrogen,low,0.0656565656565657,success_fraction,fraction,0.6592881888879205,137.74782902727736,observed,True,True,0,9220240124112071/2626262626262623
+terminalbench-4-0,Hydrogen/medium,gemini-4-hydrogen,medium,0.292929292929293,success_fraction,fraction,1.5814724424738635,346.2382851777057,observed,False,False,,
+terminalbench-4-0,Hydrogen/high,gemini-4-hydrogen,high,0.54040404040404,success_fraction,fraction,2.7986649858863646,631.6332641641243,observed,True,True,1217352784587237/212121212121212,1254884361239519/50505050505050
+terminalbench-4-0,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.535353535353535,success_fraction,fraction,3.657172764611365,917.9753991896752,observed,False,False,,
+terminalbench-4-0,Neon/low,gemini-4-neon,low,0.328282828282828,success_fraction,fraction,1.5813122012991276,269.1224539900022,observed,True,True,9220240124112071/2626262626262623,1217352784587237/212121212121212
+terminalbench-4-0,Neon/medium,gemini-4-neon,medium,0.545454545454545,success_fraction,fraction,2.9241534220103165,542.2999769795583,observed,True,True,1254884361239519/50505050505050,3991113488420903/141414141414142
+terminalbench-4-0,Neon/high,gemini-4-neon,high,0.616161616161616,success_fraction,fraction,4.919710166220768,928.7735723400554,observed,True,True,3991113488420903/141414141414142,888406579927163/10101010101010
+terminalbench-4-0,Neon/xhigh,gemini-4-neon,xhigh,0.636363636363636,success_fraction,fraction,6.696523326075094,1319.2532282509906,observed,True,True,888406579927163/10101010101010,
+terminal-bench-science,Helium/minimal,gemini-helium,minimal,0.019047619047619,success_fraction,fraction,0.16312270255607145,65.73193053709765,observed,True,True,0,33126740128499993/5904761904761900
+terminal-bench-science,Helium/low,gemini-helium,low,0.0238095238095238,success_fraction,fraction,0.2384257803610714,90.17281892726272,observed,True,False,,
+terminal-bench-science,Helium/medium,gemini-helium,medium,0.314285714285714,success_fraction,fraction,1.8194597089810711,427.6312922403112,observed,True,True,33126740128499993/5904761904761900,31065373801082759/2333333333333340
+terminal-bench-science,Helium/high,gemini-helium,high,0.514285714285714,success_fraction,fraction,5.91799945229143,1058.65213384088,observed,False,False,,
+terminal-bench-science,Helium/xhigh,gemini-helium,xhigh,0.623809523809524,success_fraction,fraction,10.826460601369286,1657.228371860232,observed,False,False,,
+terminal-bench-science,Hydrogen/low,gemini-4-hydrogen,low,0.0238095238095238,success_fraction,fraction,0.9445966936962482,155.52192528279457,observed,False,False,,
+terminal-bench-science,Hydrogen/medium,gemini-4-hydrogen,medium,0.176190476190476,success_fraction,fraction,2.4690972760446424,535.0419714235796,observed,False,False,,
+terminal-bench-science,Hydrogen/high,gemini-4-hydrogen,high,0.447619047619048,success_fraction,fraction,5.413046430490717,1163.7514218940835,observed,False,False,,
+terminal-bench-science,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.552380952380952,success_fraction,fraction,9.163815269692503,1773.828026391912,observed,True,False,,
+terminal-bench-science,Neon/low,gemini-4-neon,low,0.271428571428571,success_fraction,fraction,2.168765136357105,410.0391051398149,observed,False,False,,
+terminal-bench-science,Neon/medium,gemini-4-neon,medium,0.547619047619048,success_fraction,fraction,4.925997089089347,988.2654446593336,observed,True,True,31065373801082759/2333333333333340,5056980223724483/109523809523809
+terminal-bench-science,Neon/high,gemini-4-neon,high,0.657142857142857,success_fraction,fraction,9.98297731281383,1676.5012777615832,observed,True,True,5056980223724483/109523809523809,8555842848843515/61904761904762
+terminal-bench-science,Neon/xhigh,gemini-4-neon,xhigh,0.719047619047619,success_fraction,fraction,18.538820161657345,2410.1754959259647,observed,True,True,8555842848843515/61904761904762,
+automationbench-aa,Helium/minimal,gemini-helium,minimal,0.5755477441456115,partial_score,fraction,0.06015597471200001,52.44721350134157,observed,True,True,0,11021999348125/78325500160439
+automationbench-aa,Helium/low,gemini-helium,low,0.6068779442097871,partial_score,fraction,0.06456477445125001,56.13694361878862,observed,True,True,11021999348125/78325500160439,284060606727941/538009458859570
+automationbench-aa,Helium/medium,gemini-helium,medium,0.698339552215914,partial_score,fraction,0.11285507759499998,79.01098612627715,observed,True,True,284060606727941/538009458859570,4407060597200001/5345051138823865
+automationbench-aa,Helium/high,gemini-helium,high,0.8052405749923913,partial_score,fraction,0.200996289539,128.9984894774989,observed,True,True,4407060597200001/5345051138823865,778207418721667/310822360257120
+automationbench-aa,Helium/xhigh,gemini-helium,xhigh,0.8518639290309593,partial_score,fraction,0.31772740234725005,191.94384447069623,observed,True,True,778207418721667/310822360257120,401758197497809/46653467441960
+automationbench-aa,Hydrogen/low,gemini-4-hydrogen,low,0.5255400144877868,partial_score,fraction,0.0703353209877212,57.693677778389436,observed,False,False,,
+automationbench-aa,Hydrogen/medium,gemini-4-hydrogen,medium,0.6866386093036477,partial_score,fraction,0.10769165003100002,93.41644046077094,observed,True,False,,
+automationbench-aa,Hydrogen/high,gemini-4-hydrogen,high,0.7855641583620274,partial_score,fraction,0.20265952353400007,155.75817065260415,observed,False,False,,
+automationbench-aa,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.8535602333500556,partial_score,fraction,0.35426216357474993,282.7366421384366,observed,True,False,,
+automationbench-aa,Neon/low,gemini-4-neon,low,0.7042087258442388,partial_score,fraction,0.19069580963048582,111.95565820329605,observed,True,False,,
+automationbench-aa,Neon/medium,gemini-4-neon,medium,0.7837784914073533,partial_score,fraction,0.28772223187578383,175.50659702724707,observed,False,False,,
+automationbench-aa,Neon/high,gemini-4-neon,high,0.8728579893798413,partial_score,fraction,0.4985185912212641,273.0087963246551,observed,True,True,401758197497809/46653467441960,398432035941461/28108366361190
+automationbench-aa,Neon/xhigh,gemini-4-neon,xhigh,0.8925338458326743,partial_score,fraction,0.7774210163802868,422.7958597838158,observed,True,True,398432035941461/28108366361190,
+gdp-pdf,Helium/minimal,gemini-helium,minimal,0.326,all_pass,fraction,0.07610470047750001,24.773268107603137,observed,True,False,,
+gdp-pdf,Helium/low,gemini-helium,low,0.38,all_pass,fraction,0.09026145454275004,28.523636763343028,observed,True,True,1047940543799667/2000000000000000,968051888943749/950000000000000
+gdp-pdf,Helium/medium,gemini-helium,medium,0.42,all_pass,fraction,0.1577255913765,51.82070125986632,observed,True,False,,
+gdp-pdf,Helium/high,gemini-helium,high,0.364,all_pass,fraction,0.33765027146250004,109.1531481287304,observed,False,False,,
+gdp-pdf,Helium/xhigh,gemini-helium,xhigh,0.374,all_pass,fraction,0.65165275702875,200.0990665266521,observed,False,False,,
+gdp-pdf,Hydrogen/low,gemini-4-hydrogen,low,0.32,all_pass,fraction,0.05882323822876003,21.798079164548668,observed,True,True,0,1047940543799667/2000000000000000
+gdp-pdf,Hydrogen/medium,gemini-4-hydrogen,medium,0.418,all_pass,fraction,0.1289835301005,49.99906838042888,observed,True,True,968051888943749/950000000000000,113841863884567/45000000000000
+gdp-pdf,Hydrogen/high,gemini-4-hydrogen,high,0.418,all_pass,fraction,0.2420775066285,88.78102404100768,observed,False,False,,
+gdp-pdf,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.38,all_pass,fraction,0.5553483425760001,194.37745437472344,observed,False,False,,
+gdp-pdf,Neon/low,gemini-4-neon,low,0.436,all_pass,fraction,0.1745202756543268,51.75090976008782,observed,True,True,113841863884567/45000000000000,
+gdp-pdf,Neon/medium,gemini-4-neon,medium,0.432,all_pass,fraction,0.34698387028213706,104.24181841679723,observed,False,False,,
+gdp-pdf,Neon/high,gemini-4-neon,high,0.42,all_pass,fraction,0.631258687593761,181.67787296874155,observed,False,False,,
+gdp-pdf,Neon/xhigh,gemini-4-neon,xhigh,0.41,all_pass,fraction,1.0689725659224079,290.95899477603757,observed,False,False,,
+mlcr-aa,Helium/xhigh,gemini-helium,xhigh,0.355555555555556,overall,fraction,0.197007675,77.13230317641553,observed,True,True,9813850000000001/8333333333333400,
+mlcr-aa,Hydrogen/low,gemini-4-hydrogen,low,0.222222222222222,overall,fraction,0.07714217500000001,8.851340912638733,observed,True,True,0,1086349999999999/2500000000000000
+mlcr-aa,Hydrogen/medium,gemini-4-hydrogen,medium,0.2,overall,fraction,0.088734175,16.58220048401095,observed,False,False,,
+mlcr-aa,Hydrogen/high,gemini-4-hydrogen,high,0.272222222222222,overall,fraction,0.09886917499999999,23.855306665631133,observed,True,True,1086349999999999/2500000000000000,9813850000000001/8333333333333400
+mlcr-aa,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.211111111111111,overall,fraction,0.189241925,81.44478727802466,observed,False,False,,
+mlcr-aa,Neon/low,gemini-4-neon,low,0.261111111111111,overall,fraction,0.16391609999999998,18.595241328335987,observed,False,False,,
+mlcr-aa,Neon/medium,gemini-4-neon,medium,0.305555555555556,overall,fraction,0.18883885000000003,32.045028734834986,observed,True,False,,
+mlcr-aa,Neon/high,gemini-4-neon,high,0.288888888888889,overall,fraction,0.21174459999999998,43.97361400776164,observed,False,False,,
+mlcr-aa,Neon/xhigh,gemini-4-neon,xhigh,0.316666666666667,overall,fraction,0.36444075,122.74945979447357,observed,False,False,,
+aa-briefcase,Helium/minimal,gemini-helium,minimal,1132.78,elo,Elo,0.2470175600315934,132.19946296962638,observed,True,True,891074357292363/18698000000000000000,102847531846669/101984375000000000
+briefcase-rubric,Helium/minimal,gemini-helium,minimal,0.2808080808080808,rubric_pass_rate,fraction,0.2470175600315934,132.19946296962638,observed,True,True,891074357292363/5858585858585860,6582242038186816/2525252525252523
+aa-briefcase,Helium/low,gemini-helium,low,1198.05,elo,Elo,0.31283998041346156,164.2861723642422,observed,True,True,102847531846669/101984375000000000,30140237495027477/15990500000000000000
+briefcase-rubric,Helium/low,gemini-helium,low,0.30606060606060603,rubric_pass_rate,fraction,0.31283998041346156,164.2861723642422,observed,True,True,6582242038186816/2525252525252523,33790978564120874/12020202020202027
+aa-briefcase,Helium/medium,gemini-helium,medium,1517.86,elo,Elo,0.9156447303140111,354.2389360304311,observed,True,True,30140237495027477/15990500000000000000,5838520103423081/675300000000000000
+briefcase-rubric,Helium/medium,gemini-helium,medium,0.4767676767676768,rubric_pass_rate,fraction,0.9156447303140111,354.2389360304311,observed,True,True,2648949642593408/505050505050505,327464053330879/18989898989899
+aa-briefcase,Helium/high,gemini-helium,high,1652.92,elo,Elo,2.0833487509986273,710.4724268426569,observed,True,True,5838520103423081/675300000000000000,10120869914241747/985100000000000000
+briefcase-rubric,Helium/high,gemini-helium,high,0.5414141414141415,rubric_pass_rate,fraction,2.0833487509986273,710.4724268426569,observed,True,False,,
+aa-briefcase,Helium/xhigh,gemini-helium,xhigh,1751.43,elo,Elo,3.095435742422802,1009.7992771715374,observed,True,True,10120869914241747/985100000000000000,
+briefcase-rubric,Helium/xhigh,gemini-helium,xhigh,0.601010101010101,rubric_pass_rate,fraction,3.095435742422802,1009.7992771715374,observed,True,True,1047023752908918/59052059052059,499429560139755/2665544332211
+aa-briefcase,Hydrogen/low,gemini-4-hydrogen,low,945.8,elo,Elo,0.23810681645866977,123.92033577777869,observed,True,True,0,891074357292363/18698000000000000000
+briefcase-rubric,Hydrogen/low,gemini-4-hydrogen,low,0.2222222222222222,rubric_pass_rate,fraction,0.23810681645866977,123.92033577777869,observed,True,True,0,891074357292363/5858585858585860
+aa-briefcase,Hydrogen/medium,gemini-4-hydrogen,medium,1296.23,elo,Elo,0.6507497660546703,263.853473797481,observed,True,False,,
+briefcase-rubric,Hydrogen/medium,gemini-4-hydrogen,medium,0.4262626262626263,rubric_pass_rate,fraction,0.6507497660546703,263.853473797481,observed,True,True,33790978564120874/12020202020202027,2648949642593408/505050505050505
+aa-briefcase,Hydrogen/high,gemini-4-hydrogen,high,1493.62,elo,Elo,1.7343048636412086,577.6990970861012,observed,False,False,,
+briefcase-rubric,Hydrogen/high,gemini-4-hydrogen,high,0.5242424242424243,rubric_pass_rate,fraction,1.7343048636412086,577.6990970861012,observed,True,True,327464053330879/18989898989899,1047023752908918/59052059052059
+aa-briefcase,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,1560.24,elo,Elo,3.188216335830494,1045.1552211422209,observed,False,False,,
+briefcase-rubric,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.5595959595959596,rubric_pass_rate,fraction,3.188216335830494,1045.1552211422209,observed,False,False,,
+aa-briefcase,Neon/low,gemini-4-neon,low,1291.16,elo,Elo,0.9284522241978225,287.9857807375339,observed,False,False,,
+briefcase-rubric,Neon/low,gemini-4-neon,low,0.3898989898989899,rubric_pass_rate,fraction,0.9284522241978225,287.9857807375339,observed,False,False,,
+aa-briefcase,Neon/medium,gemini-4-neon,medium,1513.77,elo,Elo,2.1677853994664384,612.8840646118897,observed,False,False,,
+briefcase-rubric,Neon/medium,gemini-4-neon,medium,0.5323232323232323,rubric_pass_rate,fraction,2.1677853994664384,612.8840646118897,observed,False,False,,
+aa-briefcase,Neon/high,gemini-4-neon,high,1624.28,elo,Elo,4.226097945956676,1100.6334254812768,observed,False,False,,
+briefcase-rubric,Neon/high,gemini-4-neon,high,0.5818181818181818,rubric_pass_rate,fraction,4.226097945956676,1100.6334254812768,observed,False,False,,
+aa-briefcase,Neon/xhigh,gemini-4-neon,xhigh,1690.72,elo,Elo,6.691328575429038,1564.2027660398273,observed,False,False,,
+briefcase-rubric,Neon/xhigh,gemini-4-neon,xhigh,0.6202020202020202,rubric_pass_rate,fraction,6.691328575429038,1564.2027660398273,observed,True,True,499429560139755/2665544332211,
+omniscience,Helium/minimal,gemini-helium,minimal,18.4,net_score,signed_index,0.0004989910000000001,0.17972437036907024,observed,True,True,0,14876039999999999/183666666666667000000
+omniscience-accuracy,Helium/minimal,gemini-helium,minimal,0.48733333333333334,accuracy,fraction,0.0004989910000000001,0.17972437036907024,observed,True,True,0,14876039999999999/249999999999999600
+omniscience,Helium/low,gemini-helium,low,36.7666666666667,net_score,signed_index,0.001986595,1.1813539391064023,observed,True,True,14876039999999999/183666666666667000000,22277100000/67333333333333
+omniscience-accuracy,Helium/low,gemini-helium,low,0.5123333333333333,accuracy,fraction,0.001986595,1.1813539391064023,observed,True,True,14876039999999999/249999999999999600,60087750000000/540000000000001
+omniscience,Helium/medium,gemini-helium,medium,43.5,net_score,signed_index,0.004214305,2.4045375643412146,observed,True,True,22277100000/67333333333333,756213/1000000000
+omniscience-accuracy,Helium/medium,gemini-helium,medium,0.5286666666666666,accuracy,fraction,0.004214305,2.4045375643412146,observed,True,False,,
+omniscience,Helium/high,gemini-helium,high,46.5333333333333,net_score,signed_index,0.017486575,10.5785643071499,observed,False,False,,
+omniscience-accuracy,Helium/high,gemini-helium,high,0.5383333333333333,accuracy,fraction,0.017486575,10.5785643071499,observed,False,False,,
+omniscience,Helium/xhigh,gemini-helium,xhigh,47.9666666666667,net_score,signed_index,0.2396380005,128.45007311863534,observed,False,False,,
+omniscience-accuracy,Helium/xhigh,gemini-helium,xhigh,0.5593333333333333,accuracy,fraction,0.2396380005,128.45007311863534,observed,False,False,,
+omniscience,Hydrogen/low,gemini-4-hydrogen,low,36.1,net_score,signed_index,0.0033053949999999996,2.1923519178045954,observed,False,False,,
+omniscience-accuracy,Hydrogen/low,gemini-4-hydrogen,low,0.4623333333333333,accuracy,fraction,0.0033053949999999996,2.1923519178045954,observed,False,False,,
+omniscience,Hydrogen/medium,gemini-4-hydrogen,medium,41.9,net_score,signed_index,0.0086981225,5.848328640212437,observed,False,False,,
+omniscience-accuracy,Hydrogen/medium,gemini-4-hydrogen,medium,0.48333333333333334,accuracy,fraction,0.0086981225,5.848328640212437,observed,False,False,,
+omniscience,Hydrogen/high,gemini-4-hydrogen,high,43.6666666666667,net_score,signed_index,0.014063241500000002,9.641366386306517,observed,False,False,,
+omniscience-accuracy,Hydrogen/high,gemini-4-hydrogen,high,0.4816666666666667,accuracy,fraction,0.014063241500000002,9.641366386306517,observed,False,False,,
+omniscience,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,46.2666666666667,net_score,signed_index,0.1675039235,103.43218170403591,observed,False,False,,
+omniscience-accuracy,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.5046666666666667,accuracy,fraction,0.1675039235,103.43218170403591,observed,False,False,,
+omniscience,Neon/low,gemini-4-neon,low,48.5,net_score,signed_index,0.00799537,4.065846071304334,observed,True,True,756213/1000000000,10870830000000003/2600000000000000000
+omniscience-accuracy,Neon/low,gemini-4-neon,low,0.5663333333333334,accuracy,fraction,0.00799537,4.065846071304334,observed,True,True,60087750000000/540000000000001,10870830000000003/13000000000000000
+omniscience,Neon/medium,gemini-4-neon,medium,51.1,net_score,signed_index,0.018866200000000003,9.931434126706764,observed,True,True,10870830000000003/2600000000000000000,28000102999999997/2666666666666700000
+omniscience-accuracy,Neon/medium,gemini-4-neon,medium,0.5793333333333334,accuracy,fraction,0.018866200000000003,9.931434126706764,observed,True,True,10870830000000003/13000000000000000,28000102999999997/14666666666666600
+omniscience,Neon/high,gemini-4-neon,high,53.7666666666667,net_score,signed_index,0.046866303,24.7601923229143,observed,True,True,28000102999999997/2666666666666700000,347718101/1000000000
+omniscience-accuracy,Neon/high,gemini-4-neon,high,0.594,accuracy,fraction,0.046866303,24.7601923229143,observed,True,True,28000102999999997/14666666666666600,3477181010000000/106666666666667
+omniscience,Neon/xhigh,gemini-4-neon,xhigh,54.7666666666667,net_score,signed_index,0.394584404,193.99602541479197,observed,True,True,347718101/1000000000,
+omniscience-accuracy,Neon/xhigh,gemini-4-neon,xhigh,0.6046666666666667,accuracy,fraction,0.394584404,193.99602541479197,observed,True,True,3477181010000000/106666666666667,
+hle-diamond,Helium/minimal,gemini-helium,minimal,0.271,accuracy,fraction,0.009565197,5.873707482116762,observed,True,True,0,2960209/44000000
+hle-diamond,Helium/low,gemini-helium,low,0.337,accuracy,fraction,0.0140055105,8.826668327698359,observed,True,True,2960209/44000000,6736809149999999/20500000000000000
+hle-diamond,Helium/medium,gemini-helium,medium,0.45,accuracy,fraction,0.0518435805,30.765829499217652,observed,True,False,,
+hle-diamond,Helium/high,gemini-helium,high,0.571,accuracy,fraction,0.2291882895,127.57771335032335,observed,True,False,,
+hle-diamond,Helium/xhigh,gemini-helium,xhigh,0.647,accuracy,fraction,1.3488746580000002,567.3712858911341,observed,False,False,,
+hle-diamond,Hydrogen/low,gemini-4-hydrogen,low,0.322,accuracy,fraction,0.0260428905,17.91573034124314,observed,False,False,,
+hle-diamond,Hydrogen/medium,gemini-4-hydrogen,medium,0.477,accuracy,fraction,0.1438707225,91.89781175070071,observed,False,False,,
+hle-diamond,Hydrogen/high,gemini-4-hydrogen,high,0.549,accuracy,fraction,0.372531147,212.44981847883764,observed,False,False,,
+hle-diamond,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.588,accuracy,fraction,1.291320477,608.9642074035352,observed,False,False,,
+hle-diamond,Neon/low,gemini-4-neon,low,0.542,accuracy,fraction,0.08137360199999999,42.81209566248064,observed,True,True,6736809149999999/20500000000000000,4957161900000001/2350000000000000
+hle-diamond,Neon/medium,gemini-4-neon,medium,0.636,accuracy,fraction,0.27966007800000003,142.9618936139301,observed,True,True,4957161900000001/2350000000000000,46247150700000007/4800000000000000
+hle-diamond,Neon/high,gemini-4-neon,high,0.684,accuracy,fraction,0.7421315850000001,345.66950311284205,observed,True,True,46247150700000007/4800000000000000,12044334899999999/290000000000000
+hle-diamond,Neon/xhigh,gemini-4-neon,xhigh,0.713,accuracy,fraction,1.946565075,797.3411247161722,observed,True,True,12044334899999999/290000000000000,
+critpt-v2,Helium/minimal,gemini-helium,minimal,0.674285714285714,accuracy,fraction,0.06397217492892858,34.84117166189582,observed,True,True,0,290845857892857/1095238095238100
+critpt-v2,Helium/low,gemini-helium,low,0.74,accuracy,fraction,0.0814229264025,43.75320442998699,observed,True,True,290845857892857/1095238095238100,790471127207143/228571428571430
+critpt-v2,Helium/medium,gemini-helium,medium,0.785714285714286,accuracy,fraction,0.2395171518439286,108.72848681097084,observed,True,True,790471127207143/228571428571430,6097622212542857/100000000000000
+critpt-v2,Helium/high,gemini-helium,high,0.791428571428571,accuracy,fraction,0.6871475298717857,296.4892589073382,observed,True,False,,
+critpt-v2,Helium/xhigh,gemini-helium,xhigh,0.788571428571429,accuracy,fraction,1.6868303989875,668.6137576612178,observed,False,False,,
+critpt-v2,Hydrogen/low,gemini-4-hydrogen,low,0.66,accuracy,fraction,0.10651791099724654,56.58893332552342,observed,False,False,,
+critpt-v2,Hydrogen/medium,gemini-4-hydrogen,medium,0.777142857142857,accuracy,fraction,0.29562986331,153.98818015047632,observed,False,False,,
+critpt-v2,Hydrogen/high,gemini-4-hydrogen,high,0.78,accuracy,fraction,0.661200260112857,335.67085906983294,observed,False,False,,
+critpt-v2,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.805714285714286,accuracy,fraction,1.4590415943525,680.081973243735,observed,True,True,6097622212542857/100000000000000,
+critpt-v2,Neon/low,gemini-4-neon,low,0.78,accuracy,fraction,0.30293346681001043,124.91646333736796,observed,False,False,,
+critpt-v2,Neon/medium,gemini-4-neon,medium,0.78,accuracy,fraction,0.8043839459029744,316.4926390381999,observed,False,False,,
+critpt-v2,Neon/high,gemini-4-neon,high,0.765714285714286,accuracy,fraction,1.5726741913529554,593.0882101852561,observed,False,False,,
+critpt-v2,Neon/xhigh,gemini-4-neon,xhigh,0.774285714285714,accuracy,fraction,2.698741435030317,965.07536104609,observed,False,False,,
+critpt-v2-hard,Helium/minimal,gemini-helium,minimal,0.475,accuracy,fraction,0.069243514235625,37.4498529128689,observed,True,True,0,36100320087/136000000000
+critpt-v2-hard,Helium/low,gemini-helium,low,0.56,accuracy,fraction,0.09180621429,49.08957944114643,observed,True,True,36100320087/136000000000,20554101248437503/6500000000000000
+critpt-v2-hard,Helium/medium,gemini-helium,medium,0.625,accuracy,fraction,0.29734722677437503,132.68268070351485,observed,True,True,20554101248437503/6500000000000000,160212402076874997/3500000000000000
+critpt-v2-hard,Helium/high,gemini-helium,high,0.635,accuracy,fraction,0.900875304433125,379.3064608965883,observed,True,False,,
+critpt-v2-hard,Helium/xhigh,gemini-helium,xhigh,0.63,accuracy,fraction,2.1606156526293754,835.5116503966292,observed,False,False,,
+critpt-v2-hard,Hydrogen/low,gemini-4-hydrogen,low,0.48,accuracy,fraction,0.12861780784798724,66.83635232078508,observed,False,False,,
+critpt-v2-hard,Hydrogen/medium,gemini-4-hydrogen,medium,0.61,accuracy,fraction,0.37441336269750003,192.36542824339054,observed,False,False,,
+critpt-v2-hard,Hydrogen/high,gemini-4-hydrogen,high,0.615,accuracy,fraction,0.8776583609325002,439.0958304452214,observed,False,False,,
+critpt-v2-hard,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.66,accuracy,fraction,1.899471247543125,868.4546550650109,observed,True,True,160212402076874997/3500000000000000,
+critpt-v2-hard,Neon/low,gemini-4-neon,low,0.62,accuracy,fraction,0.3715907153420731,150.64637300585767,observed,False,False,,
+critpt-v2-hard,Neon/medium,gemini-4-neon,medium,0.615,accuracy,fraction,1.0504983011014746,403.8330711052916,observed,False,False,,
+critpt-v2-hard,Neon/high,gemini-4-neon,high,0.59,accuracy,fraction,2.0631224661264587,760.3304879087806,observed,False,False,,
+critpt-v2-hard,Neon/xhigh,gemini-4-neon,xhigh,0.605,accuracy,fraction,3.464886309112457,1210.7975361008073,observed,False,False,,
+frontierphysics,Helium/minimal,gemini-helium,minimal,0.00975767994052101,accuracy,fraction,0.30901441122500006,128.1657970462353,observed,True,True,0,54535659831458322/2884625694165277
+frontierphysics,Helium/low,gemini-helium,low,0.01806978138356717,accuracy,fraction,0.5012994811180557,163.97125209267725,observed,True,False,,
+frontierphysics,Helium/medium,gemini-helium,medium,0.06745019382382655,accuracy,fraction,1.3997276078541665,406.96287028706575,observed,True,True,54535659831458322/2884625694165277,87686289547055630/2680208617026743
+frontierphysics,Helium/high,gemini-helium,high,0.11340625068232715,accuracy,fraction,3.0097896531583337,801.0892347579896,observed,True,False,,
+frontierphysics,Helium/xhigh,gemini-helium,xhigh,0.2014606246751637,accuracy,fraction,5.784042085206948,1252.7863528916594,observed,True,True,87686289547055630/2680208617026743,790388074226833200/4445974962077507
+frontierphysics,Hydrogen/low,gemini-4-hydrogen,low,0.014463715329573275,accuracy,fraction,0.5944386075019297,166.7724959654073,observed,False,False,,
+frontierphysics,Hydrogen/medium,gemini-4-hydrogen,medium,0.06656946148700402,accuracy,fraction,1.4021903047347226,453.64331817503074,observed,False,False,,
+frontierphysics,Hydrogen/high,gemini-4-hydrogen,high,0.11377011577183016,accuracy,fraction,3.6615818076472215,1003.4851401774614,observed,True,False,,
+frontierphysics,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.1477273255905827,accuracy,fraction,6.126217719613889,1554.5004065755822,observed,False,False,,
+frontierphysics,Neon/low,gemini-4-neon,low,0.058203251351913364,accuracy,fraction,1.7236276127579582,456.72454747061505,observed,False,False,,
+frontierphysics,Neon/medium,gemini-4-neon,medium,0.11964154603467968,accuracy,fraction,3.6792549453880694,948.3190473887406,observed,True,False,,
+frontierphysics,Neon/high,gemini-4-neon,high,0.20787965211487255,accuracy,fraction,8.159611155256641,1728.8132472857874,observed,True,False,,
+frontierphysics,Neon/xhigh,gemini-4-neon,xhigh,0.24592037429593877,accuracy,fraction,13.68792282747528,2473.112020082959,observed,True,True,790388074226833200/4445974962077507,
+healthbench,Hydrogen/low,gemini-4-hydrogen,low,0.5386865288913519,score,fraction,0.0089490189,6.174210547443575,observed,True,True,0,3742423499999999/13932622845962800
+healthbench,Hydrogen/medium,gemini-4-hydrogen,medium,0.5526191517373147,score,fraction,0.012691442399999999,8.567599605207375,observed,True,True,3742423499999999/13932622845962800,
+healthbench,Hydrogen/high,gemini-4-hydrogen,high,0.5504397268686085,score,fraction,0.0150779754,10.334571930375558,observed,False,False,,
+healthbench,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.5261558584350032,score,fraction,0.0262244175,16.959888048743398,observed,False,False,,
+healthbench,Neon/low,gemini-4-neon,low,0.5426181328576475,score,fraction,0.021501858000000002,11.288494698483927,observed,False,False,,
+healthbench,Neon/medium,gemini-4-neon,medium,0.5461254541100713,score,fraction,0.0277720776,14.674030944069925,observed,False,False,,
+healthbench,Neon/high,gemini-4-neon,high,0.5455900736860836,score,fraction,0.032016810599999994,16.800214459454896,observed,False,False,,
+healthbench,Neon/xhigh,gemini-4-neon,xhigh,0.5297991220940478,score,fraction,0.046157214,23.988418013050318,observed,False,False,,
+mka,Helium/xhigh,gemini-helium,xhigh,0.5380580701999018,wsr,fraction,2.1130560627165003,535.6300736158672,observed,True,True,506190788251981/26355214650466,32489623200655457/267636887645955
+mka,Neon/low,gemini-4-neon,low,0.43350291001177554,wsr,fraction,0.7237146827693686,197.14531738192179,observed,True,True,0,41626575643497630/3778221203630683
+mka,Neon/medium,gemini-4-neon,medium,0.5090673340843892,wsr,fraction,1.5562461956393212,432.2509793623678,observed,True,True,41626575643497630/3778221203630683,506190788251981/26355214650466
+mka,Neon/high,gemini-4-neon,high,0.5459386898347637,wsr,fraction,3.289420634551147,822.6832322625298,observed,True,False,,
+mka,Neon/xhigh,gemini-4-neon,xhigh,0.5648217589644973,wsr,fraction,5.362018382782046,1227.2190478132945,observed,True,True,32489623200655457/267636887645955,
+aa-3d,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,1119.0745,elo,Elo,4.334461960940453,1140.758740460686,observed,True,True,0,3623468407384207/100001100000000000
+aa-3d,Neon/xhigh,gemini-4-neon,xhigh,1219.0756,elo,Elo,7.95793036832466,1775.9608967266022,observed,True,True,3623468407384207/100001100000000000,
+harvey-lab-aa,Neon/xhigh,gemini-4-neon,xhigh,0.058333333333333334,strict_pass,fraction,7.565369197181962,1420.9195419297973,observed,True,True,0,
+vials-aa,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.6492890995260664,pass_rate,fraction,1.043454098671118,325.39359557681854,observed,True,True,0,463200094112011/36241984945637
+vials-aa,Neon/xhigh,gemini-4-neon,xhigh,0.7109004739336493,pass_rate,fraction,1.8308942586615367,425.9664306979144,observed,True,True,463200094112011/36241984945637,
+aa-inboxbench,Helium/high,gemini-helium,high,0.26666666666666666,pass_rate,fraction,,151.3379259029981,cost_or_quality_missing,,,,
+aa-inboxbench,Helium/xhigh,gemini-helium,xhigh,0.26666666666666666,pass_rate,fraction,,200.1299407887724,cost_or_quality_missing,,,,
+aa-inboxbench,Hydrogen/high,gemini-4-hydrogen,high,0.06666666666666667,pass_rate,fraction,,215.87203107824885,cost_or_quality_missing,,,,
+aa-inboxbench,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.2,pass_rate,fraction,,386.25672150860265,cost_or_quality_missing,,,,
+aa-inboxbench,Neon/high,gemini-4-neon,high,0.3333333333333333,pass_rate,fraction,,405.13357100675296,cost_or_quality_missing,,,,
+aa-inboxbench,Neon/xhigh,gemini-4-neon,xhigh,0.4,pass_rate,fraction,,621.0669734594143,cost_or_quality_missing,,,,
+aa-calendarbench,Hydrogen/high,gemini-4-hydrogen,high,0.7692307692307693,pass_rate,fraction,,216.57934496310065,cost_or_quality_missing,,,,
+aa-calendarbench,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.7692307692307693,pass_rate,fraction,,378.43868004759435,cost_or_quality_missing,,,,
+aa-calendarbench,Neon/high,gemini-4-neon,high,0.7692307692307693,pass_rate,fraction,,370.37197301199103,cost_or_quality_missing,,,,
+aa-calendarbench,Neon/xhigh,gemini-4-neon,xhigh,0.7692307692307693,pass_rate,fraction,,589.4624354683011,cost_or_quality_missing,,,,
+deeprsi,Neon/xhigh,gemini-4-neon,xhigh,1642.34532729195,elo,Elo,,21641.044570087073,cost_or_quality_missing,,,,
+tinkerbench-aa,Neon/xhigh,gemini-4-neon,xhigh,23.391099078298,score,index points,,2396.2366981335012,cost_or_quality_missing,,,,
+atlas-finance-aa,Hydrogen/xhigh,gemini-4-hydrogen,xhigh,0.16666666666666669,pass_rate,fraction,,1632.5947232715284,cost_or_quality_missing,,,,
+atlas-finance-aa,Neon/xhigh,gemini-4-neon,xhigh,0.23333333333333336,pass_rate,fraction,,2159.237510118734,cost_or_quality_missing,,,,

@@ -1,6 +1,6 @@
-"""Offline Pareto frontier, v0.8.0.1 squared-loss replay, sensitivity, and cost-check evaluator for Gemini 4 & Helium AA benchmarks.
+"""Offline Pareto frontier, v0.10.0 IIA + C/p minimax-regret replay, sensitivity, and cost-check evaluator for Gemini 4 & Helium AA benchmarks.
 
-Modeled after CyberChun0329/codex-agent-presets (v0.8.0 replay.py + v0.5.0 evaluate.py, Python stdlib only).
+Modeled after CyberChun0329/codex-agent-presets (v0.10.0 replay.py + v0.5.0 evaluate.py, Python stdlib only).
 """
 import argparse
 import csv
@@ -9,9 +9,7 @@ import json
 import math
 from collections import defaultdict
 from fractions import Fraction
-from itertools import combinations
 from pathlib import Path
-from statistics import mean
 
 HERE = Path(__file__).resolve().parent
 
@@ -30,99 +28,179 @@ CORE_BENCHMARKS = [
     "hle-diamond",
     "critpt-v2",
     "critpt-v2-hard",
+    "frontierphysics",
     "healthbench",
     "mka",
     "aa-3d",
     "harvey-lab-aa",
+    "vials-aa",
+    "aa-inboxbench",
+    "aa-calendarbench",
+    "deeprsi",
+    "tinkerbench-aa",
+    "atlas-finance-aa",
     "artificial-analysis-intelligence-index",
 ]
 
-# Upstream v0.8.0 selection weights (Balance w=1.0, Quality w=0.5)
-V080_WEIGHTS = {"balance": 1.0, "quality": 0.5}
-V080_EPSILON = 1e-10
+# Exact upstream v0.10.0 IIA cost weights (Balance k=0.05, Quality k=0.025)
+V010_WEIGHTS = {"balance": 0.05, "quality": 0.025}
 
-# All 11 non-low Gemini variants (Helium M/H/X + Hydrogen M/H/X + Neon M/H/X + Carbon M/H)
-NON_LOW_POOL = frozenset({
+# All 15 Antigravity-selectable Gemini pairs (excluding only unavailable Helium/minimal; no Low or Carbon ban)
+SELECTABLE_15 = frozenset({
+    "Helium/low",
     "Helium/medium",
     "Helium/high",
     "Helium/xhigh",
+    "Hydrogen/low",
     "Hydrogen/medium",
     "Hydrogen/high",
     "Hydrogen/xhigh",
+    "Neon/low",
     "Neon/medium",
     "Neon/high",
     "Neon/xhigh",
+    "Carbon/low",
     "Carbon/medium",
     "Carbon/high",
 })
 
-# Option B 6-tier routine /swarm worker pool (excluding Minimal, Low, Hydrogen/M, Hydrogen/X, Neon/X, Carbon)
-WORKER_POOL = frozenset({
-    "Helium/medium",
-    "Helium/high",
-    "Helium/xhigh",
-    "Hydrogen/high",
-    "Neon/medium",
-    "Neon/high",
+# Adopted 10-pair v0.10.0 Gemini routing pool (short notation)
+ADOPTED_POOL = frozenset({
+    "Helium/L",
+    "Helium/M",
+    "Helium/H",
+    "Helium/X",
+    "Hydrogen/L",
+    "Hydrogen/H",
+    "Neon/L",
+    "Neon/M",
+    "Neon/H",
+    "Neon/X",
 })
 
-# Panels evaluated under the v0.8.0.1 squared-loss + skip_anchor sensitivity audit
-V0801_PANELS = [
-    "artificial-analysis-intelligence-index",
-    "frontiercode-2-0",
-    "terminalbench-4-1",
-    "terminalbench-4-0",
-    "terminal-bench-science",
-    "automationbench-aa",
-    "gdp-pdf",
-    "mlcr-aa",
-    "aa-briefcase",
-    "briefcase-presentation",
-    "briefcase-analytical",
-    "briefcase-rubric",
-    "omniscience",
-    "omniscience-accuracy",
-    "hle-diamond",
-    "critpt-v2",
-    "critpt-v2-hard",
-    "healthbench",
-    "mka",
-    "CLI:Index",
-    "CLI:FC@cache=1",
-    "CLI:FC@cache=0",
-    "CLI:QA@cache=1",
-    "CLI:QA@cache=0",
-    "CLI:TB@cache=1",
-    "CLI:TB@cache=0",
-    "IDX:Finance & Accounting Index",
-    "IDX:Strategy & Operations Index",
-    "IDX:Legal Index",
-    "IDX:Healthcare & Medical Index",
-    "IDX:Engineering Index",
-    "IDX:Economics Index",
+UNIT_SCALE = {
+    "fraction": 1.0,
+    "index points": 100.0,
+    "signed_index": 200.0,
+    "Elo": 1000.0,
+}
+
+# Multi-scenario minimax-regret groups matching upstream v0.10.0 replay.py
+SCENARIOS = {
+    "Industry": (
+        "IDX:Finance",
+        "IDX:Strategy",
+        "IDX:Legal",
+        "IDX:Healthcare",
+        "IDX:Engineering",
+        "IDX:Economics",
+    ),
+    "CLI:FC": ("CLI:FC@cache=0", "CLI:FC@cache=1"),
+    "CLI:QA": ("CLI:QA@cache=0", "CLI:QA@cache=1"),
+    "CLI:TB": ("CLI:TB@cache=0", "CLI:TB@cache=1"),
+}
+
+# All panels evaluated in sensitivity-v0.10.0.csv: (panel_name, per_pass)
+V010_SENSITIVITY_PANELS = [
+    ("artificial-analysis-intelligence-index", False),
+    ("Industry", False),
+    ("IDX:Finance", False),
+    ("IDX:Strategy", False),
+    ("IDX:Legal", False),
+    ("IDX:Healthcare", False),
+    ("IDX:Engineering", False),
+    ("IDX:Economics", False),
+    ("frontiercode-2-0", False),
+    ("terminalbench-4-1", True),
+    ("terminalbench-4-0", True),
+    ("terminal-bench-science", True),
+    ("automationbench-aa", False),
+    ("gdp-pdf", True),
+    ("mlcr-aa", True),
+    ("aa-briefcase", False),
+    ("briefcase-analytical", False),
+    ("briefcase-presentation", False),
+    ("briefcase-rubric", False),
+    ("briefcase-docx", False),
+    ("briefcase-xlsx", False),
+    ("omniscience", False),
+    ("omniscience-accuracy", False),
+    ("hle-diamond", True),
+    ("critpt-v2", True),
+    ("critpt-v2-hard", True),
+    ("frontierphysics", True),
+    ("harvey-lab-aa", False),
+    ("aa-3d", False),
+    ("mka", False),
+    ("vials-aa", True),
+    ("healthbench", False),
+    ("healthbench-professional", False),
+    ("aa-inboxbench", False),
+    ("aa-calendarbench", False),
+    ("deeprsi", False),
+    ("tinkerbench-aa", False),
+    ("atlas-finance-aa", False),
+    ("ToneBench-Elo", False),
+    ("ToneBench-Score", False),
+    ("NewsLabs", False),
+    ("CLI:Index", False),
+    ("CLI:FC", False),
+    ("CLI:FC@cache=1", False),
+    ("CLI:FC@cache=0", False),
+    ("CLI:QA", True),
+    ("CLI:QA@cache=1", True),
+    ("CLI:QA@cache=0", True),
+    ("CLI:TB", True),
+    ("CLI:TB@cache=1", True),
+    ("CLI:TB@cache=0", True),
 ]
 
-# Task-to-panel mapping for v0.8.0.1 Option B selection replay (aligned with routing-0.8.0.1.csv)
-V0801_TASKS = [
-    ("03", "Document synthesis (stated facts)", ["gdp-pdf"], ["mlcr-aa"], "Helium/M", "Neon/M"),
-    ("04", "Single-path trace & fixed-reference review", ["CLI:QA@cache=1"], ["CLI:QA@cache=0", "omniscience", "mlcr-aa"], "Hydrogen/H", "Hydrogen/H"),
-    ("05", "Settled writing & editing", ["aa-briefcase"], ["briefcase-presentation", "briefcase-rubric"], "Helium/M", "Helium/M"),
-    ("06", "Build, test, ABI & verification gates", ["terminalbench-4-1"], ["CLI:TB@cache=1", "CLI:TB@cache=0"], "Helium/H", "Helium/H"),
-    ("07", "Ordinary single-component feature/fix/refactor", ["frontiercode-2-0"], ["CLI:FC@cache=1", "CLI:FC@cache=0", "artificial-analysis-intelligence-index"], "Helium/X", "Helium/X"),
-    ("08", "State- or permission-constrained workflows", ["automationbench-aa"], ["mka"], "Helium/H", "Helium/X"),
-    ("09", "Evidence & rule judgment; independent blind review", ["omniscience"], ["IDX:Engineering Index", "IDX:Legal Index", "IDX:Finance & Accounting Index"], "Neon/M", "Neon/H"),
-    ("10", "Conflicting-record or multi-component reconstruction", ["mlcr-aa", "CLI:QA@cache=1"], ["CLI:QA@cache=0", "gdp-pdf", "omniscience"], "Neon/M", "Neon/H"),
-    ("11", "Terminal-led environment recovery", ["terminalbench-4-1"], ["CLI:TB@cache=1", "CLI:TB@cache=0"], "Helium/H", "Neon/H"),
-    ("12", "Non-terminal exploratory workflows; editable/visual deliverables", ["aa-briefcase", "briefcase-presentation"], ["mka", "automationbench-aa"], "Helium/H", "Helium/X"),
-    ("13", "Demanding cross-component E2E integration", ["frontiercode-2-0"], ["CLI:FC@cache=1", "CLI:Index", "terminalbench-4-1"], "Neon/H", "Neon/H"),
-    ("14", "Scientific computation & numerical validation", ["terminal-bench-science"], ["hle-diamond"], "Neon/M", "Neon/H"),
-    ("15", "Hard fixed-answer reasoning (independent solving)", ["hle-diamond"], ["omniscience"], "Neon/M", "Neon/H"),
-    ("16", "Offline research physics (CritPt-like tools)", ["critpt-v2"], ["critpt-v2-hard"], "Helium/M", "Helium/M"),
+# Exact 38 upstream v0.10.0 task cases mapped to Gemini 2026-12-27 panels:
+# (id, panel, cost_mode, fit)
+V010_TASKS = [
+    ("01", "artificial-analysis-intelligence-index", "single", "context"),
+    ("02", "gdp-pdf", "single", "context"),
+    ("03", "gdp-pdf", "single", "context"),
+    ("05", "vials-aa", "pass", "context"),
+    ("09", "omniscience", "single", "context"),
+    ("09p", "Industry", "single", "review"),
+    ("12", "gdp-pdf", "pass", "related"),
+    ("13", "CLI:QA@cache=1", "pass", "context"),
+    ("14", "mlcr-aa", "pass", "review"),
+    ("14c", "CLI:QA", "pass", "direct"),
+    ("18", "briefcase-rubric", "single", "context"),
+    ("30", "harvey-lab-aa", "single", "review"),
+    ("31", "hle-diamond", "pass", "context"),
+    ("31h", "hle-diamond", "pass", "related"),
+    ("33", "hle-diamond", "pass", "context"),
+    ("35", "critpt-v2", "pass", "direct"),
+    ("37", "aa-briefcase", "single", "context"),
+    ("38", "briefcase-docx", "single", "review"),
+    ("38e", "briefcase-docx", "single", "context"),
+    ("38v", "ToneBench-Elo", "single", "related"),
+    ("39", "CLI:FC", "single", "context"),
+    ("44", "CLI:FC", "single", "review"),
+    ("44m", "frontiercode-2-0", "single", "context"),
+    ("71", "aa-3d", "single", "context"),
+    ("73", "aa-3d", "single", "direct"),
+    ("48", "automationbench-aa", "single", "review"),
+    ("56", "CLI:TB", "pass", "related"),
+    ("56o", "mka", "single", "context"),
+    ("52", "briefcase-xlsx", "single", "context"),
+    ("55", "IDX:Engineering", "single", "context"),
+    ("57", "terminal-bench-science", "pass", "context"),
+    ("57t", "terminal-bench-science", "pass", "related"),
+    ("58", "terminal-bench-science", "pass", "context"),
+    ("60", "briefcase-analytical", "single", "context"),
+    ("63", "deeprsi", "single", "context"),
+    ("64", "frontierphysics", "pass", "context"),
+    ("64a", "frontierphysics", "pass", "context"),
+    ("70", "briefcase-presentation", "single", "context"),
 ]
 
 
 def read_csv(path: Path):
-    with path.open(encoding="utf-8", newline="") as f:
+    with path.open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -130,7 +208,7 @@ def write_csv(path: Path, rows):
     if not rows:
         return
     with path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -176,55 +254,39 @@ def classify(points):
     return result
 
 
-def v080_coordinates(panel_obs):
-    """Normalize quality gap dQ and log2 cost gap dC between cheapest L and best-scoring H."""
-    priced = {pair: (q, c) for pair, (q, c) in panel_obs.items() if c is not None and c > 0}
-    if not priced:
-        return {}, ()
-    low = min(priced, key=lambda pair: (priced[pair][1], -priced[pair][0], pair))
-    high = min(priced, key=lambda pair: (-priced[pair][0], priced[pair][1], pair))
-    q_low, c_low = priced[low]
-    q_high, c_high = priced[high]
-    if low == high or q_high == q_low or c_high == c_low:
-        points = {pair: (float(q < q_high), float(c > c_low)) for pair, (q, c) in priced.items()}
-        return points, (low,)
-    points = {
-        pair: ((q_high - q) / (q_high - q_low), math.log2(c / c_low) / math.log2(c_high / c_low))
-        for pair, (q, c) in priced.items()
-    }
-    return points, (low, high)
+def compare(panels, panel, weight, per_pass, elo_scale=1000):
+    """Exact upstream v0.10.0 IIA + C/p minimax-regret selector.
 
+    Maximizes `score / scale - weight * log2(cost_eff)` within each scenario,
+    minimizes worst observed regret across scenarios, and reports `unresolved`
+    when an incomplete challenger's observed max regret <= the best complete pair's.
+    """
+    groups = SCENARIOS.get(panel, (panel,))
+    losses = defaultdict(list)
+    for group in groups:
+        utility = {}
+        for pair, (q, cost, scale) in panels[group].items():
+            score = q / (elo_scale if scale == 1000 else scale)
+            if per_pass:
+                if not 0 <= score <= 1:
+                    raise ValueError(f"Expected a pass rate: {group} {pair} ({score})")
+                if score == 0:
+                    continue
+                cost /= score
+            utility[pair] = score - weight * math.log2(cost)
+        if not utility:
+            return "unresolved"
+        best = max(utility.values())
+        for pair, value in utility.items():
+            losses[pair].append(best - value)
 
-def v080_compare(panel_names, losses_by_panel):
-    """Multi-panel Condorcet pairwise mean loss comparison (exact port of upstream v0.8.0 replay.py)."""
-    if not panel_names:
-        return "—", "no fit", 0, None
-    pool = sorted(set().union(*(losses_by_panel[p] for p in panel_names)))
-    defeated, incomparable = set(), set()
-    gaps = defaultdict(list)
-    for left, right in combinations(pool, 2):
-        shared = [p for p in panel_names if left in losses_by_panel[p] and right in losses_by_panel[p]]
-        if not shared:
-            incomparable.update((left, right))
-            continue
-        difference = mean(losses_by_panel[p][left] - losses_by_panel[p][right] for p in shared)
-        gaps[left].append(-difference)
-        gaps[right].append(difference)
-        if abs(difference) > V080_EPSILON:
-            defeated.add(left if difference > 0 else right)
-    winners = sorted(set(pool) - defeated - incomparable) if len(pool) > 1 else []
-    if len(pool) < 2:
-        status = "insufficient"
-    elif len(winners) > 1:
-        status = "tie"
-    elif winners:
-        status = "conditional"
-    else:
-        status = "incomparable" if incomparable else "cycle"
-    winner_str = " / ".join(short_pair(w) for w in winners) or "—"
-    raw_margin = min(gaps[winners[0]]) if winners else None
-    margin = (0.0 if abs(raw_margin) <= V080_EPSILON else raw_margin) if raw_margin is not None else None
-    return winner_str, status, len(pool), margin
+    complete = {p: max(v) for p, v in losses.items() if len(v) == len(groups)}
+    if not complete:
+        return "unresolved"
+    winner = min(complete, key=complete.get)
+    if any(p != winner and max(v) <= complete[winner] for p, v in losses.items()):
+        return "unresolved"
+    return winner
 
 
 def reconstruct_total_cost(row):
@@ -295,34 +357,62 @@ def build_comparisons(observations, exclude_models=()):
     return out
 
 
-def build_v080_panels(observations, components, cap_indexes, cli_rows, model_prices, allowed_pairs):
+def build_v010_panels(observations, components, cap_indexes, cli_rows, writing_rows, model_prices, allowed_short_pairs):
     panels = defaultdict(dict)
+
     for row in observations:
-        pair = row["pair"]
-        if pair not in allowed_pairs:
+        if row["pair"] not in SELECTABLE_15:
             continue
-        if row["quality"] and row["usd_per_task"]:
-            q = float(row["quality"]) * (100.0 if row["metric_unit"] == "fraction" else 1.0)
-            c = float(row["usd_per_task"])
-            if c > 0:
-                panels[row["benchmark"]][pair] = (q, c)
+        sp = short_pair(row["pair"])
+        if sp not in allowed_short_pairs:
+            continue
+        if not row["quality"]:
+            continue
+        c_str = row["usd_per_task"] or row["eval_cost_total_usd"]
+        if not c_str:
+            continue
+        c = float(c_str)
+        if c <= 0:
+            continue
+        q = float(row["quality"])
+        scale = UNIT_SCALE[row["metric_unit"]]
+        panels[row["benchmark"]][sp] = (q, c, scale)
 
-    briefcase_costs = {p: c for p, (_, c) in panels["aa-briefcase"].items()}
+    briefcase_costs = {p: c for p, (_, c, _) in panels["aa-briefcase"].items()}
     for row in components:
-        pair = row["pair"]
-        if pair in briefcase_costs:
-            if row.get("briefcase_presentation_elo"):
-                panels["briefcase-presentation"][pair] = (
-                    float(row["briefcase_presentation_elo"]),
-                    briefcase_costs[pair],
-                )
-            if row.get("briefcase_analytical_elo"):
-                panels["briefcase-analytical"][pair] = (
-                    float(row["briefcase_analytical_elo"]),
-                    briefcase_costs[pair],
-                )
+        if row["pair"] not in SELECTABLE_15:
+            continue
+        sp = short_pair(row["pair"])
+        if sp not in allowed_short_pairs or sp not in briefcase_costs:
+            continue
+        if row.get("briefcase_analytical_elo"):
+            panels["briefcase-analytical"][sp] = (float(row["briefcase_analytical_elo"]), briefcase_costs[sp], 1000.0)
+        if row.get("briefcase_presentation_elo"):
+            panels["briefcase-presentation"][sp] = (float(row["briefcase_presentation_elo"]), briefcase_costs[sp], 1000.0)
 
-    # Native Antigravity CLI v2.1 overall + cache=0/cache=1 component panels (CLI:FC, CLI:QA, CLI:TB)
+    for row in writing_rows:
+        sp = row["pair"]
+        if "?" in sp or sp.endswith("/Min") or sp not in allowed_short_pairs:
+            continue
+        if row["test"] == "ToneBench" and row.get("elo") and row.get("cost"):
+            c = float(row["cost"])
+            if c > 0:
+                panels["ToneBench-Elo"][sp] = (float(row["elo"]), c, 1000.0)
+                if row.get("writing"):
+                    panels["ToneBench-Score"][sp] = (float(row["writing"]), c, 100.0)
+        elif row["test"] == "News" and row.get("writing") and row.get("cost"):
+            c = float(row["cost"])
+            if c > 0:
+                panels["NewsLabs"][sp] = (float(row["writing"]), c, 100.0)
+        elif row["test"] == "docx" and row.get("writing") and row.get("cost"):
+            c = float(row["cost"])
+            if c > 0:
+                panels["briefcase-docx"][sp] = (float(row["writing"]), c, 1.0)
+        elif row["test"] == "xlsx" and row.get("writing") and row.get("cost"):
+            c = float(row["cost"])
+            if c > 0:
+                panels["briefcase-xlsx"][sp] = (float(row["writing"]), c, 1.0)
+
     cli_component_specs = (
         ("CLI:FC", "frontiercode_aa_2_0_mean_score_fraction", "frontiercode_2_0_mean_input_tokens", "frontiercode_2_0_mean_output_tokens"),
         ("CLI:QA", "swe_atlas_qna_aa_pass_at_1_fraction", "swe_atlas_qna_mean_input_tokens", "swe_atlas_qna_mean_output_tokens"),
@@ -330,12 +420,15 @@ def build_v080_panels(observations, components, cap_indexes, cli_rows, model_pri
     )
     for row in cli_rows:
         pair = cli_pair(row["model"], row["effort"])
-        if pair not in allowed_pairs:
+        if pair not in SELECTABLE_15:
+            continue
+        sp = short_pair(pair)
+        if sp not in allowed_short_pairs:
             continue
         if row.get("index_v2_1_score_fraction") and row.get("index_mean_api_usd_per_task"):
             c_idx = float(row["index_mean_api_usd_per_task"])
             if c_idx > 0:
-                panels["CLI:Index"][pair] = (float(row["index_v2_1_score_fraction"]) * 100.0, c_idx)
+                panels["CLI:Index"][sp] = (float(row["index_v2_1_score_fraction"]), c_idx, 1.0)
         prices = model_prices.get(row["model"])
         if not prices:
             continue
@@ -343,99 +436,104 @@ def build_v080_panels(observations, components, cap_indexes, cli_rows, model_pri
         for prefix, score_col, in_col, out_col in cli_component_specs:
             if not (row.get(score_col) and row.get(in_col) and row.get(out_col)):
                 continue
-            q_pct = float(row[score_col]) * 100.0
+            q = float(row[score_col])
             in_tok = float(row[in_col])
             out_tok = float(row[out_col])
             c_hit = (in_tok * p_hit + out_tok * p_out) / 1_000_000.0
             c_miss = (in_tok * p_in + out_tok * p_out) / 1_000_000.0
             if c_hit > 0:
-                panels[f"{prefix}@cache=1"][pair] = (q_pct, c_hit)
+                panels[f"{prefix}@cache=1"][sp] = (q, c_hit, 1.0)
             if c_miss > 0:
-                panels[f"{prefix}@cache=0"][pair] = (q_pct, c_miss)
+                panels[f"{prefix}@cache=0"][sp] = (q, c_miss, 1.0)
 
+    idx_short = {
+        "Finance & Accounting Index": "IDX:Finance",
+        "Strategy & Operations Index": "IDX:Strategy",
+        "Legal Index": "IDX:Legal",
+        "Healthcare & Medical Index": "IDX:Healthcare",
+        "Engineering Index": "IDX:Engineering",
+        "Economics Index": "IDX:Economics",
+    }
     for row in cap_indexes:
-        pair = row["pair"]
-        if pair not in allowed_pairs:
+        if row["pair"] not in SELECTABLE_15:
             continue
-        if row["score"] and row["aa_weighted_usd_per_task"]:
-            panels["IDX:" + row["index"]][pair] = (
-                float(row["score"]),
-                float(row["aa_weighted_usd_per_task"]),
-            )
-    return panels
+        sp = short_pair(row["pair"])
+        if sp not in allowed_short_pairs:
+            continue
+        if row.get("score") and row.get("aa_weighted_usd_per_task"):
+            c = float(row["aa_weighted_usd_per_task"])
+            if c > 0:
+                panels[idx_short[row["index"]]][sp] = (float(row["score"]), c, 100.0)
+
+    return dict(panels)
 
 
-def build_v080_tables(observations, components, cap_indexes, cli_rows, model_prices):
-    panels_all = build_v080_panels(observations, components, cap_indexes, cli_rows, model_prices, NON_LOW_POOL)
-    panels_worker = build_v080_panels(observations, components, cap_indexes, cli_rows, model_prices, WORKER_POOL)
-    scaled_all = {k: v080_coordinates(panels_all[k]) for k in V0801_PANELS if k in panels_all}
-    scaled_worker = {k: v080_coordinates(panels_worker[k]) for k in V0801_PANELS if k in panels_worker}
+def build_v010_tables(observations, components, cap_indexes, cli_rows, writing_rows, model_prices, route_map):
+    all_short = frozenset(short_pair(p) for p in SELECTABLE_15)
+    panels_all = build_v010_panels(
+        observations, components, cap_indexes, cli_rows, writing_rows, model_prices, all_short
+    )
+    panels_adopted = build_v010_panels(
+        observations, components, cap_indexes, cli_rows, writing_rows, model_prices, ADOPTED_POOL
+    )
 
-    sensitivity_rows = []
     selection_rows = []
+    sensitivity_rows = []
 
-    for tier, weight in V080_WEIGHTS.items():
-        def sq_loss(points):
-            return {pair: q**2 + weight * c**2 for pair, (q, c) in points.items()}
-
-        def lin_loss(points):
-            return {pair: q + weight * c for pair, (q, c) in points.items()}
-
-        sq_all = {k: sq_loss(pts) for k, (pts, _) in scaled_all.items()}
-        ln_all = {k: lin_loss(pts) for k, (pts, _) in scaled_all.items()}
-        sq_worker = {k: sq_loss(pts) for k, (pts, _) in scaled_worker.items()}
-
-        for panel in V0801_PANELS:
-            if panel not in scaled_all:
+    for tier, k in V010_WEIGHTS.items():
+        for panel, per_pass in V010_SENSITIVITY_PANELS:
+            groups = SCENARIOS.get(panel, (panel,))
+            if any(g not in panels_all for g in groups):
                 continue
-            pts, endpoints = scaled_all[panel]
-            winner, status, n_cand, margin = v080_compare([panel], sq_all)
-            lin_winner = v080_compare([panel], ln_all)[0]
-            worker_winner = v080_compare([panel], sq_worker)[0] if panel in sq_worker else "—"
-            omitted = []
-            winner_set = set(winner.split(" / "))
-            for ep in endpoints:
-                if short_pair(ep) in winner_set:
-                    continue
-                rem = {p: v for p, v in panels_all[panel].items() if p != ep}
-                rem_pts = v080_coordinates(rem)[0]
-                alt = v080_compare([panel], {panel: sq_loss(rem_pts)})[0]
-                omitted.append(f"{short_pair(ep)}→{alt}")
+            n_cand = len(set().union(*(panels_all[g].keys() for g in groups)))
+            pick = compare(panels_all, panel, k, per_pass)
+            single = compare(panels_all, panel, k, False)
+            worker_pick = compare(panels_adopted, panel, k, per_pass) if all(g in panels_adopted for g in groups) else "—"
+            alts = sorted({
+                compare(panels_all, panel, k * factor, unit, scale)
+                for factor in (0.75, 1.0, 1.25)
+                for unit in ((False, True) if per_pass else (False,))
+                for scale in (700, 1000, 1250)
+            })
             sensitivity_rows.append({
                 "tier": tier,
-                "weight": f"{weight:g}",
+                "weight": f"{k:g}",
                 "panel": panel,
+                "mode": "pass" if per_pass else "single",
                 "n": n_cand,
-                "low_anchor": short_pair(endpoints[0]) if endpoints else "",
-                "high_anchor": short_pair(endpoints[1]) if len(endpoints) > 1 else (short_pair(endpoints[0]) if endpoints else ""),
-                "pick": winner,
-                "status": status,
-                "margin": "" if margin is None else f"{margin:.6f}",
-                "linear": lin_winner,
-                "worker_pool_pick": worker_winner,
-                "skip_anchor": " / ".join(omitted),
+                "pick": pick,
+                "single": single,
+                "worker_pool_pick": worker_pick,
+                "alternatives": " | ".join(alts),
             })
 
-        for task_id, task_name, main_panels, check_panels, rev_bal, rev_qual in V0801_TASKS:
-            winner, status, n_cand, margin = v080_compare(main_panels, sq_all)
-            lin_winner = v080_compare(main_panels, ln_all)[0]
-            worker_winner = v080_compare(main_panels, sq_worker)[0]
-            views = main_panels + check_panels
-            by_panel = " | ".join(f"{p}={v080_compare([p], sq_all)[0]}" for p in views if p in sq_all)
-            reviewed = rev_bal if tier == "balance" else rev_qual
+        for task_id, panel, cost_mode, fit in V010_TASKS:
+            if cost_mode not in ("single", "pass") or fit not in ("direct", "related", "review", "context"):
+                raise ValueError(f"Invalid task comparison spec for {task_id}")
+            per_pass = cost_mode == "pass"
+            signal = compare(panels_all, panel, k, per_pass)
+            single = compare(panels_all, panel, k, False)
+            alts = sorted({
+                compare(panels_all, panel, k * factor, unit, scale)
+                for factor in (0.75, 1.0, 1.25)
+                for unit in ((False, True) if per_pass else (False,))
+                for scale in (700, 1000, 1250)
+            })
+            chosen = route_map[task_id][tier]
+            if fit == "context":
+                decision = "retain"
+            else:
+                decision = "adopt" if signal == chosen else "override"
             selection_rows.append({
                 "tier": tier,
                 "id": task_id,
-                "task": task_name,
-                "main": " ".join(main_panels),
-                "n": n_cand,
-                "initial": winner,
-                "status": status,
-                "margin": "" if margin is None else f"{margin:.6f}",
-                "linear": lin_winner,
-                "worker_pool_pick": worker_winner,
-                "reviewed": reviewed,
-                "by_panel": by_panel,
+                "panel": panel,
+                "fit": fit,
+                "signal": signal,
+                "single": single,
+                "alternatives": " | ".join(alts),
+                "decision": decision,
+                "default": chosen,
             })
 
     return selection_rows, sensitivity_rows
@@ -449,14 +547,30 @@ def run(output_dir: Path):
     models = read_csv(HERE / "data/models.csv")
     cap_indexes = read_csv(HERE / "aa-capability-indexes.csv")
     cli_rows = read_csv(HERE / "antigravity-agent-2.1.csv")
+    writing_rows = read_csv(HERE / "writing-0.10.0.csv")
 
-    model_prices = {}
-    for row in models:
-        model_prices[row["model"]] = (
+    routing_path = HERE / "routing-0.10.0.csv"
+    assert routing_path.is_file(), f"Missing required routing table: {routing_path}"
+    route_rows = read_csv(routing_path)
+    route_map = {r["id"]: r for r in route_rows}
+    assert len(route_map) == len(route_rows), "Duplicate task IDs in routing-0.10.0.csv"
+    assert "00" in route_map, "Missing /swarm monitor row (id='00') in routing-0.10.0.csv"
+    task_ids = [t[0] for t in V010_TASKS]
+    assert sorted(k for k in route_map if k != "00") == sorted(task_ids), (
+        "routing-0.10.0.csv IDs (excluding 00) must exactly match the 38 upstream v0.10.0 task IDs"
+    )
+    for rid, r in route_map.items():
+        for tier in ("balance", "quality"):
+            assert r[tier] in ADOPTED_POOL, f"Route {rid} ({tier}) uses unexpected pair {r[tier]!r}"
+
+    model_prices = {
+        row["model"]: (
             float(row["price_input_per_million"]),
             float(row["price_output_per_million"]),
             float(row["price_cache_hit_per_million"]),
         )
+        for row in models
+    }
 
     # 1. Exact cost checks (fail-closed: 0 mismatches allowed)
     cost_checks = []
@@ -497,26 +611,20 @@ def run(output_dir: Path):
     write_csv(output_dir / "comparisons-no-carbon.csv", comp_no_carbon)
     write_csv(output_dir / "cost-checks.csv", cost_checks)
 
-    # 3. v0.8.0.1 squared-loss selection & sensitivity replay
-    selection_rows, sensitivity_rows = build_v080_tables(
-        observations, components, cap_indexes, cli_rows, model_prices
+    # 3. Exact upstream v0.10.0 IIA + C/p minimax-regret selection & sensitivity replay
+    selection_rows, sensitivity_rows = build_v010_tables(
+        observations, components, cap_indexes, cli_rows, writing_rows, model_prices, route_map
     )
-    write_csv(output_dir / "selection-v0.8.0.1.csv", selection_rows)
-    write_csv(output_dir / "sensitivity-v0.8.0.1.csv", sensitivity_rows)
-
-    # Validate routing-0.8.0.1.csv consistency against reviewed picks (fail-closed)
-    routing_0801 = HERE / "routing-0.8.0.1.csv"
-    assert routing_0801.is_file(), f"Missing required routing table: {routing_0801}"
-    route_map = {r["id"]: r for r in read_csv(routing_0801)}
-    assert len(route_map) == 17, f"Expected 17 rows in routing-0.8.0.1.csv, got {len(route_map)}"
+    assert len(selection_rows) == 76, f"Expected 76 selection rows (38 cases x 2 presets), got {len(selection_rows)}"
     for row in selection_rows:
-        r = route_map.get(row["id"])
-        assert r is not None, f"Missing route id {row['id']} in routing-0.8.0.1.csv"
-        expected = r["balance"] if row["tier"] == "balance" else r["quality"]
-        assert expected == row["reviewed"], (
+        expected = route_map[row["id"]][row["tier"]]
+        assert expected == row["default"], (
             f"Route mismatch for id={row['id']} tier={row['tier']}: "
-            f"routing-0.8.0.1.csv has {expected!r}, expected {row['reviewed']!r}"
+            f"routing-0.10.0.csv has {expected!r}, selection has {row['default']!r}"
         )
+
+    write_csv(output_dir / "selection-v0.10.0.csv", selection_rows)
+    write_csv(output_dir / "sensitivity-v0.10.0.csv", sensitivity_rows)
 
     input_hashes = {}
     for rel in [
@@ -527,7 +635,8 @@ def run(output_dir: Path):
         "data/sources.json",
         "aa-capability-indexes.csv",
         "antigravity-agent-2.1.csv",
-        "routing-0.8.0.1.csv",
+        "writing-0.10.0.csv",
+        "routing-0.10.0.csv",
     ]:
         p = HERE / rel
         input_hashes[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
@@ -542,35 +651,49 @@ def run(output_dir: Path):
         if r["pareto_observed_set"] is True:
             pareto_by_bench_nc.setdefault(r["benchmark"], []).append(r["pair"])
 
-    v0801_picks = defaultdict(dict)
+    v010_picks = defaultdict(dict)
     for r in sensitivity_rows:
-        v0801_picks[r["tier"]][r["panel"]] = {
+        v010_picks[r["tier"]][r["panel"]] = {
             "pick": r["pick"],
-            "linear": r["linear"],
+            "single": r["single"],
             "worker_pool_pick": r["worker_pool_pick"],
-            "skip_anchor": r["skip_anchor"],
+            "alternatives": r["alternatives"],
         }
 
+    decision_counts = defaultdict(int)
+    for r in selection_rows:
+        decision_counts[r["decision"]] += 1
+
+    adopted_pairs_used = sorted({
+        r[tier] for r in route_rows for tier in ("balance", "quality")
+    })
+
     summary = {
-        "schema_version": "0.8.0.1",
+        "schema_version": "0.10.0",
+        "snapshot_date": "2026-12-27",
         "models_count": len(models),
         "observations_count": len(observations),
         "antigravity_cli_count": len(cli_rows),
+        "writing_observations_count": len(writing_rows),
+        "capability_index_rows": len(cap_indexes),
         "cost_checks": {
             "total": len(cost_checks),
             "match": exact_matches,
             "mismatch": mismatches,
             "unknown": unknowns,
         },
-        "v0801_selection": {
-            "formula": "dQ^2 + w * dC^2",
-            "weights": V080_WEIGHTS,
-            "candidate_pool_non_low": sorted(NON_LOW_POOL),
-            "worker_pool_option_b": sorted(WORKER_POOL),
-            "panels_evaluated": len(V0801_PANELS),
+        "v010_selection": {
+            "formula": "q / scale - k * log2(cost_eff) [minimax regret across multi-scenario groups]",
+            "weights": V010_WEIGHTS,
+            "scales": UNIT_SCALE,
+            "candidate_pool_selectable_15": sorted(short_pair(p) for p in SELECTABLE_15),
+            "adopted_pool": adopted_pairs_used,
+            "adopted_pool_count": len(adopted_pairs_used),
+            "panels_evaluated": len(V010_SENSITIVITY_PANELS),
             "selection_rows": len(selection_rows),
             "sensitivity_rows": len(sensitivity_rows),
-            "picks_by_tier": dict(v0801_picks),
+            "decisions": dict(decision_counts),
+            "picks_by_tier": dict(v010_picks),
         },
         "input_sha256": input_hashes,
         "pareto_frontier_all_16": pareto_by_bench_all,
@@ -581,9 +704,10 @@ def run(output_dir: Path):
     )
     print(
         f"Evaluated {len(observations)} observations across {len(models)} Gemini variants "
-        f"(+ {len(cli_rows)} native antigravity-cli rows); "
+        f"(+ {len(cli_rows)} antigravity-cli, {len(cap_indexes)} capability-index, {len(writing_rows)} writing rows); "
         f"cost checks: {exact_matches} match, {mismatches} mismatch, {unknowns} unknown; "
-        f"v0.8.0.1 replay: {len(selection_rows)} task rows, {len(sensitivity_rows)} sensitivity rows."
+        f"v0.10.0 IIA replay: {len(selection_rows)} task rows ({dict(decision_counts)}), "
+        f"{len(sensitivity_rows)} sensitivity rows, {len(adopted_pairs_used)} adopted pairs."
     )
 
 

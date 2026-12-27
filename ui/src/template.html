@@ -19,11 +19,14 @@
       --accent-fg: var(--color-text-info, #1d4ed8);
       --violet-soft: rgba(124, 58, 237, 0.12);
       --violet-fg: #6d28d9;
+      --indigo-soft: rgba(99, 102, 241, 0.11);
+      --indigo-fg: #4338ca;
       --teal-soft: rgba(13, 148, 136, 0.12);
       --teal-soft-strong: rgba(13, 148, 136, 0.22);
       --teal-bd: rgba(13, 148, 136, 0.34);
       --teal-fg: #0f766e;
       --teal-bar: #0d9488;
+      --accent-bd: rgba(37, 99, 235, 0.34);
       --ok-soft: var(--color-background-success, rgba(22, 163, 74, 0.12));
       --ok-fg: var(--color-text-success, #15803d);
       --ok-bar: #16a34a;
@@ -42,11 +45,14 @@
       --accent-fg: var(--color-text-info, #60a5fa);
       --violet-soft: rgba(167, 139, 250, 0.18);
       --violet-fg: #c4b5fd;
+      --indigo-soft: rgba(129, 140, 248, 0.18);
+      --indigo-fg: #a5b4fc;
       --teal-soft: rgba(45, 212, 191, 0.16);
       --teal-soft-strong: rgba(45, 212, 191, 0.26);
       --teal-bd: rgba(45, 212, 191, 0.36);
       --teal-fg: #2dd4bf;
       --teal-bar: #14b8a6;
+      --accent-bd: rgba(96, 165, 250, 0.38);
       --ok-fg: var(--color-text-success, #4ade80);
       --ok-bar: #22c55e;
       --warn-fg: var(--color-text-warning, #fbbf24);
@@ -607,13 +613,57 @@
       padding: 2px 0;
     }
 
+    .tree-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tree-group {
+      background: transparent;
+      border: 1px solid var(--bd-2);
+      border-radius: 9px;
+      padding: 5px 8px 7px;
+    }
+    .tree-group-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 3px 5px;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--fg-1);
+    }
+    .tree-group-summary::-webkit-details-marker { display: none; }
+    .tree-group-summary::after {
+      content: '▾';
+      font-size: 10px;
+      color: var(--fg-2);
+      transition: transform 0.12s ease;
+    }
+    .tree-group:not([open]) .tree-group-summary { padding-bottom: 2px; }
+    .tree-group:not([open]) .tree-group-summary::after { transform: rotate(-90deg); }
+    .case-id {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 650;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      color: var(--fg-2);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
     .tree-leaves {
-      margin-left: 12px;
-      padding-left: 14px;
+      margin-left: 10px;
+      padding-left: 12px;
       border-left: 2px dashed var(--bd-1);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .tree-leaf-wrap {
       position: relative;
@@ -621,9 +671,9 @@
     .tree-leaf-wrap::before {
       content: '';
       position: absolute;
-      left: -15px;
-      top: 18px;
-      width: 13px;
+      left: -13px;
+      top: 15px;
+      width: 11px;
       height: 2px;
       background: var(--bd-1);
     }
@@ -634,7 +684,7 @@
       color: var(--fg-1);
       border: 1px solid var(--bd-2);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 6px 9px;
       cursor: pointer;
       display: flex;
       align-items: flex-start;
@@ -779,10 +829,15 @@
     .pill-helium-x { background: var(--teal-soft-strong); color: var(--teal-fg); border: 1px solid var(--teal-bd); }
     .pill-helium-h { background: var(--teal-soft); color: var(--teal-fg); }
     .pill-helium-m { background: var(--bg-3); color: var(--teal-fg); }
+    .pill-helium-l { background: var(--bg-3); color: var(--fg-2); border: 1px dashed var(--teal-bd); }
+    .pill-neon-x { background: var(--accent-soft); color: var(--accent-fg); border: 1px solid var(--accent-bd); }
     .pill-neon-h { background: var(--accent-soft); color: var(--accent-fg); }
     .pill-neon-m { background: var(--violet-soft); color: var(--violet-fg); }
+    .pill-neon-l { background: var(--indigo-soft); color: var(--indigo-fg); }
     .pill-hydro-h { background: var(--ok-soft); color: var(--ok-fg); }
     .pill-hydro-m { background: var(--bg-3); color: var(--fg-2); }
+    .pill-hydro-l { background: var(--ok-soft); color: var(--ok-fg); border: 1px dashed var(--ok-fg); }
+    .pill-carbon { background: var(--warn-soft); color: var(--warn-fg); }
     .pill-neutral { background: var(--bg-3); color: var(--fg-1); }
     .diff-hint {
       display: block;

@@ -1,33 +1,35 @@
-# Gemini 4 与 Helium Artificial Analysis 评测数据与复算说明
+# Gemini 4 与 Helium Artificial Analysis 评测数据与复算说明（`v0.10.0`）
 
 [English](README.md)
 
-本目录收录 **2026-12-19** 从 Artificial Analysis（AA）抓取的完整同口径离线基准快照，覆盖 **全部 16 个 Gemini 变体**——**Helium**（`minimal`、`low`、`medium`、`high`、`xhigh`）、**Hydrogen**（`low`、`medium`、`high`、`xhigh`）、**Neon**（`low`、`medium`、`high`、`xhigh`）、**Carbon**（`low`、`medium`、`high`）——采用 **Intelligence Index v5.1**、**AutomationBench v1.5**（`300` 题）、刷新口径的 **`gdp-pdf`**，以及 **AA Coding Agent Index v2.1** 中全部 **10 行原生 `antigravity-cli`** 实测数据。
+本目录收录 **2026-12-27** 从 Artificial Analysis（AA）及公开写作基准抓取的同口径离线快照，覆盖 **全部 16 个 Gemini 变体**——**Helium**（`minimal`、`low`、`medium`、`high`、`xhigh`）、**Hydrogen**（`low`、`medium`、`high`、`xhigh`）、**Neon**（`low`、`medium`、`high`、`xhigh`）、**Carbon**（`low`、`medium`、`high`）——采用 **Intelligence Index v5.1**、**AutomationBench v1.5**（`100` 题 × `3` 轮 = `300` 次实测）、实时 **6 大 AA 行业能力指数**、刷新后的 **10 行原生 `antigravity-cli`**（**AA Coding Agent Index v2.1**）以及经过实测核验的 **写作基准**（`ToneBench`、`ModelDial`、`AI Writing Benchmark`、`NewsLabs`、`AA PersonalityBench`、`AA HealthBench Professional` 与 `AA-Briefcase` `docx`/`xlsx` 分项）。
+
+与上游 `codex-agent-presets@v0.10.0`（`4ffd8b229db954993ad6dc7e7c022dfd901d4e91`）严格对齐：评估脚本在 **全部 15 个 Antigravity 可选 Gemini 配对** 上（仅排除平台不可选的 `Helium/minimal`，不再人为屏蔽 `Low` 或 `Carbon`）执行完全一致的 **IIA + `C/p` 极小化最大遗憾（minimax regret）** 效用模型，覆盖全部 **38 个上游任务分支**（另含 `00` `/swarm` 监控守卫行），实证采纳 **10 个配对**（`Helium/L·M·H·X`、`Hydrogen/L·H`、`Neon/L·M·H·X`）。
 
 ## 文件清单
 
 | 文件 | 行数 | 说明 |
 | --- | ---: | --- |
-| [data/models.csv](data/models.csv) | 16 | 全部 16 个 Gemini 模型/推理档位的官方 API 费率（Helium/Hydrogen `$1.50/$7.50/$0.075`，Neon `$3/$15/$0.15`，Carbon `$4/$20/$0.20`）、Intelligence Index v5.1、输出速度与 TTFT |
-| [data/observations.csv](data/observations.csv) | 276 | 覆盖 24 个 AA 评测视图的原始得分、原单位、总评测费用、单题费用与单题耗时（AutomationBench v1.5 采用 `300` 题分母；因 v1.5 `strictScore` 为空，移除旧 `automation-strict` 派生行） |
-| [data/cost-inputs.csv](data/cost-inputs.csv) | 228 | 覆盖 21 个 AA 评测 API 的输入/回答/推理/缓存读写 token 明细、官方单价与标称题数 |
-| [data/components.csv](data/components.csv) | 16 | 风险与分项指标：Omniscience 幻觉率/弃答率、AutomationBench v1.5 完成度与护栏违规数（`observedTaskCount = 300`）、Briefcase Elo/评分项/分析/呈现与文件类型分项，以及已发布档位的 MLCR |
-| [data/sources.json](data/sources.json) | — | 抓取日期（`2026-12-19`）、来源链接、全部 API/数据载荷 SHA-256、标称题数、计费公式与限制说明 |
-| [aa-capability-indexes.csv](aa-capability-indexes.csv) | 66 | 保留的 2026-12-10 版 6 个 AA 行业能力指数 × 11 个 Gemini 4 档位快照（含加权单题费用、子分项、Pareto 前沿与精确 `v` 偏好区间） |
-| [antigravity-agent-2.1.csv](antigravity-agent-2.1.csv) | 10 | AA Coding Agent Index v2.1 中全部 10 行原生 `antigravity-cli` 实测（`Helium` L/M/H/X、`Hydrogen` H/X、`Neon` H/X、`Carbon` H、`Argon` H），含 `FC 2.0`、`SWE-Atlas-QnA`、`TB v4` 分项输入/输出 token |
-| [evaluate.py](evaluate.py) | — | 仅依赖 Python 标准库的离线复算与核对程序（Pareto 前沿 + `v0.8.0.1` Option B 平方损失、原生 CLI `cache=0`/`cache=1` 与 `skip_anchor` 复算） |
-| [routing-0.8.1.csv](routing-0.8.1.csv) | 17 | 当前生效的 `v0.8.1` Option B 路由表（6 档 Worker 池 `Helium/M·H·X · Hydrogen/H · Neon/M·H`，`/swarm` 与 `invoke_subagent` 统一精确指定；第 `17` 行细化步骤明确证明时的降档规则） |
-| [routing-0.8.0.1.csv](routing-0.8.0.1.csv) | 17 | `v0.8.0.1` Option B AA 复算基线（归档保留，供 `evaluate.py` 哈希核对） |
+| [data/models.csv](data/models.csv) | 16 | 全部 16 个 Gemini 模型/推理档位的官方 API 费率（Helium/Hydrogen `$1.50/$7.50/$0.075`，Neon `$3/$15/$0.15`，Carbon `$4/$20/$0.20`）、Intelligence Index v5.1、Progress Index、输出速度与 TTFT |
+| [data/observations.csv](data/observations.csv) | 295 | 覆盖 29 个 AA 评测视图的原始得分、原单位、总评测费用、单题费用与单题耗时（新增 `aa-inboxbench`、`aa-calendarbench`、`deeprsi`、`tinkerbench-aa`、`atlas-finance-aa`、`mlcr-aa` `Helium/xhigh`、`vials-aa` `Hydrogen/xhigh` & `Neon/xhigh` 及核验后的 54 题 `frontierphysics` 单题费用） |
+| [data/cost-inputs.csv](data/cost-inputs.csv) | 247 | 覆盖 26 个 AA 评测 API 的输入/回答/推理/缓存读写 token 明细、官方单价与标称题数 |
+| [data/components.csv](data/components.csv) | 16 | 风险与分项指标：Omniscience 幻觉率/弃答率、AutomationBench v1.5 完成度与护栏违规数（`observedTaskCount = 300`）、Briefcase Elo/评分项/分析/呈现与文件类型分项，以及 MLCR（含新发布的 `Helium/xhigh`） |
+| [data/sources.json](data/sources.json) | — | 抓取日期（`2026-12-27`）、来源链接、全部 API/RSC/写作载荷 SHA-256、标称题数、AA 行业指数费用分母、计费公式与限制说明 |
+| [aa-capability-indexes.csv](aa-capability-indexes.csv) | 92 | 2026-12-27 实时版 6 大 AA 行业能力指数 × 全部 16 个 Gemini 变体（`92` 行得分、`91` 行含费率；`Helium/X` 覆盖全部 6 域，`Helium/Min–H` 覆盖除医疗外 5 域；加权单题费用与 AA 口径误差 `≤ 8.88e-16`） |
+| [antigravity-agent-2.1.csv](antigravity-agent-2.1.csv) | 10 | 2026-12-27 刷新版 AA Coding Agent Index v2.1 全部 10 行原生 `antigravity-cli` 实测（`Helium` L/M/H/X、`Hydrogen` H/X、`Neon` H/X、`Carbon` H、`Argon` H），含 `FC 2.0`、`SWE-Atlas-QnA`、`TB v4` 分项 token |
+| [writing-0.10.0.csv](writing-0.10.0.csv) | 61 | 2026-12-27 实测核验的 Gemini 写作观测：`HealthBench Professional`（8）、`PersonalityBench`（4）、`ToneBench` Google 系列（9）、`ModelDial` 中文（4）、`AI Writing Benchmark`（2）、`NewsLabs`（2）及 `AA-Briefcase` 按 token 分摊单题成本的 `docx`（16）与 `xlsx`（16） |
+| [evaluate.py](evaluate.py) | — | 仅依赖 Python 标准库的离线评估与核对脚本：Pareto 前沿、全部 15 个可选配对的精确 `v0.10.0` IIA + `C/p` minimax-regret 复算、敏感性 `alternatives` 与 fail-closed 费用/路由校验 |
+| [routing-0.10.0.csv](routing-0.10.0.csv) | 39 | 当前生效的 `v0.10.0` 路由表：`00`（`/swarm` `monitor`）+ 全部 38 个上游 `v0.10.0` 分支映射到 10 档采纳配对池（`Helium/L·M·H·X`、`Hydrogen/L·H`、`Neon/L·M·H·X`），附 `parent`/`conditional` 决策树元数据 |
+| [routing-0.8.1.csv](routing-0.8.1.csv) | 17 | 归档的 `v0.8.1` Option B 路由表 |
+| [routing-0.8.0.1.csv](routing-0.8.0.1.csv) | 17 | 归档的 `v0.8.0.1` Option B AA 复算基线 |
 | [routing-0.8.0.csv](routing-0.8.0.csv) | 17 | 归档的 `v0.8.0` Gemini 4 历史路由表（`2026-12-10` 快照） |
 | [routing-0.7.3.csv](routing-0.7.3.csv) | 15 | 归档的 `v0.7.3` 历史路由表 |
-| [results/selection-v0.8.0.1.csv](results/selection-v0.8.0.1.csv) | 28 | `v0.8.0.1` 任务级平方损失（`dQ² + w × dC²`）、线性对照、Option B Worker 池选型与复核结论 |
-| [results/sensitivity-v0.8.0.1.csv](results/sensitivity-v0.8.0.1.csv) | 64 | 32 个评测面板（含 `CLI:Index` 与 `CLI:FC/QA/TB` 的 `cache=0`/`cache=1`）的 `v0.8.0.1` 平方损失选型、线性对照与 `skip_anchor` 端点留一敏感性 |
-| [results/selection-v0.8.0.csv](results/selection-v0.8.0.csv) | 28 | 归档的 `v0.8.0` 任务级选型表 |
-| [results/sensitivity-v0.8.0.csv](results/sensitivity-v0.8.0.csv) | 52 | 归档的 `v0.8.0` 面板敏感性表 |
-| [results/comparisons.csv](results/comparisons.csv) | 249 | 全部 16 个 Gemini 变体的 Pareto 前沿与精确偏好区间 |
-| [results/comparisons-no-carbon.csv](results/comparisons-no-carbon.csv) | 201 | 排除 Carbon 后（13 个 Helium + Hydrogen + Neon 变体）的 Pareto 前沿与精确偏好区间 |
-| [results/cost-checks.csv](results/cost-checks.csv) | 228 | 按 token 与官方价目复算费用与 AA 报告 `evalCost` 的逐行核对（`227 match`、`0 mismatch`、`1 unknown`） |
-| [results/summary.json](results/summary.json) | — | 输入文件 SHA-256、费用核对汇总、`v0.8.0.1` 选型摘要与各评测 Pareto 前沿列表 |
+| [results/selection-v0.10.0.csv](results/selection-v0.10.0.csv) | 76 | `v0.10.0` 全部 38 个上游任务 × 2 预设的 IIA + `C/p` 选型复算（`20 adopt`、`8 override`、`48 retain`），与上游 `selection.csv` 结构完全一致 |
+| [results/sensitivity-v0.10.0.csv](results/sensitivity-v0.10.0.csv) | 102 | 51 个评测面板 × 2 预设的 IIA 选型（含 6 域 `Industry` 与 `CLI:FC/QA/TB` 的 `cache=0`/`cache=1` minimax-regret、写作面板）、单次成本对照、采纳池选型与敏感性 `alternatives` |
+| [results/comparisons.csv](results/comparisons.csv) | 285 | 全部 16 个 Gemini 变体的 Pareto 前沿与精确偏好区间 |
+| [results/comparisons-no-carbon.csv](results/comparisons-no-carbon.csv) | 231 | 排除 Carbon 后（13 个 Helium + Hydrogen + Neon 变体）的 Pareto 前沿与精确偏好区间 |
+| [results/cost-checks.csv](results/cost-checks.csv) | 247 | 按 token 与官方价目复算费用与 AA 报告 `evalCost` 的逐行核对（`246 match`、`0 mismatch`、`1 unknown`） |
+| [results/summary.json](results/summary.json) | — | 输入文件 SHA-256、费用核对汇总、`v0.10.0` IIA 选型与决策统计及各评测 Pareto 前沿列表 |
 
 ## 离线复算
 
@@ -37,21 +39,37 @@
 python3 benchmarks/evaluate.py
 ```
 
-脚本离线运行、不发起网络请求，强断言逐行费用复算 **0 mismatch**，在全部 11 个非低推理 Gemini 变体、6 档 Option B Worker 池及原生 `antigravity-cli` `cache=0`/`cache=1` 分项上复算 `v0.8.0.1` 平方损失（`dQ² + w × dC²`）与 `skip_anchor` 端点敏感性，校验 `routing-0.8.0.1.csv` 精确一致，并重新生成 `benchmarks/results/` 下的全部结果文件。
+脚本完全离线运行、仅使用 Python 标准库，强断言费用复算 **0 mismatch**，在全部 15 个 Antigravity 可选 Gemini 配对上复算上游 `v0.10.0` IIA + `C/p` minimax-regret 模型与敏感性扰动，强校验 `routing-0.10.0.csv` 与 `selection-v0.10.0.csv` 一致，并输出 `benchmarks/results/` 下的全部文件。
 
-## 核心实证结论（2026-12-19 快照）
+## 上游 `v0.10.0` IIA + `C/p` 极小化最大遗憾模型
 
-1. **Option B 6 档 Worker 池（`Helium/M·H·X`、`Hydrogen/H`、`Neon/M·H`）显著优于盲目 1:1 替换**：
-   - **`Helium/M`** 领跑非代码低成本通道（`AA-Briefcase` **1518.1 Elo / $0.92 / 5.3m**、Balance `GDP.pdf` **42.0% / $0.16**、`CritPt v2` **78.6% / $0.24** 与 `Hard` **62.5% / $0.30**），但在 `FrontierCode 2.0` 骤降至 **23.8%**（落后 `Hydrogen/M` 7.8 个百分点）、原生 `antigravity-cli` 仅 **33.79%**，因此不用于编码任务。
-   - **`Helium/H`** 拿下 `Terminal-Bench 4.1`（**58.1% / $2.45 / 7.3m**；原生 CLI **59.1% / $1.13** @ `cache=1`）以及 Balance 档 `AutomationBench v1.5`（**80.5% / $0.20**，`102` 次违规）与 `AA-Briefcase`（**1652.5 Elo / $2.08**）。
-   - **`Helium/X`** 不再像 `Hydrogen/X` 那样被支配：它拿下 `FrontierCode 2.0`（**40.2% / $3.32 / 6.9m**，速度为 `Hydrogen/X` 的 2.0×；原生 CLI **39.7% / $0.95** @ `cache=1`）、Quality 档 `AutomationBench v1.5`（**85.2% / $0.32**，仅 **`49` 次违规 / `0.163 次/题`**，比 `Neon/H` 的 `69` 次少 29%）以及 `AA-Briefcase`（**1752.8 Elo / $3.10**，以 46% 的成本反超 `Neon/X` 的 `1692.5 Elo / $6.69`）与 `MKA`（**53.8% / $2.11**）。
-2. **`Hydrogen/H` 因只读代码库问答与低幻觉优势被精准保留**：在原生 `antigravity-cli` `SWE-Atlas-QnA` 上，`Hydrogen/H`（**54.6%**）领先 `Helium/H`（**46.0%**）达 **+8.6 个百分点**（且高于 `Helium/X` 的 **50.8%**），同时 `Omniscience` 幻觉率几乎减半（**8.7%** vs **15.8%**）。
-3. **`Neon/M–H` 在证据判断、复杂端到端集成、科学计算与高难推理上仍不可替代**：`Omniscience`（`Neon/M` **51.1** / `Neon/H` **53.8**，`13.9%` 幻觉率）、Quality 档 `GDP.pdf`（`Neon/M` **43.2%**，避开 `Helium/H-X` **36.4–37.4%** 倒退）、复杂端到端代码集成（`Neon/H` `FC 2.0` **43.3%**、CLI **55.16%** / `TB v4` **64.6%**）、`TB-Science`（**54.8% / 65.7%**）与 `HLE-Diamond`（**63.6% / 68.4%**）。
-4. **`Carbon` 与 `Neon/X` 继续排除在常规 Worker 池之外**：`Carbon/H` 在编码与代理基准上仍全面落后（`FC 2.0` `40.6% / $12.02`、`AutomationBench v1.5` `77.5% / 144` 次违规、CLI `55.47% / $9.75`）；`Carbon/M`（`CritPt v2 / Hard` `82.3% / 69.0%`）仅作手工特化备选，`Neon/X` 仅用于主代理/协调器。
+在单个评测或计费情景内，最大化效用：
+
+```text
+U(pair) = (q / scale) - k * log2(cost_eff)
+```
+
+- **成本权重 `k`**：**Balance** 取 `0.05`，**Quality** 取 `0.025`（费用翻倍需分别带来 `+5` 或 `+2.5` 归一化得分才盈亏平衡）。
+- **量纲 `scale`**：比例类为 `1`，百分制/指数分为 `100`，Omniscience 有符号净分为 `200`，Elo 分为 `1000`。
+- **单次通过成本（`C/p`）**：通过率类基准（`gdp-pdf`、`mlcr-aa`、`CLI:QA`、`CLI:TB`、`terminalbench-4-1`、`terminal-bench-science`、`hle-diamond`、`critpt-v2`、`frontierphysics`、`vials-aa`）使用 `cost_eff = cost / score`（跳过 `score == 0`），同时在 `single` 列展示单次尝试成本的选型对照。
+- **多情景极小化最大遗憾与缺失覆盖**：多情景组合（6 域 `Industry`；`CLI:FC`、`CLI:QA`、`CLI:TB` 的冷/热缓存 `cache=0/1`）取各情景最大遗憾最小者；若存在部分缺失配对（如 Balance `Industry` 中缺医疗域的 `Helium/H`）其已观测最大遗憾不大于最佳完整配对，则原始信号记为 `unresolved`。
+- **敏感性 `alternatives`**：同时遍历 `k × (0.75, 1.0, 1.25)`、Elo 尺度 `(700, 1000, 1250)` 及适用时的 `single`/`pass` 口径。
+
+## 核心实证结论（2026-12-27 快照）
+
+1. **从 15 个可选配对中实证采纳 10 档 Gemini 路由池（`Helium/L·M·H·X`、`Hydrogen/L·H`、`Neon/L·M·H·X`）**：
+   - **`Helium/L`**：拿下 Balance 机械可核验读写（`03`）与 Balance `CritPt v2` 研究物理（`35`：**74.0% / $0.081 / 44s**，比 `Helium/M` 便宜 3×、快 2.5×）。
+   - **`Helium/M`**：负责 `/swarm` `monitor`（`00`）、Balance 固定流程（`02`）、Quality `03`/`35`（`CritPt v2` **78.6% / $0.240**）、Balance 起草改写（`38`：`docx` **50.9% / $1.00**）及局部审校（`38e`）。
+   - **`Helium/H`**：拿下 Balance 终端恢复（`56`：CLI TB v4 **59.6% / $1.13 热缓存**；II TB 4.1 **58.6% / $2.42**），并承担 Quality 固定流程（`02`）、纯图像读取（`05`）与 Balance 非终端恢复（`56o`）。
+   - **`Helium/X`**：在 `v0.10.0` 进一步扩张——新发布于 `MLCR-AA` 即以 **35.56%**（准确率 `51.4%`、完整度 `64.8%`、`$0.197/题`）通吃 Balance/Quality `14`；在 6 域完整覆盖配对中领跑 Balance `Industry`（最大遗憾 `0.0246`，金融 `64.16`、战略 `66.35`、医疗 `59.40`）；同时领跑 `CLI:FC`（`39.68% / $0.95 热缓存`）、Balance `AutomationBench v1.5`（`85.19% / $0.318`，`49` 次违规）与 `AA-Briefcase`（`1751.4 Elo / $3.10`，PersonalityBench 最低套话 `slop = 1437.8`、最高自然度 `998.2`）。
+   - **`Hydrogen/L` 与 `Hydrogen/H`**：承担文风/叙事主导写作（`38v`：`ToneBench` Balance 采纳 `Hydrogen/L` `1682 Elo / $0.052 / 30s`，风格 `75.5`、清晰度 `79.7` 均列第一；Quality 复核偏离至 `Hydrogen/H` `1724 Elo / 80.7`，Omniscience 幻觉率从 `18.8%` 降至 `8.7%`）；`Hydrogen/H` 继续保留用于单路径追因（`13`）与既定参照评判（`18`）。
+   - **`Neon/L`**：在 `GDP.pdf` 按要点综合（`12`）上创下 **全部 15 个 Gemini 变体最高全通率（43.6% / $0.175 / 51.8s）**，直接赢得 Quality IIA，在 Balance 中与 `Hydrogen/M`（`41.8%`）差距仅 `0.0008`，双预设统一采纳 `Neon/L`。
+   - **`Neon/M`–`H`**：主导证据与规则判断（`09`）、`HLE-Diamond`（`31h`：`63.6% / $0.28` Balance，`68.4% / $0.74` Quality）、Quality `Industry`（`09p`）、Quality 端到端集成（`44`：`FC 2.0` `43.28%`、CLI 综合 `55.25%`）、Quality `CLI:TB`（`56`：`64.65% / $2.67 热缓存`）及 Balance `CLI:QA`/`TB-Science`（`14c`、`57t`）。
+   - **`Neon/X`**：担任 Quality 主协调器（`01`），并在直接 IIA + `C/p` 证据明确支撑其成本的高风险/高难任务中作为专项 Worker：Quality `14c`（CLI SWE-Atlas-QnA **67.74%**，领先 `Neon/H` +8.1 个百分点）、`30`（`Harvey LAB-AA` `5.83%`）、`73`（`AA-3D` `1219.1 Elo`）、Quality `48`（`AutomationBench v1.5` `89.25%`，全场最低 `38` 次违规 / `0.127 次/题`，`InboxBench` 第一 `40.0%`）、Quality `57t`（`TB-Science` `71.90%`），以及 `33`/`44m`/Quality `55`/`63`/`64`/`71`。
+   - **`Carbon`**：默认路由无需启用任何档位（在 `aa-3d`、`harvey-lab-aa`、`vials-aa`、`tinkerbench-aa`、`CLI`、`FC 2.0`、`TB-Science`、`AutomationBench` 与全部 6 个行业指数上均落后于 `Neon/X`）；`Carbon/M`（`CritPt v2` `82.3% / 69.0%` Hard）与 `Carbon/?`（`ModelDial` 中文写作 `94.1`）仅作手工特化备选。
 
 ## 费用口径与限制
 
-- 已验证 Helium 缓存写入费率为 `$1.50/1M`（输入 `$1.50`、输出 `$7.50`、缓存命中 `$0.075`），228 行评测费用核对实现 **227 match、0 mismatch**。
-- 缺失分项或费用保留空值，绝不补零：AA 尚未发布 Helium 的 `mlcr-aa` 数据，且 `mlcr-aa` 上 `Carbon/low` 缺少 `evalCost`（记为 `cost_unknown`）。
-- `FrontierPhysics` 与 `HealthBench Professional` 保留 AA 报告的精确总评测费用，在 AA 公布与 Intelligence Index 一致的单题分母前，`usd_per_task` 留空。
-- 以上费用均按 AA API 计费模型估算，不等同于 Antigravity 订阅套餐的实际额度扣减。
+- 247 行费用复算实现 **246 match、0 mismatch、1 unknown**（`mlcr-aa` 上 `Carbon/low` 缺少 AA 报告的 `evalCost`）。
+- 6 大行业能力指数加权单题费用依据 AA 官方方法论权重与分项分母（`automationbench-aa = 100` 唯一题、`frontierphysics = 54` 题）精确复算，经 112 行上游 Codex 数据（误差 `≤ 8.88e-16`）与 18 行 Gemini 旗舰指数行（误差 `≤ 4.44e-16`）交叉验证。
+- 缺失观测一律留空、绝不补零；以上费用均为 AA API 基准估算，不等同于 Antigravity 订阅额度计费。

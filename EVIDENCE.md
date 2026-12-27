@@ -1,13 +1,12 @@
-# Benchmark Evidence and Preset Design (Gemini 4 / Helium)
+# Benchmark evidence and preset selection (Gemini 4 / Helium)
 
 [简体中文](EVIDENCE.zh-CN.md)
 
-All numbers below come from the refreshed **2026-12-19** Artificial Analysis (AA) like-for-like snapshot in [benchmarks/](benchmarks/README.md), covering **16 Gemini variants** (`Helium` minimal/low/medium/high/xhigh, `Hydrogen` low/medium/high/xhigh, `Neon` low/medium/high/xhigh, `Carbon` low/medium/high), **AutomationBench v1.5** (`300` tasks), refreshed **`gdp-pdf`** scoring, and **AA Coding Agent Index v2.1** (`10` native `antigravity-cli` rows). Every selection replay keeps upstream `codex-agent-presets@v0.8.0`'s normalized squared-loss framework (`dQ² + w × dC²`, Balance `w = 1.0`, Quality `w = 0.5`) paired with linear cross-checks, `skip_anchor` sensitivity, guardrail violations, and per-task time ([selection-v0.8.0.1.csv](benchmarks/results/selection-v0.8.0.1.csv) · [sensitivity-v0.8.0.1.csv](benchmarks/results/sensitivity-v0.8.0.1.csv)).
+Balance and Quality share all 38 upstream `v0.10.0` cases (plus row `00` for `/swarm` stall `monitor`), including fallback rows and narrower conditions. Start with the deliverable and the check that determines acceptance. Apply a narrower condition when its requirements are clear. Keep interdependent decisions and checks with one owner. The routing table gives the adopted defaults. [Routing table](benchmarks/routing-0.10.0.csv) · [Benchmark guide](benchmarks/README.md)
 
-> [!NOTE]
-> The 2026-12-19 snapshot updates `AutomationBench` from 657 tasks to **v1.5 (300 tasks)** and refreshes `gdp-pdf` scores across all families; comparisons below are strictly within this single like-for-like snapshot rather than mixed with 2026-12-10 numbers.
+The **2026-12-27** snapshot covers 16 Gemini variants across **Helium**, **Hydrogen**, **Neon**, and **Carbon** under AA **Intelligence Index v5.1**, **AutomationBench v1.5** (`300` runs across `100` unique tasks), live **6 AA Capability Indexes** (`92` scored rows), refreshed **10 native `antigravity-cli` rows** (`Coding Agent Index v2.1`), and **61** verified writing observations. The evaluator compares all **15 Antigravity-selectable pairs** (excluding only unavailable `Helium/minimal`; no arbitrary `Low` or `Carbon` ban) and adopts **10 pairs** (`Helium/L·M·H·X`, `Hydrogen/L·H`, `Neon/L·M·H·X`, zero `Carbon` defaults). L, M, H, and X stand for Low, Medium, High, and Xhigh. [Observations](benchmarks/data/observations.csv) · [Writing observations](benchmarks/writing-0.10.0.csv)
 
-## Official API Pricing & Output Efficiency
+## Official API pricing
 
 | Family | Input ($/1M) | Output ($/1M) | Cache Read ($/1M) | Context Window |
 | --- | ---: | ---: | ---: | ---: |
@@ -16,49 +15,58 @@ All numbers below come from the refreshed **2026-12-19** Artificial Analysis (AA
 | `gemini-4-neon` | $3.00 | $15.00 | $0.150 | 1,000,000 |
 | `gemini-4-carbon` | $4.00 | $20.00 | $0.200 | 1,000,000 |
 
-Gemini Helium (released `2026-12-18`; Antigravity IDE/UI defaults to `High` thinking, while AA's bare `gemini-helium` default slug maps to `Xhigh`, matching `Hydrogen/xhigh` and `Neon/xhigh`) shares Hydrogen's exact list pricing (`$1.50 / $7.50 / $0.075` per 1M). On coding and CLI workloads it cuts output tokens sharply (`Antigravity CLI`: `Helium/H` `57.9k` vs `Hydrogen/H` `92.8k` = **-38%**, `Helium/X` `82.9k` vs `Hydrogen/X` `199.1k` = **-58%**; `FrontierCode 2.0`: `Helium/X` **-33.8%** output cost) and runs up to **2.0× faster** (`FrontierCode 2.0` `6.9m` vs `13.8m`; `HLE-Diamond` `Helium/H` `1.8m` vs `3.6m`). It uses *more* output tokens than Hydrogen on `GDP.pdf`, `AA-Briefcase`, and `Omniscience` at `High`/`Xhigh` (`6.90M` vs `5.52M`; `88.12M` vs `63.23M`), whereas `Helium/M` (`1.59M`) uses less than half of `Hydrogen/M` (`3.39M`) — reinforcing why Option B avoids blind 1:1 replacement.
+## From measurements to defaults
 
-## Why Option B (6-Tier Worker Pool) — Not Blind 1:1 Replacement
+On a matched evaluation, divide the observed score by its scale and subtract a cost term: `U(pair) = (score / scale) - k × log₂(cost_eff)`. A doubling in effective cost therefore requires **5** normalized score points in Balance (`k = 0.05`) and **2.5** in Quality (`k = 0.025`) to break even. The score scales are `1` for fractions, `100` for percentages and index points, `200` for signed Omniscience net scores, and `1,000` for Elo. On pass-rate benchmarks (`gdp-pdf`, `mlcr-aa`, `CLI:QA`, `CLI:TB`, `terminalbench-4-1`, `terminal-bench-science`, `hle-diamond`, `critpt-v2`, `frontierphysics`, `vials-aa`), `cost_eff = cost / score` (skipping `score == 0`) alongside a `single` per-attempt reference.
 
-Option B keeps **`Helium/M`**, **`Helium/H`**, **`Helium/X`**, **`Hydrogen/H`**, **`Neon/M`**, and **`Neon/H`**, excluding `Minimal`, `Low`, `Hydrogen/M`, `Hydrogen/X`, `Neon/X` (coordinator-only), and `Carbon` (manual CritPt niche option). Three non-obvious empirical findings drive the split:
+For multi-scenario groups, measure the regret from each scenario's best priced utility and minimize the maximum gap across scenarios. The native `antigravity-cli` components (`CLI:FC`, `CLI:QA`, `CLI:TB`) minimize max regret across `cache=0` (cold input) and `cache=1` (cached read) pricing. The industry comparison (`Industry`) minimizes max regret across all six AA Capability Indexes. If a partially measured pair's observed max regret is no greater than the best complete pair's max regret, the raw signal is marked `unresolved`. [Benchmark guide](benchmarks/README.md) · [Offline evaluator](benchmarks/evaluate.py)
 
-### 1. `Helium/M` Drops Sharply on Coding — Restrict to Non-Coding Low-Cost Lanes
-- **FrontierCode 2.0**: `Helium/M` **23.8%** (`$1.32`, `1.9m`) trails `Hydrogen/M` **31.5%** (`$0.96`, `3.5m`) by **-7.8 pp**.
-- **Antigravity CLI v2.1**: `Helium/M` averages **33.79%** (`FC` `23.8%`, `QA` `30.6%`, `TB` `47.0%`, `$0.63`, `500 s`).
-- **Where `Helium/M` wins**: Stall `monitor` (`01`), literal lookup/field mapping (`02`), settled writing (`05`, `AA-Briefcase` **1518.1 Elo** / `1750` pres / `$0.92` / `5.3m` vs `Hydrogen/M` `1295.0 Elo`), Balance `GDP.pdf` (`03`, **42.0%** / `$0.16` / `0.7m`), and `CritPt v2` / `Hard` (`16`, **78.6%** / `$0.24` / `1.6m` and **62.5%** / `$0.30` / `1.9m`, beating `Hydrogen/M`).
+Across **76** case and preset combinations (`38 × 2`), the review used a direct, related, or review evaluation for **28**: it adopted the initial choice for **20** and departed from it for **8**. The other **48** retained context defaults because the available evidence was too indirect. Of the 20 adopted initial choices, **14** held invariant across all tested perturbations (`k × (0.75, 1, 1.25)`, Elo scales `(700, 1000, 1250)`, and `single` vs `pass` cost basis). That count measures sensitivity to scoring assumptions; applicability still depends on how closely each evaluation matches the real deliverable. [Selection replay](benchmarks/results/selection-v0.10.0.csv) · [Sensitivity table](benchmarks/results/sensitivity-v0.10.0.csv)
 
-### 2. `Helium/Xhigh` Is No Longer Dominated (Unlike `Hydrogen/Xhigh`)
-- **FrontierCode 2.0 (`07`)**: `Helium/X` hits **40.2%** (`$3.32`, `6.9m`, **2.0× faster** & cheaper than `Hydrogen/X` `39.0%` / `$4.47` / `13.8m`). On native `Antigravity CLI v2.1`, `Helium/X` reaches **39.7%** (`$0.95` at 100% cache hit; `$1.75` avg across the CLI index, `800 s`).
-- **AutomationBench v1.5 (300 tasks, `08`)**: `Helium/H` (**80.5%**, `$0.20`, `1.8m`, `102` violations) wins Balance; `Helium/X` (**85.2%**, `$0.32`, `2.9m`, **`49` violations / `0.163/task`**) wins Quality — **29% fewer violations** than `Neon/H` (`69` / `0.230/task`) at 64% of the cost (`Neon/H` reaches `87.3%` at `$0.50`, retained only as escalation when maximum completion overrides cost).
-- **AA-Briefcase & MKA (`12`)**: `Helium/X` hits **`1752.8 Elo`** (`1884` pres, `60.1%` rubric, **`$3.10`**, `15.8m`), **beating `Neon/X` (`1692.5 Elo`, `$6.69`) by +60 Elo at 46% of the cost**, and reaches **`53.8%`** (`$2.11`, `8.1m`) on `MKA` (`Helium/H` hits `1652.5 Elo` / `$2.08` for Balance).
-- **Terminal-Bench 4.1 (`06`, `11`)**: `Helium/H` hits **58.1%** (`$2.45`, `7.3m`) — beating `Hydrogen/H` (`56.1%`, `$2.80`, `10.8m`) and `Neon/M` (`55.1%`, `$2.92`, `8.8m`) — and ties `Hydrogen/H` on native CLI (`59.1%`, `$1.13` cache=1 / `$1.27` CLI avg).
+## Eight departures from the initial choices
 
-### 3. Helium's Two Measured Weaknesses Retain `Hydrogen/H` and `Neon/M–H`
-- **Read-only repo Q&A (`SWE-Atlas-QnA`, `04` & `10`)**: On native `Antigravity CLI v2.1`, `Helium/H` (**46.0%**) and `Helium/X` (**50.8%**) trail **`Hydrogen/H` (`54.6%`)** by **-8.6 pp / -3.8 pp**, while `Neon/H` reaches **59.4%** (`Neon/X` **67.7%**). Option B therefore retains `Hydrogen/H` for single-path trace / fixed-reference review (`04`) and optional Balance pure read-only repo Q&A (`10`).
-- **Knowledge hallucination & `GDP.pdf` mid/high regression (`03` & `09`)**: On `Omniscience`, Helium hallucinates **15.8–19.9%** (`Helium/M` `43.5` / `19.9%`, `Helium/H` `46.5` / `15.8%`, `Helium/X` `48.0` / `18.1%`) vs **`Hydrogen/H` `8.7%`** (`43.7`) and **`Neon/H` `13.9%`** (`53.8`, `$0.047`; `Neon/M` `51.1` / `16.2%` / `$0.019`). On refreshed `GDP.pdf`, `Helium/H` (**36.4%**) and `Helium/X` (**37.4%**) regress **-5.6 pp / -4.6 pp** vs `Helium/M` (`42.0%`), so Quality routes `03` to **`Neon/M` (`43.2%`, `$0.35`, `1.7m`)**.
-- **Where `Neon/M–H` remain decisive (`13`, `14`, `15`, `17`)**:
-  - **Cross-component E2E (`13`)**: `Neon/H` leads II `FC2.0` (**43.3%**, `$4.91`) and native CLI (**55.16%**, `FC` `41.4%`, `TB` `64.6%`, `$4.10`).
-  - **Scientific computing (`14`)**: `TB-Science` `Neon/M` (**54.8%**, `$4.93`, `16.1m`) and `Neon/H` (**65.7%**, `$10.15`, `28.2m`) beat `Helium/H` (`50.0%`, `$6.09`) and `Helium/X` (`59.0%`, `$10.83`).
-  - **Hard fixed-answer QA (`15`)**: On `HLE-Diamond`, `Neon/H` (**68.4%**, `$0.74`, `5.7m`) strictly dominates `Helium/X` (`64.7%`, `$1.35`), while `Neon/M` (**63.6%**, `$0.28`, `2.3m`) adds **+6.5 pp** over Pareto-frontier `Helium/H` (`57.1%`, `$0.23`) for `+$0.05` and wins Balance (`Neon/H` wins Quality).
-  - **Proofs, derivations & counterexamples (`17`, `v0.8.1`)**: Step down effort only when key steps are clear (`Neon/M` in Balance, `Neon/H` in Quality); when a key inference or construction is missing, keep `Neon/H` (Balance) or primary `Neon/X` (Quality). Running a fixed checker alone is prescribed work (`06`, `Helium/H`). AA observations do not separate known-step proofs from novel-construction proofs.
-- **`Carbon` & `Neon/X` worker cap**: `Carbon` still loses across SE/agentic tasks (`FC2.0` `40.6%`/`$12.02`, `AutomationBench v1.5` `77.5%`/`144` violations, CLI `55.47%`/`$9.75`); `Carbon/M` (`82.3% / 69.0%` on `CritPt v2 / Hard`) remains a manual niche option. `Neon/X` remains coordinator-only.
+| Case and preset | Initial → adopted | Reason |
+| --- | --- | --- |
+| Combined professional judgment (`09p`), Balance | `unresolved` → `Helium/X` | `Helium/H` lacks Healthcare, triggering partial-coverage `unresolved` (`0.0155` max regret on 5 domains). Among all 11 complete 6-domain pairs, `Helium/X` has the lowest max regret (`0.0246`), leading Finance (`64.16`), Strategy (`66.35`), and Healthcare (`59.40`) at roughly half the cost of `Neon/X` (`74%–92%` of `Neon/H`: Finance `$1.35`, Strategy `$1.37`, Healthcare `$1.17`). Escalate to `Neon/H` when Legal or Engineering non-hallucination governs. |
+| Combined professional judgment (`09p`), Quality | `Neon/X` → `Neon/H` | `Neon/H` is the #2 complete 6-domain pair (`0.0126` vs `0.0079` max regret), leads Legal (`64.36`), and cuts weighted task cost and latency roughly 43% (`$1.58` vs `$2.74` Finance, `$3.35` vs `$5.88` Engineering). |
+| Checklist across supplied records (`12`), Balance | `Hydrogen/M` → `Neon/L` | On `gdp-pdf` (`C/p`), `Neon/L` is within `0.0008` utility of `Hydrogen/M` (inside `±25%` sensitivity), achieves the highest full-pass rate of all 15 Gemini variants (`43.6%` at `$0.175` / `51.8 s` vs `41.8%` at `$0.129` / `50.0 s`), and avoids a single-use `Hydrogen/M` tier. |
+| Interacting paths from code alone (`14c`), Balance | `Neon/X` → `Neon/H` | On native `CLI:QA` (`C/p`, `cache=0/1`), `Neon/H` (`59.68%`) is #2 behind `Neon/X` (`67.74%`), cutting hot cost **43%** (`$1.39` vs `$2.44`), cold cost **47%** (`$15.97` vs `$30.12`), and wall time by **7.2 min** (`1,398 s` vs `1,829 s`). Quality adopts `Neon/X`. |
+| Drafting and substantive rewriting (`38`), Quality | `Carbon/H` → `Helium/X` | On `briefcase-docx`, `Carbon/H` (`63.3%` / `$8.16`, ~`34 m`, PersonalityBench `slop = 1658.4`) is replaced by `Helium/X` (`58.0%` / `$3.00`, ~2× faster, `#1 AA-Briefcase` `1751.4 Elo`, lowest `slop = 1437.8`, highest `naturalSounding = 998.2`). Escalate Quality to `Neon/H` (`59.2%` docx, `44%` error-free `NewsLabs`, `91.5` `ModelDial`) when strict citation/format constraints govern. |
+| Style-led or narrative writing (`38v`), Quality | `Hydrogen/L` → `Hydrogen/H` | On `ToneBench`, `Hydrogen/H` sits within `0.0064` Quality IIA regret of `Hydrogen/L` (inside `alternatives`), delivers the top Gemini Elo (`1724` vs `1682`) and score (`80.7` vs `80.5`), scores `88.6` on AI Writing Benchmark, and halves Omniscience hallucination (`8.7%` vs `18.8%`) for fact fidelity. |
+| Integration and end-to-end behavior (`44`), Quality | `Helium/X` → `Neon/H` | On `CLI:FC` alone `Helium/X` leads IIA (`39.68%` / `$0.95` hot), but `Neon/H` wins standalone `frontiercode-2-0` Quality (`43.28%` vs `40.16%`) and leads `CLI:Index` (`55.25%` vs `50.12%`), `CLI:QA` (`59.68%`), and `CLI:TB` (`64.65%`) when E2E spans repository exploration, edits, and terminal checks. |
+| Scientific workflow with terminal validation (`57t`), Balance | `Neon/X` → `Neon/H` | On `terminal-bench-science` (`C/p`), `Neon/H` (`65.71%` / `$9.98` / `28.0 m`, #2 Balance IIA) cuts cost **46%** and wait time by **12.2 min** vs `Neon/X` (`71.90%` / `$18.54` / `40.2 m`). Quality adopts `Neon/X`. |
 
-## Antigravity CLI v2.1 (All 10 Native Rows, `2026-12-19`)
+Notable direct adoptions worth highlighting: `Helium/X` newly published on **`MLCR-AA`** (`14`) wins both Balance and Quality outright (`35.56%` overall, `51.40%` accuracy, `64.80%` completeness, `$0.197/task`); `Neon/X` strictly dominates `Carbon/H` on **`Harvey LAB-AA`** (`30`: `5.83%`, `$7.57`, `1,421 s` vs `3.89%`, `$9.10`, `1,904 s`) and **`AA-3D`** (`73`: `1219.1 Elo`, `$7.96`, `1,776 s` vs `1174.2 Elo`, `$8.81`, `2,389 s`), and posts the lowest guardrail violations on **`AutomationBench v1.5`** (`48` Quality: `89.25%`, `$0.78`, `38` violations / `0.127/task`; Balance uses `Helium/X` at `85.19%`, `$0.32`, `49` violations / `0.163/task`); `Helium/L` wins Balance **`CritPt v2`** (`35`: `74.0%`, `$0.081`, `43.8 s`), while `Helium/M` wins Quality (`78.6%`, `$0.240`, `108.7 s`, `62.5%` Hard; `Carbon/M` `82.3% / 69.0%` remains a manual niche option). **`Carbon` requires zero default slots.**
+
+## Writing and editing
+
+| Deliverable | Balance · Quality | Evidence |
+| --- | --- | --- |
+| Local edits and proofreading while preserving the author's wording (`38e`) | `Helium/M` · `Helium/M` | Context retain pending a same-text fidelity comparison across efforts (`AI Writing Benchmark` `Helium/H` `92.8`, `AA-Briefcase` `1517.9 Elo` / `$0.92`, `docx` `50.9%` / `$1.00`). Compare edits against the source. |
+| Drafting or substantive rewriting from settled material (`38`) | `Helium/M` · `Helium/X` | On `AA-Briefcase` `docx` (17 tasks, allocated USD), `Helium/M` hits `50.9%` / `$1.00`; `Helium/X` hits `58.0%` / `$3.00` with `#1` overall `AA-Briefcase` (`1751.4 Elo`), lowest `PersonalityBench` `slop` (`1437.8`), and highest `naturalSounding` (`998.2`). |
+| Style-led or narrative writing where voice determines acceptance (`38v`) | `Hydrogen/L` · `Hydrogen/H` | On `ToneBench` (Google family, 9 Gemini 4 pairs; English scripts), `Hydrogen/L` scores `1682 Elo` / `80.5` (`$0.052` / `30 s`, top style `75.5` and clarity `79.7`); `Hydrogen/H` leads at `1724 Elo` / `80.7` (`$0.199` / `120 s`), `88.6` AI Writing, and `8.7%` Omniscience hallucination. |
+| Simultaneous structural, citation, and format requirements | Quality may use `Neon/H` | On `NewsLabs`, `Neon/H` reaches `44%` error-free stories (`$0.272` / `98.9 s`), `59.2%` on `briefcase-docx`, and `91.5` (`narrative 100`) on Chinese `ModelDial`. |
+
+Chinese-language `ModelDial` scores (`Carbon/?` `94.1`, `Neon/?` `91.5`, `Helium/?` `88.3`, `Hydrogen/?` `78.8`) have **unspecified effort levels** and serve as supporting evidence only (for Chinese narrative prose, consider `Neon/H` or `Helium/H`; `Carbon/?` remains manual-only). `HealthBench Professional` writing slices (`Neon/M` `63.2%`, `Neon/H` `63.0%`, `Neon/X` `64.1%`, `Hydrogen/H` `60.1%`) provide domain context. Always verify facts, numbers, citations, qualifications, and voice against agreed material. [Writing observations](benchmarks/writing-0.10.0.csv)
+
+## Antigravity CLI v2.1 (all 10 native rows, 2026-12-27)
 
 | Model | Default | Index | `FC 2.0` | `SWE-Atlas-QnA` | `TB v4` | Avg Cost | Avg Time | Out Tok |
 | --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `Gemini 4 Neon (Xhigh)` | Yes | **58.64%** | 43.0% | 67.7% | 65.2% | $6.86 | 1,829 s | 125.6k |
+| `Gemini 4 Neon (Xhigh)` | Yes | **58.81%** | **43.0%** | **67.7%** | **65.7%** | $9.96 | 1,829 s | 125.5k |
 | `Gemini 4 Carbon (High)` | No | 55.47% | 38.0% | 63.7% | 64.6% | $9.75 | 2,015 s | 120.5k |
-| `Gemini 4 Neon (High)` | No | 55.16% | 41.4% | 59.4% | 64.6% | $4.10 | 1,406 s | 79.9k |
-| `Gemini 4 Hydrogen (Xhigh)` | Yes | 52.32% | 36.6% | 60.2% | 60.1% | $4.45 | 1,926 s | 199.1k |
-| `Gemini 4 Hydrogen (High)` | No | 50.41% | 37.6% | **54.6%** | 59.1% | $2.24 | 1,186 s | 92.8k |
-| `Gemini Helium (Xhigh)` | Yes | 49.69% | **39.7%** | 50.8% | 58.6% | $1.75 | **800 s** | 82.9k |
-| `Gemini Helium (High)` | No | 46.71% | 35.1% | 46.0% | **59.1%** | $1.27 | **803 s** | 57.9k |
-| `Gemini 4 Argon (High)` | No | 45.50% | 24.8% | 55.1% | 56.6% | $9.46 | 2,264 s | 126.9k |
+| `Gemini 4 Neon (High)` | No | 55.25% | 41.4% | 59.7% | 64.6% | $4.10 | 1,398 s | 79.9k |
+| `Gemini 4 Hydrogen (Xhigh)` | Yes | 52.32% | 36.6% | 60.2% | 60.1% | $4.42 | 1,922 s | 198.0k |
+| `Gemini 4 Hydrogen (High)` | No | 50.41% | 37.6% | 54.6% | 59.1% | $2.25 | 1,140 s | 93.0k |
+| `Gemini Helium (Xhigh)` | Yes | 50.12% | 39.7% | 51.1% | 59.6% | $1.72 | 942 s | 81.6k |
+| `Gemini Helium (High)` | No | 46.88% | 35.1% | 46.0% | 59.6% | $1.27 | 829 s | 58.0k |
+| `Gemini 4 Argon (High)` | No | 45.50% | 24.8% | 55.1% | 56.6% | $9.47 | 2,267 s | 127.0k |
 | `Gemini Helium (Medium)` | No | 33.79% | 23.8% | 30.6% | 47.0% | $0.63 | 500 s | 29.5k |
-| `Gemini Helium (Low)` | No | 13.77% | 8.6% | 19.1% | 13.6% | $0.22 | 232 s | 11.6k |
+| `Gemini Helium (Low)` | No | 13.77% | 8.6% | 19.1% | 13.6% | $0.30 | 232 s | 11.6k |
 
-## Antigravity Runtime Caveats
-- AA costs reflect API token rates under AA's harness, not Antigravity subscription quotas; relative token, time, and cost ratios remain informative for quota burn and latency.
-- Live verification on `2026-12-21` confirmed all 6 Option B `invoke_subagent` exact display-name strings (`"Gemini Helium (Medium)"`, `"Gemini Helium (High)"`, `"Gemini Helium (XHigh)"`, `"Gemini Hydrogen (High)"`, `"Gemini Neon (Medium)"`, `"Gemini Neon (High)"`) resolve 1:1 identically to their `/swarm` slugs (`gemini-helium-medium`, `gemini-helium-high`, `gemini-helium-xhigh`, `gemini-4-hydrogen-high`, `gemini-4-neon-medium`, `gemini-4-neon-high`); always pin these exact display names rather than untiered generic aliases.
-- Use `/swarm` whenever multi-slice parallelism, workspace isolation, or independent blind review is warranted.
+## Limits of the evidence
+
+- **Match the score to the check.** On `CLI:FC` alone `Helium/X` leads (`39.68%` / `$0.95` hot), whereas `Neon/H` wins standalone `frontiercode-2-0` Quality (`43.28%` vs `40.16%`) and leads overall `CLI:Index` (`55.25%`). Similarly, `Helium/X` leads `MLCR-AA` (`14`: `35.56%`) yet has higher `Omniscience` hallucination (`18.1%`) than `Hydrogen/H` (`8.7%`) and `Neon/H` (`13.9%`); escalate `14` to `Neon/H` or `Neon/X` when hallucination risk dominates over long-record completeness.
+- **Read cost and time in context.** Native CLI scenarios apply cold (`cache=0`) and cached-read (`cache=1`) API rates to mean token counts (`246` exact matches, `0` mismatches, `1` unknown — `Carbon/low` on `mlcr-aa`). AA API costs are benchmark cost proxies rather than Antigravity subscription quota billing; actual costs also depend on cache writes, long-context tiers, review, and rework.
+- **Read cost per pass as a batch ratio.** On `gdp-pdf` (`12`), Balance departs `Hydrogen/M` (`41.8%` / `$0.129`) → `Neon/L` (`43.6%` / `$0.175`, highest full-pass rate across all 15 Gemini variants). Per-pass cost divides test cost by observed full-pass rate; individual retry costs remain unknown.
+- **Runtime pinning verified; collaboration evidence kept separate.** Live verification on `2026-12-27` (`swarm{action:"models", all:true}`) confirmed all 10 adopted `/swarm` slugs map 1:1 to their exact `invoke_subagent` display names. Published benchmark scores measure single model/effort pairs; the gains from splitting, parallelizing, or independently reviewing a specific task remain separate from these measurements.
