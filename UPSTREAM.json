@@ -1,16 +1,17 @@
 {
   "upstream_methodology_repo": "https://github.com/CyberChun0329/codex-agent-presets",
   "upstream_branch": "main",
-  "upstream_version": "0.10.0",
-  "upstream_commit_sha": "4ffd8b229db954993ad6dc7e7c022dfd901d4e91",
-  "local_version": "0.10.0",
+  "upstream_version": "0.11.0",
+  "upstream_commit_sha": "0c196f62bb96de706869084b0ea8708f9c00b08e",
+  "local_version": "0.11.0",
   "versioning_rule": "Track upstream codex-agent-presets version X.Y.Z on every upstream sync. For Antigravity-only iterations while upstream remains on X.Y.Z, append a fourth revision segment: X.Y.Z.1, X.Y.Z.2, etc.",
-  "synced_at": "2026-12-27",
+  "synced_at": "2026-12-29",
   "shared_framework": [
     "Upstream v0.10.0 IIA + C/p minimax-regret selection model (q / scale - k * log2(cost_eff), Balance k=0.05, Quality k=0.025, scales 1/100/200/1000, multi-scenario minimax regret over 6 AA Capability Indexes and native CLI cache=0/1, partial-coverage unresolved check, and k*(0.75, 1, 1.25) / Elo(700, 1000, 1250) / single-vs-pass sensitivity)",
     "Two focused Gemini 4 / Helium profiles (balance / quality) sharing all 38 upstream v0.10.0 decision-tree cases (+ row 00 /swarm stall monitor) with 10 adopted pairs (Helium/L-M-H-X, Hydrogen/L-H, Neon/L-M-H-X) selected from all 15 Antigravity-selectable Gemini pairs (0 Carbon defaults)",
     "Eight least-privilege subagent roles (scout, bounded-analyst, bounded-worker, operator, analyst, implementer, reviewer, critical)",
     "Faithful upstream v0.10.0 acceptance-first prose inheritance across Delegation, Working together (including record-splitting coverage, gap/conflict reporting, and common-source cross-deliverable consistency), Verification and review (including risk-based reviewer choice and fresh blind-review isolation across channels), and the full 38-case Dispatch decision tree",
+    "Upstream v0.11.0 pre-authorized peer follow-up (one direct repair by the original owner and one recheck by the checker per assignment across all turns) with blind-review isolation off shared boards and primary escalation on missing authorization, capacity, tool support, uncertain delivery, scope drift, conflict, or failed recheck",
     "Offline reproducible stdlib benchmark evaluator (benchmarks/evaluate.py) producing exact Fraction Pareto frontiers, 0-mismatch token-to-cost checks (246 match, 0 mismatch, 1 unknown), v0.10.0 selection/sensitivity tables, verified public writing observations (writing-0.10.0.csv), and refreshed 2026-12-27 native Antigravity CLI v2.1 cache=0/1 component checks"
   ],
   "antigravity_gemini4_divergences": [
@@ -19,6 +20,7 @@
     "Two Antigravity profiles (balance / quality) omit Codex's extra-quality tier; Neon/X serves as Quality coordinator (01) and direct evidence-backed high-stakes worker (30, 33, 44m, 73, Quality 14c/48/55/57t/63/64/71)",
     "Native Antigravity plugin layout at repository root (plugin.json, mcp_config.json, agents/*.md, skills/auto-swarm/SKILL.md, profiles/*.md, rules/AGENTS.md) with Antigravity YAML frontmatter, tool-level read-only enforcement, default-ON Auto-Swarm Mode, built-in zero-dependency MCP App graphical control panel (bin/presets-mcp-server.py + ui/app.html), and Windows NTFS transactional in-place tarball updater (retained from v0.9.0.1)",
     "Durable Antigravity-native /swarm preservation boundary: upstream codex-agent-presets owns methodology, role contracts, write isolation, and blind review, whereas Antigravity-native /swarm permanently preserves independent-target granularity (no arbitrary bucketing or redundant duplicate workers), early parallel verifiers (1 per 2-4 authors on gemini-helium-high, distinct from fresh blind reviewer), direct peer-to-peer author<->verifier handoffs, fork warm-context branching, worker-spawned helpers, tasks/n pools, channels (8+ workers or 2+ work areas), and short coordinator turns — never overwrite or narrow these in profiles/*.md or skills/auto-swarm/SKILL.md during future upstream syncs",
+    "Dual-surface v0.11.0 peer follow-up: standard invoke_subagent uses send_message for one pre-authorized repair/recheck per assignment, while /swarm preserves native non-blind author<->verifier board handoffs (post_message @name waking waiting workers until checks pass, returning to @coordinator on drift or unresolved failure); Codex-only followup_task, Message Board toggle, and automatic wake-up settings wording stripped",
     "Codex-only clauses stripped (config.toml, max_concurrent_threads_per_session=16, 9-child cap, fork_turns=\"none\", per-turn runtime record checks, gpt-6.* identifiers)"
   ]
 }

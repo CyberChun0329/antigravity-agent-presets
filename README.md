@@ -1,8 +1,8 @@
 # Antigravity Agent Presets (Gemini 4 / Helium)
 
-**v0.10.0** *(upstream `v0.10.0`)* · [简体中文](README.zh-CN.md)
+**v0.11.0** *(upstream `v0.11.0`)* · [简体中文](README.zh-CN.md)
 
-Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, synchronized with the **IIA + `C/p` minimax-regret** selection model, **38-case acceptance-first decision tree**, record-splitting and cross-deliverable consistency rules, risk-based blind-review discipline, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.10.0`, `4ffd8b2`).
+Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets, synchronized with the **IIA + `C/p` minimax-regret** selection model, **38-case acceptance-first decision tree**, record-splitting and cross-deliverable consistency rules, pre-authorized peer repair/recheck handoffs, risk-based blind-review discipline, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.11.0`, `0c196f6`).
 
 See the [Gemini 4 / Helium benchmark evidence](EVIDENCE.md) and [offline AA benchmark suite](benchmarks/README.md) (`2026-12-27` snapshot across 16 Gemini variants, 15 selectable pairs evaluated, `AutomationBench v1.5` 300 runs, live 6 AA Capability Indexes, refreshed 10-row `Antigravity CLI v2.1`, and 61 verified writing observations) behind every routing choice.
 
@@ -49,7 +49,15 @@ All **10 adopted `v0.10.0` pairs** map **1:1 identically** across `/swarm` and `
 
 One owner checks the combined result. When splitting records, define the coverage of each part; agents report sources, gaps, and conflicts so the integration owner can check across parts. Use a common source for shared figures and verify consistency across deliverables.
 
-Work starts as soon as its inputs are ready without waiting for the group. Only one writer controls overlapping changes, a shared UI, or checks that change state at a time (use `Workspace: "share"` / `"branch"` for concurrent edits, and confirm the prior writer has stopped, writes have settled, and the result is read back before handoff). Failed checks return to the original owner while independent work continues (`/swarm` waiting workers cost zero tokens until named). Peers exchange evidence via `/swarm` board posts or `send_message` without expanding scope. Choose blind reviewers by the claim, behavior, or argument at risk, and keep them isolated across all channels with only the agreed inputs and criteria.
+Work starts as soon as its inputs are ready without waiting for the group. Only one writer controls overlapping changes, a shared UI, or checks that change state at a time (use `Workspace: "share"` / `"branch"` for concurrent edits, and confirm the prior writer has stopped, writes have settled, and the result is read back before handoff).
+
+**One direct repair and recheck per assignment (`invoke_subagent`).** The primary can assign both conditional steps in advance to the original owner and checker, naming both peers and specifying the check, permitted edits, and costly tests. A peer can trigger only the step already assigned via `send_message`, without expanding scope:
+
+1. If the check fails, the checker alerts the primary and sends the owner the version, failed check, and evidence.
+2. The owner sends the revision and evidence back to the same checker while independent work continues.
+3. The checker reports the version, verdict, and evidence to the primary, which verifies the complete deliverable and makes the final decision.
+
+In **`/swarm`**, non-blind early `verifier`s keep native `author <-> verifier` board handoffs (`post_message` `@name`, waking idle `waiting` workers natively at zero idle token cost until checks pass, returning to `@coordinator` on scope/permission drift or unresolved failure). **Blind `reviewer`s** stay isolated off shared boards through their first verdict; the primary coordinates anonymous reviews and blind rechecks, and takes over if authorization, capacity, or tool support is missing, delivery is uncertain, scope changes, instructions conflict, or the recheck fails. See **8 Roles** in the control panel for the visual flow.
 
 ## Task Routing Summary (`00` Monitor + 38 Upstream `v0.10.0` Cases)
 
@@ -116,7 +124,7 @@ This plugin ships an interactive **Gemini 4 / Helium Presets** UI powered by a z
 
 - **Where to open**: Antigravity left sidebar (**Gemini 4 / Helium Presets**), the side pane **`+`** menu, or by asking in chat (`Open the Gemini 4 / Helium Presets control panel`).
 - **One-click profile & Auto-Swarm toggles**: Switch live between **Quality** *(default)* and **Balance**, and toggle **Auto-Swarm Mode** *(enabled by default)* independently — atomically updates `rules/AGENTS.md` (with bundled [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md)).
-- **Interactive inspection & updates**: Bilingual (`EN / 中文`) UI featuring a live **38-case Decision Tree** (`+ 00` monitor) synchronized with `v0.10.0` IIA + `C/p` picks, a `Diff only` routing matrix filter with click-to-expand rationale, 8 least-privilege roles, refreshed `2026-12-27` AA benchmark charts, one-click `rules/AGENTS.md` view, background **auto-check** + **Check Updates**, and safe one-click **Update Now** (including the Windows NTFS transactional in-place tarball updater from `v0.9.0.1`).
+- **Interactive inspection & updates**: Bilingual (`EN / 中文`) UI featuring a live **38-case Decision Tree** (`+ 00` monitor) synchronized with `v0.10.0` IIA + `C/p` picks, a `Diff only` routing matrix filter with click-to-expand rationale, 8 least-privilege roles (with the **Peer revision** flow card), refreshed `2026-12-27` AA benchmark charts, one-click `rules/AGENTS.md` view, background **auto-check** + **Check Updates**, and safe one-click **Update Now** (including the Windows NTFS transactional in-place tarball updater from `v0.9.0.1`).
 
 ## Install as a Native Antigravity Plugin
 
@@ -157,7 +165,7 @@ To switch between `quality` (default) and `balance`, click the toggle switch in 
 ### Option 3: Prompt-Driven Install inside Antigravity
 
 ```text
-Install Antigravity Agent Presets v0.10.0 from:
+Install Antigravity Agent Presets v0.11.0 from:
 https://github.com/CyberChun0329/antigravity-agent-presets
 
 Before writing, ask me which choices are missing:
@@ -178,6 +186,6 @@ After confirmation:
 
 ## Upstream Sync & Versioning
 
-This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.10.0`, commit `4ffd8b2`, local Antigravity version **`v0.10.0`**).
+This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.11.0`, commit `0c196f6`, local Antigravity version **`v0.11.0`**).
 
 - **Version rule**: Releases synchronized with upstream mirror upstream's `X.Y.Z` version; Antigravity-only revisions while upstream stays on `X.Y.Z` append a fourth segment (`X.Y.Z.1`, `X.Y.Z.2`, …). See [AGENTS.md](AGENTS.md) for maintainer guidelines.

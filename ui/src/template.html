@@ -848,6 +848,81 @@
 
     /* Roles */
     .roles-summary { margin: 0 0 8px; }
+    .handoff-card {
+      background: var(--bg-2);
+      border: 1px solid var(--bd-1);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin: 0 0 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .handoff-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+    }
+    .handoff-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--fg-1);
+      letter-spacing: -0.01em;
+    }
+    .handoff-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-fg);
+      border: 1px solid var(--accent-bd);
+    }
+    .handoff-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .handoff-steps li {
+      padding: 2px 12px;
+      border-left: 2px solid var(--bd-1);
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--fg-2);
+    }
+    .handoff-steps li:first-child {
+      padding-left: 10px;
+      border-left-color: var(--accent);
+    }
+    .handoff-step-title {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--accent-fg);
+      margin-bottom: 3px;
+    }
+    .handoff-steps code {
+      background: var(--bg-3);
+      color: var(--fg-1);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .handoff-note {
+      margin: 0;
+      padding-top: 7px;
+      border-top: 1px solid var(--bd-2);
+      font-size: 11px;
+      color: var(--fg-2);
+      line-height: 1.45;
+    }
     .roles-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1041,6 +1116,15 @@
       color: var(--warn-fg);
     }
 
+    @media (max-width: 640px) {
+      .handoff-steps {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+      .handoff-steps li {
+        padding: 1px 0 1px 10px;
+      }
+    }
     @media (max-width: 480px) {
       .shell { padding: 10px 11px 18px; }
       .tree-fork { margin-left: 8px; padding-left: 11px; }

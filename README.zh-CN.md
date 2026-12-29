@@ -1,8 +1,8 @@
 # Antigravity Agent Presets（Gemini 4 / Helium）
 
-**v0.10.0** *（上游基线 `v0.10.0`）* · [English](README.md)
+**v0.11.0** *（上游基线 `v0.11.0`）* · [English](README.md)
 
-面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4 / Helium**（`Helium`、`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，全面同步 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.10.0`，`4ffd8b2`）的 **IIA + `C/p` 极小化最大遗憾** 选型模型、**38 分支按验收分流决策树**、分片查证与跨交付物一致性规范、按风险选择盲审者机制及八角色契约。
+面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4 / Helium**（`Helium`、`Hydrogen`、`Neon`、`Carbon`）子代理与 `/swarm` 分工预设，全面同步 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.11.0`，`0c196f6`）的 **IIA + `C/p` 极小化最大遗憾** 选型模型、**38 分支按验收分流决策树**、分片查证与跨交付物一致性规范、预授权同级返修/复验流程、按风险选择盲审者机制及八角色契约。
 
 每一项选型均以 [Gemini 4 / Helium 评测依据](EVIDENCE.zh-CN.md) 与 [可复算 AA 评测数据](benchmarks/README.zh-CN.md)（`2026-12-27` 同口径快照、16 个 Gemini 变体、评估全部 15 个可选配对、`AutomationBench v1.5` 300 轮、实时 6 大行业能力指数、10 行 `Antigravity CLI v2.1` 及 61 条核验写作观测）为实证基础。
 
@@ -49,7 +49,15 @@
 
 同一交付物指定一人做整体验收。分片查证记录时，先明确各片覆盖范围；各负责人交回来源、缺口与冲突，由集成负责人核对跨片遗漏。多个交付物共用数字时，先统一数据来源，最后核对跨成品一致性。
 
-输入就绪即可开始，无需等待整组齐备。重叠改动、同一界面以及会修改共享状态的检查同一时间只由一人持有（并发编辑使用 `Workspace: "share"` / `"branch"`；交接前确认上一写入者已停止、写入已落盘并回读结果）。检查失败后，可交回原负责人修正并并行推进其他独立后续（`/swarm` `waiting` 成员零 token 消耗）。队友通过 `/swarm` 看板或 `send_message` 交换证据与阻塞，但不能扩大范围。按待核验的主张、行为或论证风险选择盲审者，并在所有通道保持隔离，只提供约定的材料和标准。
+输入就绪即可开始，无需等待整组齐备。重叠改动、同一界面以及会修改共享状态的检查同一时间只由一人持有（并发编辑使用 `Workspace: "share"` / `"branch"`；交接前确认上一写入者已停止、写入已落盘并回读结果）。
+
+**每项任务最多直接返修、复验一轮（`invoke_subagent`）。** 主代理可提前将这两项条件步骤分别交给原负责人和复核人，向双方明确身份、检查项、允许修改的范围和高成本测试。队友只能通过 `send_message` 触发事先分配的步骤，不能扩大范围：
+
+1. 检查失败时，复核人通知主代理，并把出错版本、失败检查项和证据直接交给原负责人。
+2. 原负责人将修订版和证据交回同一位复核人，其他独立工作继续推进。
+3. 复核人向主代理汇报该版本的结论和证据，主代理核对完整交付物并最终验收。
+
+在 **`/swarm`** 中，非盲审的早期 `verifier` 保留原生 `author <-> verifier` 看板交接（`post_message` `@name` 原生唤醒零空闲 token 的 `waiting` 成员直至检查通过，范围/权限漂移或未解决失败时交回 `@coordinator`）。**盲审 `reviewer`** 在首次给出结论前与共享看板保持隔离；需匿名评审或盲审复验时由主代理协调。若缺少授权、容量或工具支持、无法确认送达、范围变更、指令冲突或复验失败，同样交回主代理处理。可在控制面板 **8 个角色** 页查看可视化流程。
 
 ## 分工对照表（`00` 监控 + 38 个上游 `v0.10.0` 分支）
 
@@ -116,7 +124,7 @@
 
 - **打开入口**：Antigravity 左侧边栏（**Gemini 4 / Helium Presets**）、右侧辅助面板 **`+`** 菜单，或在对话中直接发 `Open the Gemini 4 / Helium Presets control panel`。
 - **一键图形化档位与 Auto-Swarm 开关**：独立切换 **Quality** *(默认)* / **Balance** 档位与 **Auto-Swarm 自动模式** *(默认开启)*，原子化更新 `rules/AGENTS.md`（配合内置 [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md)）。
-- **可视化决策树、路由、角色、基准与自动/一键更新**：中英双语界面，内置随档位实时联动的 **38 分支决策树**（含 `00` 监控）与 `v0.10.0` IIA + `C/p` 选型标记、支持「仅看差异」筛选的路由矩阵、8 角色总览、2026-12-27 AA 基准图、一键打开 `rules/AGENTS.md`，以及静默**自动检测更新** + **检查更新** + 安全**一键更新**（含 `v0.9.0.1` Windows NTFS 原地事务更新器）。
+- **可视化决策树、路由、角色、基准与自动/一键更新**：中英双语界面，内置随档位实时联动的 **38 分支决策树**（含 `00` 监控）与 `v0.10.0` IIA + `C/p` 选型标记、支持「仅看差异」筛选的路由矩阵、8 角色总览（含**同级返修**流程卡）、2026-12-27 AA 基准图、一键打开 `rules/AGENTS.md`，以及静默**自动检测更新** + **检查更新** + 安全**一键更新**（含 `v0.9.0.1` Windows NTFS 原地事务更新器）。
 
 ## 作为 Antigravity 原生插件安装
 
@@ -157,7 +165,7 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 ### 方式三：在 Antigravity 对话中粘贴提示词安装
 
 ```text
-请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.10.0。
+请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.11.0。
 
 写入前先向我确认缺项：
 1. 安装范围：全局插件（~/.gemini/config/plugins/antigravity-agent-presets）或当前项目（.agents/plugins/antigravity-agent-presets）。
@@ -177,6 +185,6 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 
 ## 上游同步与版本号规则
 
-本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.10.0`，提交 `4ffd8b2`，本地 Antigravity 版本 **`v0.10.0`**）。
+本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.11.0`，提交 `0c196f6`，本地 Antigravity 版本 **`v0.11.0`**）。
 
 - **版本号同步规则**：跟随上游同步时直接镜像上游 `X.Y.Z` 版本号；若上游版本未动而本仓单独迭代，则追加第四段小版本（如 `X.Y.Z.1`、`X.Y.Z.2`）。完整开发维护规范见 [AGENTS.md](AGENTS.md)。

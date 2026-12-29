@@ -2,7 +2,7 @@
 
 [简体中文](EVIDENCE.zh-CN.md)
 
-Balance and Quality share all 38 upstream `v0.10.0` cases (plus row `00` for `/swarm` stall `monitor`), including fallback rows and narrower conditions. Start with the deliverable and the check that determines acceptance. Apply a narrower condition when its requirements are clear. Keep interdependent decisions and checks with one owner. The routing table gives the adopted defaults. [Routing table](benchmarks/routing-0.10.0.csv) · [Benchmark guide](benchmarks/README.md)
+Balance and Quality share all 38 cases (plus row `00` for `/swarm` stall `monitor`), including fallback rows and narrower conditions. Start with the deliverable and the check that determines acceptance. Apply a narrower condition when its requirements are clear. Keep interdependent decisions and checks with one owner. The routing table gives the adopted defaults. [Routing table](benchmarks/routing-0.10.0.csv) · [Benchmark guide](benchmarks/README.md)
 
 The **2026-12-27** snapshot covers 16 Gemini variants across **Helium**, **Hydrogen**, **Neon**, and **Carbon** under AA **Intelligence Index v5.1**, **AutomationBench v1.5** (`300` runs across `100` unique tasks), live **6 AA Capability Indexes** (`92` scored rows), refreshed **10 native `antigravity-cli` rows** (`Coding Agent Index v2.1`), and **61** verified writing observations. The evaluator compares all **15 Antigravity-selectable pairs** (excluding only unavailable `Helium/minimal`; no arbitrary `Low` or `Carbon` ban) and adopts **10 pairs** (`Helium/L·M·H·X`, `Hydrogen/L·H`, `Neon/L·M·H·X`, zero `Carbon` defaults). L, M, H, and X stand for Low, Medium, High, and Xhigh. [Observations](benchmarks/data/observations.csv) · [Writing observations](benchmarks/writing-0.10.0.csv)
 

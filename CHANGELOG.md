@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.11.0 — 2026-12-29
+
+- **Synced with `codex-agent-presets@v0.11.0` (`0c196f6`)**: Added pre-authorized `### Peer follow-up` to `profiles/quality.md`, `profiles/balance.md`, and `rules/AGENTS.md` (one direct repair & recheck via `send_message` in `invoke_subagent`, preserving native `/swarm` `author <-> verifier` board handoffs and isolating blind reviews off shared boards).
+- **Synced Roles UI, metadata & docs to `v0.11.0`**: Added the bilingual **Peer revision / 同级返修** 3-step flow card to the Roles tab and updated metadata/docs to `v0.11.0` (`benchmarks/` unchanged at `v0.10.0`).
+
 ## v0.10.0 — 2026-12-27
 
 - **Synced with `codex-agent-presets@v0.10.0` (`4ffd8b2`)**: Expanded `profiles/quality.md`, `profiles/balance.md`, and `rules/AGENTS.md` to all **38 upstream decision-tree cases** (adding `09p`, `31h`, `38/38e/38v`, `57t`, `64/64a`, `71/73`, etc.), record-splitting coverage and cross-deliverable consistency in `## Working together`, and risk-based blind-review selection in `## Verification and review`, while preserving Antigravity-native `/swarm` primitives and the Windows `v0.9.0.1` transactional updater.

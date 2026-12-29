@@ -2,7 +2,7 @@
 
 [English](EVIDENCE.md)
 
-`v0.10.0` 的 Balance 与 Quality 共用全部 38 个上游任务规则（另加 `00` 行用于 `/swarm` 卡死看门狗 `monitor`），包含上级默认与触发条件更具体的分支。先看交付物和决定验收的检查，条件明确时走更具体的分支，相互依赖的判断与核验由同一负责人承担。[选型表](benchmarks/routing-0.10.0.csv) · [评测数据说明](benchmarks/README.zh-CN.md)
+Balance 与 Quality 共用全部 38 个任务规则（另加 `00` 行用于 `/swarm` 卡死看门狗 `monitor`），包含上级默认与触发条件更具体的分支。先看交付物和决定验收的检查，条件明确时走更具体的分支，相互依赖的判断与核验由同一负责人承担。[选型表](benchmarks/routing-0.10.0.csv) · [评测数据说明](benchmarks/README.zh-CN.md)
 
 **2026-12-27** 同口径快照涵盖 **Helium**、**Hydrogen**、**Neon**、**Carbon** 共 16 个 Gemini 变体，基于 AA **Intelligence Index v5.1**、**AutomationBench v1.5**（`100` 题 × `3` 轮 = `300` 次实测）、实时 **6 大 AA 行业能力指数**（`92` 行得分）、刷新后的 **10 行原生 `antigravity-cli`**（`Coding Agent Index v2.1`）以及 **61** 条实测核验的写作观测。评估器对比全部 **15 个 Antigravity 可选配对**（仅排除平台不可选的 `Helium/minimal`，不再人为屏蔽 `Low` 或 `Carbon`），实证采纳 **10 个配对**（`Helium/L·M·H·X`、`Hydrogen/L·H`、`Neon/L·M·H·X`，`Carbon` 默认占 **0** 席）。L、M、H、X 依次表示 Low、Medium、High、Xhigh。[观测表](benchmarks/data/observations.csv) · [写作观测表](benchmarks/writing-0.10.0.csv)
 

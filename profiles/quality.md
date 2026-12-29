@@ -1,5 +1,5 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: quality; version: 0.10.0; upstream: codex-agent-presets@v0.10.0 -->
+<!-- Antigravity delegation preset: quality; version: 0.11.0; upstream: codex-agent-presets@v0.11.0 -->
 
 # Antigravity Delegation Policy (Gemini 4 / Helium)
 
@@ -19,13 +19,21 @@ Use native delegation (`invoke_subagent` or `/swarm`). Specify scope, deliverabl
 
 ## Working together
 
-Prioritize work that unblocks others. Share checked inputs with their version, evidence and open issues. Flag provisional findings and notify affected owners, including the integration owner, of material changes. Start dependent work when its inputs are ready and continue independent work while waiting. Use native messages (`/swarm` board posts or `send_message`) for evidence and blockers. Ask the primary to relay messages, resume idle owners or resolve scope and acceptance. Respect both parties' permissions even when relaying. Peers cannot expand scope or authorize out-of-scope work.
+Prioritize work that unblocks others. Share checked inputs, versions, evidence and gaps with affected owners, including the integration owner. Flag provisional findings. Start dependent work as inputs arrive and continue independent work while waiting.
 
-When splitting records, define the coverage of each part. Report sources, gaps and conflicts so the integration owner can check across parts. Use a common source for shared figures and verify consistency across deliverables.
-
-When a check fails, return evidence to the original owner if the role, permissions, pair and context still fit. Run useful independent follow-ups in parallel. At capacity, keep owners with pending rechecks resumable where possible (`/swarm` waiting workers cost zero tokens until named). Otherwise close finished children/workers with no pending work when supported.
+Define coverage when splitting records. Report sources, gaps and conflicts for cross-checking. Use a common source for shared figures and verify consistency across deliverables.
 
 Assign one writer at a time for overlapping changes or a shared UI, including checks that change state; use `Workspace: "share"` or `"branch"` (`workspace: "share"` in `/swarm`) for concurrent edits, keep readers and reviewers on workspace `"inherit"`, and land and verify edits before releasing workers. Before handoff, confirm the prior writer has stopped, let pending writes settle and read back the result.
+
+### Peer follow-up
+
+When useful, the primary delegates two conditional steps in advance to existing peers. In standard `invoke_subagent`, allow one repair by the original owner and one recheck by the checker per assignment across all turns. Name both peers and specify the check and permissions for each step. Keep blind `reviewer`s isolated through the first verdict. For anonymous reviews or blind rechecks, the primary coordinates without identifying peers.
+
+When a check fails under this arrangement, the checker alerts the primary and sends the owner the version, failed check and evidence. The owner sends the revision and evidence back for recheck. The checker reports the version, verdict and evidence directly to the primary. Require that verdict on the final revision before acceptance.
+
+A peer follow-up triggers only the step already delegated by the primary; respect both parties' permissions even when relaying, and peers cannot expand scope or authorize out-of-scope work. In `invoke_subagent`, use `send_message` to hand off the pre-authorized repair and recheck. In `/swarm`, non-blind early `verifier`s keep native `author <-> verifier` board handoffs (`post_message` with `@name`, waking idle `waiting` workers natively until checks pass, returning to `@coordinator` on scope/permission drift or unresolved failure). Treat delivery as pending until the recipient acts. Shared boards may carry non-blind dependencies and evidence only; keep blind reviews off shared boards until the first verdict.
+
+Act only on a current assignment and version while ownership and permissions still hold. If authorization, capacity or tool support is missing, delivery is uncertain, scope changes, instructions conflict or the recheck fails, return to the primary without redispatching. The primary checks progress before retrying and continues independent in-scope work in parallel. Reuse owners whose role, permissions, model, effort and context still fit. At capacity, keep owners with pending rechecks resumable (`/swarm` `waiting` workers cost zero tokens until named) and close finished children/workers with no pending work when supported.
 
 ## Verification and review
 

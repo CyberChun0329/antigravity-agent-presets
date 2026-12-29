@@ -838,6 +838,17 @@ const COPY = {
     readWrite: '读写执行',
     rolesSummary: (ro: number, rw: number) =>
       `${ro} 个严格只读角色（无写/命令权限） · ${rw} 个读写执行角色`,
+    handoffTitle: '同级返修',
+    handoffBadge: 'invoke_subagent 单轮预授权 · /swarm 看板直连',
+    handoffStep1Title: '1 · 主代理预先授权',
+    handoffStep1Body: '预先明确原负责人、复核人、验收检查、允许改动范围与高成本检查。',
+    handoffStep2Title: '2 · 直接返修',
+    handoffStep2Body:
+      '检查失败时，复核人通知主代理，并将版本与证据直接发给原负责人（<code>invoke_subagent</code> 用 <code>send_message</code>，<code>/swarm</code> 用看板 <code>@name</code>）；原负责人修正后交回复验。',
+    handoffStep3Title: '3 · 复验与验收',
+    handoffStep3Body:
+      '复核人向主代理汇报最终结论。缺工具/权限、范围变化、投递不明或复验再败时，由主代理接手处理并做最终验收。',
+    handoffNote: '盲审首轮脱离共享看板独立完成；匿名审查或盲审复验由主代理统一协调。',
     takeaways: [
       { title: 'v0.10.0 十档池', body: '解锁 He/L · Hy/L · N/L · N/X；全 15 档无偏评比，0 常规 Carbon' },
       { title: 'IIA + C/p 极小化遗憾', body: '20 采纳 / 8 有据偏离 / 48 继承；MLCR 新发 He/X 夺冠 35.6%' },
@@ -944,6 +955,19 @@ const COPY = {
     readWrite: 'Read + Write',
     rolesSummary: (ro: number, rw: number) =>
       `${ro} strict read-only roles (no write/shell tools) · ${rw} execution roles`,
+    handoffTitle: 'Peer revision',
+    handoffBadge: '1 pre-authorized round (invoke_subagent) · /swarm board handoffs',
+    handoffStep1Title: '1 · Authorize',
+    handoffStep1Body:
+      'Specify owner & checker, acceptance check, permitted edits, and costly checks upfront.',
+    handoffStep2Title: '2 · Repair',
+    handoffStep2Body:
+      'On failure, checker alerts primary and sends version &amp; evidence to owner (<code>send_message</code> in <code>invoke_subagent</code>, or <code>@name</code> board post in <code>/swarm</code>); owner returns the revision for recheck.',
+    handoffStep3Title: '3 · Verify',
+    handoffStep3Body:
+      'Checker reports final verdict to primary. Primary handles missing tools/permissions, scope changes, uncertain delivery, or failed rechecks and makes final acceptance.',
+    handoffNote:
+      'Blind reviewers stay isolated off shared boards through their first verdict; anonymous reviews and blind rechecks are coordinated by the primary.',
     takeaways: [
       { title: 'v0.10.0 10-tier pool', body: 'Unlocks He/L · Hy/L · N/L · N/X; 15 evaluated, 0 routine Carbon' },
       { title: 'IIA + C/p minimax', body: '20 adopt / 8 override / 48 retain; new MLCR He/X leads at 35.6%' },
@@ -973,7 +997,7 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.10.0' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.11.0' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;
@@ -1512,6 +1536,27 @@ function renderRolesTab(s: PresetState): string {
     .join('');
   return `
     <p class="roles-summary muted-note">${esc(t.rolesSummary(roCount, rwCount))}</p>
+    <section class="handoff-card" aria-labelledby="handoff-title">
+      <div class="handoff-head">
+        <h2 class="handoff-title" id="handoff-title">${esc(t.handoffTitle)}</h2>
+        <span class="handoff-badge">${esc(t.handoffBadge)}</span>
+      </div>
+      <ol class="handoff-steps">
+        <li>
+          <span class="handoff-step-title">${esc(t.handoffStep1Title)}</span>
+          ${esc(t.handoffStep1Body)}
+        </li>
+        <li>
+          <span class="handoff-step-title">${esc(t.handoffStep2Title)}</span>
+          ${t.handoffStep2Body}
+        </li>
+        <li>
+          <span class="handoff-step-title">${esc(t.handoffStep3Title)}</span>
+          ${esc(t.handoffStep3Body)}
+        </li>
+      </ol>
+      <p class="handoff-note">${esc(t.handoffNote)}</p>
+    </section>
     <div class="roles-grid">${cards}</div>`;
 }
 
