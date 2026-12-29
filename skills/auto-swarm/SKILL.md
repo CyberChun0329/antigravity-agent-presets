@@ -43,9 +43,10 @@ Choose the lightest execution surface that fits the task's parallelism and coord
 2. Load `swarm_pane` (if in `<skills>`) so the Swarm Overview UI works properly.
 3. Name the swarm: `swarm{action:"title", title:"<concise 3-6 word goal>"}`.
 4. Check available models via `swarm{action:"models"}` and **explicitly pin
-   every worker's `model`** per the active `quality` or `balance` Dispatch
-   decision tree in your active Delegation Policy rules (`rules/AGENTS.md`):
-   - Allowed worker pool (`v0.10.0`, 10 adopted pairs): `gemini-helium-low`,
+   every worker's `model`** per the active `quality`, `balance`, or
+   `extra-quality` Dispatch decision tree in your active Delegation Policy
+   rules (`rules/AGENTS.md`):
+   - Allowed worker pool (`v0.10.0`, 10 adopted pairs; unchanged in `v0.11.0.1`): `gemini-helium-low`,
      `gemini-helium-medium`, `gemini-helium-high`, `gemini-helium-xhigh`,
      `gemini-4-hydrogen-low`, `gemini-4-hydrogen-high`, `gemini-4-neon-low`,
      `gemini-4-neon-medium`, `gemini-4-neon-high`, `gemini-4-neon-xhigh`.

@@ -1,6 +1,6 @@
-"""Offline Pareto frontier, v0.10.0 IIA + C/p minimax-regret replay, sensitivity, and cost-check evaluator for Gemini 4 & Helium AA benchmarks.
+"""Offline Pareto frontier, v0.11.0.1 3-tier IIA + C/p minimax-regret replay, sensitivity, and cost-check evaluator for Gemini 4 & Helium AA benchmarks.
 
-Modeled after CyberChun0329/codex-agent-presets (v0.10.0 replay.py + v0.5.0 evaluate.py, Python stdlib only).
+Modeled after CyberChun0329/codex-agent-presets (v0.10.0/v0.11.0 replay.py + v0.5.0 evaluate.py, Python stdlib only).
 """
 import argparse
 import csv
@@ -42,8 +42,10 @@ CORE_BENCHMARKS = [
     "artificial-analysis-intelligence-index",
 ]
 
-# Exact upstream v0.10.0 IIA cost weights (Balance k=0.05, Quality k=0.025)
-V010_WEIGHTS = {"balance": 0.05, "quality": 0.025}
+# Exact upstream IIA cost weights (Balance k=0.05, Quality k=0.025, Extra Quality k=0.0125)
+V011_WEIGHTS = {"balance": 0.05, "quality": 0.025, "extra-quality": 0.0125}
+V010_WEIGHTS = V011_WEIGHTS  # backwards-compatible alias
+TIERS = tuple(V011_WEIGHTS.keys())
 
 # All 15 Antigravity-selectable Gemini pairs (excluding only unavailable Helium/minimal; no Low or Carbon ban)
 SELECTABLE_15 = frozenset({
@@ -64,7 +66,7 @@ SELECTABLE_15 = frozenset({
     "Carbon/high",
 })
 
-# Adopted 10-pair v0.10.0 Gemini routing pool (short notation)
+# Adopted 10-pair v0.11.0.1 Gemini routing pool (short notation; zero Carbon defaults)
 ADOPTED_POOL = frozenset({
     "Helium/L",
     "Helium/M",
@@ -100,7 +102,7 @@ SCENARIOS = {
     "CLI:TB": ("CLI:TB@cache=0", "CLI:TB@cache=1"),
 }
 
-# All panels evaluated in sensitivity-v0.10.0.csv: (panel_name, per_pass)
+# All panels evaluated in sensitivity-v0.11.0.1.csv: (panel_name, per_pass)
 V010_SENSITIVITY_PANELS = [
     ("artificial-analysis-intelligence-index", False),
     ("Industry", False),
@@ -480,7 +482,7 @@ def build_v010_tables(observations, components, cap_indexes, cli_rows, writing_r
     selection_rows = []
     sensitivity_rows = []
 
-    for tier, k in V010_WEIGHTS.items():
+    for tier, k in V011_WEIGHTS.items():
         for panel, per_pass in V010_SENSITIVITY_PANELS:
             groups = SCENARIOS.get(panel, (panel,))
             if any(g not in panels_all for g in groups):
@@ -549,19 +551,30 @@ def run(output_dir: Path):
     cli_rows = read_csv(HERE / "antigravity-agent-2.1.csv")
     writing_rows = read_csv(HERE / "writing-0.10.0.csv")
 
-    routing_path = HERE / "routing-0.10.0.csv"
+    routing_path = HERE / "routing-0.11.0.1.csv"
     assert routing_path.is_file(), f"Missing required routing table: {routing_path}"
     route_rows = read_csv(routing_path)
     route_map = {r["id"]: r for r in route_rows}
-    assert len(route_map) == len(route_rows), "Duplicate task IDs in routing-0.10.0.csv"
-    assert "00" in route_map, "Missing /swarm monitor row (id='00') in routing-0.10.0.csv"
+    assert len(route_map) == len(route_rows), "Duplicate task IDs in routing-0.11.0.1.csv"
+    assert "00" in route_map, "Missing /swarm monitor row (id='00') in routing-0.11.0.1.csv"
     task_ids = [t[0] for t in V010_TASKS]
     assert sorted(k for k in route_map if k != "00") == sorted(task_ids), (
-        "routing-0.10.0.csv IDs (excluding 00) must exactly match the 38 upstream v0.10.0 task IDs"
+        "routing-0.11.0.1.csv IDs (excluding 00) must exactly match the 38 upstream task IDs"
     )
     for rid, r in route_map.items():
-        for tier in ("balance", "quality"):
+        for tier in TIERS:
             assert r[tier] in ADOPTED_POOL, f"Route {rid} ({tier}) uses unexpected pair {r[tier]!r}"
+
+    # Fail-closed non-regression check: Balance and Quality routes must stay 100% identical to archived routing-0.10.0.csv
+    prev_routing_path = HERE / "routing-0.10.0.csv"
+    assert prev_routing_path.is_file(), f"Missing archived routing table: {prev_routing_path}"
+    prev_route_map = {r["id"]: r for r in read_csv(prev_routing_path)}
+    assert sorted(prev_route_map) == sorted(route_map), "ID mismatch between routing-0.10.0.csv and routing-0.11.0.1.csv"
+    for rid, prev in prev_route_map.items():
+        for tier in ("balance", "quality"):
+            assert route_map[rid][tier] == prev[tier], (
+                f"Regression in {rid} ({tier}): routing-0.10.0.csv={prev[tier]!r} != routing-0.11.0.1.csv={route_map[rid][tier]!r}"
+            )
 
     model_prices = {
         row["model"]: (
@@ -611,20 +624,21 @@ def run(output_dir: Path):
     write_csv(output_dir / "comparisons-no-carbon.csv", comp_no_carbon)
     write_csv(output_dir / "cost-checks.csv", cost_checks)
 
-    # 3. Exact upstream v0.10.0 IIA + C/p minimax-regret selection & sensitivity replay
+    # 3. Exact upstream 3-tier IIA + C/p minimax-regret selection & sensitivity replay
     selection_rows, sensitivity_rows = build_v010_tables(
         observations, components, cap_indexes, cli_rows, writing_rows, model_prices, route_map
     )
-    assert len(selection_rows) == 76, f"Expected 76 selection rows (38 cases x 2 presets), got {len(selection_rows)}"
+    assert len(selection_rows) == 114, f"Expected 114 selection rows (38 cases x 3 presets), got {len(selection_rows)}"
+    assert len(sensitivity_rows) == 153, f"Expected 153 sensitivity rows (51 panels x 3 presets), got {len(sensitivity_rows)}"
     for row in selection_rows:
         expected = route_map[row["id"]][row["tier"]]
         assert expected == row["default"], (
             f"Route mismatch for id={row['id']} tier={row['tier']}: "
-            f"routing-0.10.0.csv has {expected!r}, selection has {row['default']!r}"
+            f"routing-0.11.0.1.csv has {expected!r}, selection has {row['default']!r}"
         )
 
-    write_csv(output_dir / "selection-v0.10.0.csv", selection_rows)
-    write_csv(output_dir / "sensitivity-v0.10.0.csv", sensitivity_rows)
+    write_csv(output_dir / "selection-v0.11.0.1.csv", selection_rows)
+    write_csv(output_dir / "sensitivity-v0.11.0.1.csv", sensitivity_rows)
 
     input_hashes = {}
     for rel in [
@@ -637,6 +651,7 @@ def run(output_dir: Path):
         "antigravity-agent-2.1.csv",
         "writing-0.10.0.csv",
         "routing-0.10.0.csv",
+        "routing-0.11.0.1.csv",
     ]:
         p = HERE / rel
         input_hashes[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
@@ -651,9 +666,9 @@ def run(output_dir: Path):
         if r["pareto_observed_set"] is True:
             pareto_by_bench_nc.setdefault(r["benchmark"], []).append(r["pair"])
 
-    v010_picks = defaultdict(dict)
+    v011_picks = defaultdict(dict)
     for r in sensitivity_rows:
-        v010_picks[r["tier"]][r["panel"]] = {
+        v011_picks[r["tier"]][r["panel"]] = {
             "pick": r["pick"],
             "single": r["single"],
             "worker_pool_pick": r["worker_pool_pick"],
@@ -661,15 +676,18 @@ def run(output_dir: Path):
         }
 
     decision_counts = defaultdict(int)
+    invariant_adopted = 0
     for r in selection_rows:
         decision_counts[r["decision"]] += 1
+        if r["decision"] == "adopt" and " | " not in r["alternatives"]:
+            invariant_adopted += 1
 
     adopted_pairs_used = sorted({
-        r[tier] for r in route_rows for tier in ("balance", "quality")
+        r[tier] for r in route_rows for tier in TIERS
     })
 
     summary = {
-        "schema_version": "0.10.0",
+        "schema_version": "0.11.0.1",
         "snapshot_date": "2026-12-27",
         "models_count": len(models),
         "observations_count": len(observations),
@@ -682,9 +700,9 @@ def run(output_dir: Path):
             "mismatch": mismatches,
             "unknown": unknowns,
         },
-        "v010_selection": {
+        "v011_selection": {
             "formula": "q / scale - k * log2(cost_eff) [minimax regret across multi-scenario groups]",
-            "weights": V010_WEIGHTS,
+            "weights": V011_WEIGHTS,
             "scales": UNIT_SCALE,
             "candidate_pool_selectable_15": sorted(short_pair(p) for p in SELECTABLE_15),
             "adopted_pool": adopted_pairs_used,
@@ -693,7 +711,8 @@ def run(output_dir: Path):
             "selection_rows": len(selection_rows),
             "sensitivity_rows": len(sensitivity_rows),
             "decisions": dict(decision_counts),
-            "picks_by_tier": dict(v010_picks),
+            "invariant_adopted": invariant_adopted,
+            "picks_by_tier": dict(v011_picks),
         },
         "input_sha256": input_hashes,
         "pareto_frontier_all_16": pareto_by_bench_all,
@@ -706,7 +725,8 @@ def run(output_dir: Path):
         f"Evaluated {len(observations)} observations across {len(models)} Gemini variants "
         f"(+ {len(cli_rows)} antigravity-cli, {len(cap_indexes)} capability-index, {len(writing_rows)} writing rows); "
         f"cost checks: {exact_matches} match, {mismatches} mismatch, {unknowns} unknown; "
-        f"v0.10.0 IIA replay: {len(selection_rows)} task rows ({dict(decision_counts)}), "
+        f"v0.11.0.1 3-tier IIA replay: {len(selection_rows)} task rows ({dict(decision_counts)}, "
+        f"{invariant_adopted} invariant adopted), "
         f"{len(sensitivity_rows)} sensitivity rows, {len(adopted_pairs_used)} adopted pairs."
     )
 

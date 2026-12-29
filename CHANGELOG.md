@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.11.0.1 — 2026-12-30
+
+- **Added the Extra Quality preset** ([profiles/extra-quality.md](profiles/extra-quality.md), IIA `k = 0.0125`, upstream stays `codex-agent-presets@v0.11.0`) for abundant-quota workflows (`Neon/X` on 24/39 heavy evidence/coding/ops/science/design rows, `Helium/X` on MLCR-AA & Briefcase, `Neon/H` on drafting/single-path/reference/component coding/known-argument proofs, `Hydrogen/H` on ToneBench, `Neon/L` on GDP.pdf, and `Helium/M` on CritPt v2 — keeping `Carbon/M` as a manual Hard-tier escalation and zero `Carbon` defaults).
+- **Updated benchmarks, MCP server, 3-card UI & docs to `v0.11.0.1`**: Extended [benchmarks/evaluate.py](benchmarks/evaluate.py) and added [benchmarks/routing-0.11.0.1.csv](benchmarks/routing-0.11.0.1.csv) (`114` case-preset rows, `246 match, 0 mismatch, 1 unknown`), updated `bin/presets-mcp-server.py`, rebuilt the 3-card `ui/app.html` control panel, and synced metadata and documentation.
+
 ## v0.11.0 — 2026-12-29
 
 - **Synced with `codex-agent-presets@v0.11.0` (`0c196f6`)**: Added pre-authorized `### Peer follow-up` to `profiles/quality.md`, `profiles/balance.md`, and `rules/AGENTS.md` (one direct repair & recheck via `send_message` in `invoke_subagent`, preserving native `/swarm` `author <-> verifier` board handoffs and isolating blind reviews off shared boards).

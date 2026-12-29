@@ -1,5 +1,5 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: quality; version: 0.11.0; upstream: codex-agent-presets@v0.11.0 -->
+<!-- Antigravity delegation preset: quality; version: 0.11.0.1; upstream: codex-agent-presets@v0.11.0 -->
 
 # Antigravity Delegation Policy (Gemini 4 / Helium)
 
@@ -47,7 +47,7 @@ Reassess changed work separately. Switch pairs through a supported setting (such
 
 Default primary model: `gemini-4-neon-xhigh`. Respect the user's chosen model and effort.
 
-**`v0.10.0` 10-pair adopted Gemini pool** (live-verified `2026-12-27` via `swarm{action:"models", all:true}`, 1:1 identical across `/swarm` and `invoke_subagent`):
+**`v0.10.0` 10-pair adopted Gemini pool** (unchanged in `v0.11.0.1`; live-verified `2026-12-27` via `swarm{action:"models", all:true}`, 1:1 identical across `/swarm` and `invoke_subagent`):
 
 | Shorthand | `/swarm` `model` slug | `invoke_subagent` exact `Model` |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Default primary model: `gemini-4-neon-xhigh`. Respect the user's chosen model an
 | `Neon/H` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
 | `Neon/X` | `gemini-4-neon-xhigh` | `"Gemini Neon (XHigh)"` |
 
-All 15 Antigravity-selectable Gemini pairs (`Helium/L–X`, `Hydrogen/L–X`, `Neon/L–X`, `Carbon/L–H`) were evaluated under upstream `v0.10.0` IIA + `C/p` minimax regret; these 10 pairs are the adopted defaults. Excluded from routine defaults: `Helium/Minimal` (unavailable in Antigravity), `Hydrogen/M`, `Hydrogen/X`, and `Carbon/L,M,H` (`Carbon/M` on CritPt v2 and `Carbon/?` on ModelDial Chinese writing remain manual niche options only if requested). In `/swarm`, pin stall `monitor` to `Helium/M` (`gemini-helium-medium`, row `00`). Every routed worker/subagent MUST explicitly specify the exact `/swarm` slug or exact `invoke_subagent` display name above; never leave `model` unset or rely on untiered generic aliases.
+All 15 Antigravity-selectable Gemini pairs (`Helium/L–X`, `Hydrogen/L–X`, `Neon/L–X`, `Carbon/L–H`) were evaluated under `v0.11.0.1` 3-tier IIA + `C/p` minimax regret (`balance k=0.05`, `quality k=0.025`, `extra-quality k=0.0125`); these 10 pairs are the adopted defaults. Excluded from routine defaults: `Helium/Minimal` (unavailable in Antigravity), `Hydrogen/M`, `Hydrogen/X`, and `Carbon/L,M,H` (`Carbon/M` on Hard-tier CritPt v2 — also manual-only in `extra-quality` — and `Carbon/?` on ModelDial Chinese writing remain manual niche options only if requested). In `/swarm`, pin stall `monitor` to `Helium/M` (`gemini-helium-medium`, row `00`). Every routed worker/subagent MUST explicitly specify the exact `/swarm` slug or exact `invoke_subagent` display name above; never leave `model` unset or rely on untiered generic aliases.
 
 ### Dispatch decision tree
 

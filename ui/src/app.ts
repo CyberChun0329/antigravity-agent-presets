@@ -20,6 +20,7 @@ interface RoutingRow {
   role: string;
   balance: string;
   quality: string;
+  extra_quality: string;
   invoke_subagent: string;
   benchmark: string;
   qualification?: string;
@@ -41,13 +42,17 @@ interface BenchPoint {
 interface SensPickInfo {
   balance?: string;
   quality?: string;
+  extraQuality?: string;
   mode?: string;
   balanceWeight?: string;
   qualityWeight?: string;
+  extraQualityWeight?: string;
   balanceAlternatives?: string;
   qualityAlternatives?: string;
+  extraQualityAlternatives?: string;
   balanceWorkerPick?: string;
   qualityWorkerPick?: string;
+  extraQualityWorkerPick?: string;
 }
 
 interface BenchPanel {
@@ -59,10 +64,12 @@ interface BenchPanel {
   points: BenchPoint[];
 }
 
+type ProfileId = 'balance' | 'quality' | 'extra-quality';
+
 interface PresetState {
   version: string;
   upstreamVersion: string;
-  activeProfile: 'balance' | 'quality' | 'custom';
+  activeProfile: ProfileId | 'custom';
   autoSwarm: boolean;
   rulesBytes: number;
   rulesUri?: string;
@@ -115,6 +122,8 @@ interface TreeBranch {
   balanceSwarmEn: string;
   qualitySwarmZh: string;
   qualitySwarmEn: string;
+  extraQualitySwarmZh: string;
+  extraQualitySwarmEn: string;
   noteZh: string;
   noteEn: string;
   evidenceZh: string;
@@ -150,10 +159,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/M',
     qualitySwarmZh: 'Helium/M',
     qualitySwarmEn: 'Helium/M',
-    noteZh: '轻量看板巡检 · 避免继承主对话 Neon/X',
-    noteEn: 'Lightweight board watcher · avoids inheriting Neon/X',
-    evidenceZh: '固定低成本监控角色，不触碰代码或文件；显式固定 Helium/M 防止继承主对话 Neon/H–X。',
-    evidenceEn: 'Low-cost board watchdog that never edits files; explicitly pinned to Helium/M instead of inheriting coordinator Neon/H–X.',
+    extraQualitySwarmZh: 'Helium/M',
+    extraQualitySwarmEn: 'Helium/M',
+    noteZh: '轻量看板巡检 · 三档统一避免继承 Neon/X',
+    noteEn: 'Lightweight board watcher · avoids inheriting Neon/X across all 3 presets',
+    evidenceZh: '固定低成本监控角色，不触碰代码或文件；三档统一显式固定 Helium/M 防止继承主对话 Neon/H–X。',
+    evidenceEn: 'Low-cost board watchdog that never edits files; all 3 presets explicitly pin Helium/M instead of inheriting coordinator Neon/H–X.',
   },
   {
     id: '02',
@@ -167,10 +178,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/M',
     qualitySwarmZh: 'Helium/H',
     qualitySwarmEn: 'Helium/H',
+    extraQualitySwarmZh: 'Helium/H',
+    extraQualitySwarmEn: 'Helium/H',
     noteZh: '仅运行既定命令/校验归 02 · 需实测修复效果转 39/56',
     noteEn: 'Fixed checks/commands stay here · proving a fix routes to 39/56',
-    evidenceZh: '按已知步骤与检查条件执行；Balance 省额用 Helium/M（GDP.pdf 42.0%/$0.16），Quality 提升门禁稳定度用 Helium/H（TB 4.1 58.6%/$2.42，CLI TB 59.6%/$1.13 hot）。',
-    evidenceEn: 'Follows known steps and defined checks; Balance uses Helium/M (GDP.pdf 42.0%/$0.16), Quality steps up to Helium/H (TB 4.1 58.6%/$2.42, CLI TB 59.6%/$1.13 hot).',
+    evidenceZh: '按已知步骤与检查条件执行；Balance 省额用 Helium/M（GDP.pdf 42.0%/$0.16），Quality 与 Extra Quality 用 Helium/H（TB 4.1 58.6%/$2.42，CLI TB 59.6%/$1.13 hot）。',
+    evidenceEn: 'Follows known steps and defined checks; Balance uses Helium/M (GDP.pdf 42.0%/$0.16), Quality & Extra Quality use Helium/H (TB 4.1 58.6%/$2.42, CLI TB 59.6%/$1.13 hot).',
   },
   {
     id: '03',
@@ -184,10 +197,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/L',
     qualitySwarmZh: 'Helium/M',
     qualitySwarmEn: 'Helium/M',
+    extraQualitySwarmZh: 'Helium/M',
+    extraQualitySwarmEn: 'Helium/M',
     noteZh: '严格只读 · v0.10.0 解锁 Helium/L · 不可全量核对回退 02',
-    noteEn: 'Read-only · unlocks Helium/L in v0.10.0 · fallback 02 if uncheckable',
-    evidenceZh: 'v0.10.0 移除人为 Low 禁令：逐项可机械核验时 Balance 可用 Helium/L（CritPt v2 74.0%/$0.081），Quality 用 Helium/M；注意 Helium/L 不用于写代码或开放式推理（CLI v2.1 仅 13.8%）。',
-    evidenceEn: 'v0.10.0 removes arbitrary Low bans: mechanically checkable ops use Helium/L in Balance (CritPt v2 74.0%/$0.081) and Helium/M in Quality; never use Helium/L for coding (CLI v2.1 13.8%).',
+    noteEn: 'Read-only · unlocks Helium/L · fallback 02 if uncheckable',
+    evidenceZh: '逐项可机械核验时 Balance 可用 Helium/L（CritPt v2 74.0%/$0.081），Quality 与 Extra Quality 用 Helium/M；注意 Helium/L 不用于写代码或开放式推理（CLI v2.1 仅 13.8%）。',
+    evidenceEn: 'Mechanically checkable ops use Helium/L in Balance (CritPt v2 74.0%/$0.081) and Helium/M in Quality & Extra Quality; never use Helium/L for coding (CLI v2.1 13.8%).',
   },
   {
     id: '05',
@@ -201,10 +216,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/H',
     qualitySwarmZh: 'Helium/H',
     qualitySwarmEn: 'Helium/H',
+    extraQualitySwarmZh: 'Helium/H',
+    extraQualitySwarmEn: 'Helium/H',
     noteZh: '严格只读 · 解释图像含义转证据判断 09',
     noteEn: 'Read-only · visual interpretation routes to 09',
-    evidenceZh: '对照原图核对可见标签/位置/关系（vials-aa），两档统一 Helium/H；需要解读业务或科学含义时转 09。',
-    evidenceEn: 'Checks labels, positions, or relations against the image alone (vials-aa); both presets use Helium/H and route interpretation to 09.',
+    evidenceZh: '对照原图核对可见标签/位置/关系（vials-aa），三档统一 Helium/H；需要解读业务或科学含义时转 09。',
+    evidenceEn: 'Checks labels, positions, or relations against the image alone (vials-aa); all 3 presets use Helium/H and route interpretation to 09.',
   },
 
   // Group: evidence (09, 09p, 12, 13, 18, 14, 14c, 30, 31/31h, 33, 35)
@@ -220,10 +237,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/M',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: '严格只读 · 区分观察与推断 · 盲审隐藏先前结论',
-    noteEn: 'Read-only · separate observation & inference · blind review',
-    evidenceZh: 'Omniscience 上 Neon/M (51.1/$0.019, 16.2% 幻觉率) 与 Neon/H (53.8/$0.047, 13.9% 幻觉率) 领先同价 Helium，适合规则与证据核查。',
-    evidenceEn: 'On Omniscience, Neon/M (51.1/$0.019, 16.2% hal) and Neon/H (53.8/$0.047, 13.9% hal) lead Helium for grounded rule/evidence review.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '严格只读 · 阶梯 N/M → N/H → N/X · 盲审隐藏先前结论',
+    noteEn: 'Read-only · steps N/M → N/H → N/X · blind review',
+    evidenceZh: 'Omniscience 上 Neon/M (51.1, 16.2% 幻觉率)、Neon/H (53.8, 13.9% 幻觉率) 与 Neon/X (54.8, 60.5% 准确率, 14.4% 幻觉率) 领先同价 Helium，适合规则与证据核查。',
+    evidenceEn: 'On Omniscience, Neon/M (51.1, 16.2% hal), Neon/H (53.8, 13.9% hal), and Neon/X (54.8, 60.5% acc, 14.4% hal) lead Helium for grounded rule/evidence review.',
   },
   {
     id: '09p',
@@ -237,10 +256,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: 'v0.10.0 新增 · 两档均较原始 IIA 偏离（避 unresolved / 省 ~43%）',
-    noteEn: 'New in v0.10.0 · both presets depart raw IIA (6/6 coverage / -43%)',
-    evidenceZh: '6 域 AA Capability Indexes 极小化最大遗憾：Balance 偏离 unresolved → Helium/X（全 6 域完整配对最低最大遗憾 0.0246，领跑金融 64.16 / 战略 66.35 / 医疗 59.40）；Quality 偏离 Neon/X → Neon/H（遗憾 0.0126 vs 0.0079，领跑法律 64.36，省约 43% 费用与等待）。',
-    evidenceEn: '6-domain AA Capability Indexes minimax regret: Balance departs unresolved → Helium/X (best 6/6 complete pair, 0.0246 max regret; leads Finance 64.16, Strategy 66.35, Healthcare 59.40); Quality departs Neon/X → Neon/H (0.0126 vs 0.0079, leads Legal 64.36, ~43% cheaper/faster).',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: 'Extra 直赢 6/6 全域 #1（0.0000 遗憾，不变）',
+    noteEn: 'Extra wins 6/6 domains outright (#1, 0.0000 regret, invariant)',
+    evidenceZh: '6 域 AA Capability Indexes：Balance 偏离 unresolved → Helium/X（0.0246 遗憾，领跑金融/战略/医疗）；Quality 偏离 Neon/X → Neon/H（0.0126 遗憾，领跑法律，省 ~43%）；Extra Quality 直赢 Neon/X（0.0000 遗憾，包揽全 6 域 #1：金融 65.93 / 战略 68.47 / 法律 65.65 / 医疗 61.90 / 工程 63.55 / 经济 63.88）。',
+    evidenceEn: '6-domain AA Capability Indexes: Balance departs unresolved → Helium/X (0.0246 regret); Quality departs Neon/X → Neon/H (0.0126 regret, ~43% cheaper/faster); Extra Quality adopts Neon/X outright (0.0000 regret, invariant, #1 across all 6 domains: Finance 65.93, Strategy 68.47, Legal 65.65, Healthcare 61.90, Engineering 63.55, Economics 63.88).',
   },
   {
     id: '12',
@@ -254,10 +275,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/L',
     qualitySwarmZh: 'Neon/L',
     qualitySwarmEn: 'Neon/L',
-    noteZh: '严格只读 · 全 15 档最高 GDP.pdf 通过率 43.6% · 淘汰孤立 Hy/M',
-    noteEn: 'Read-only · top GDP.pdf pass rate (43.6%) · drops solo Hy/M',
-    evidenceZh: 'GDP.pdf (C/p)：Neon/L 达全 15 档最高通过率 43.6% ($0.175/51.8s)，直赢 Quality IIA；Balance 距 Hydrogen/M (41.8%/$0.129) 仅 0.0008 效用差（±25% 敏感度内），偏离 Hydrogen/M → Neon/L 以换取 +1.8pp 并避免孤立档位。',
-    evidenceEn: 'GDP.pdf (C/p): Neon/L tops all 15 Gemini variants (43.6%/$0.175/51.8s), winning Quality IIA outright; Balance departs Hydrogen/M → Neon/L (within 0.0008 utility, ±25% alternatives) for +1.8pp without adding a single-use tier.',
+    extraQualitySwarmZh: 'Neon/L',
+    extraQualitySwarmEn: 'Neon/L',
+    noteZh: '严格只读 · 全 15 档最高 GDP.pdf 通过率 43.6%',
+    noteEn: 'Read-only · top GDP.pdf pass rate across all 15 pairs (43.6%)',
+    evidenceZh: 'GDP.pdf (C/p)：Neon/L 达全 15 档最高通过率 43.6% ($0.175/51.8s)，直赢 Quality 与 Extra Quality IIA（不变）；Balance 偏离 Hydrogen/M (41.8%/$0.129) → Neon/L（±25% 内，换 +1.8pp 并避免孤立档位）。',
+    evidenceEn: 'GDP.pdf (C/p): Neon/L tops all 15 Gemini variants (43.6%/$0.175/51.8s), winning Quality & Extra Quality IIA outright (invariant); Balance departs Hydrogen/M → Neon/L (+1.8pp, avoids solo tier).',
   },
   {
     id: '13-18',
@@ -271,10 +294,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Hydrogen/H',
     qualitySwarmZh: 'Hydrogen/H',
     qualitySwarmEn: 'Hydrogen/H',
-    noteZh: '严格只读 · 幻觉率仅 8.7%（几乎减半 Helium/H 15.8%）',
-    noteEn: 'Read-only · 8.7% Omniscience hal (nearly half Helium/H 15.8%)',
-    evidenceZh: '保留 Hydrogen/H 专攻单路径追因与参照对比：原生 CLI SWE-Atlas-QnA 54.6%（$0.81 hot），Omniscience 幻觉率仅 8.7%（Helium/H 为 15.8%）。',
-    evidenceEn: 'Retains Hydrogen/H for single-path trace & fixed-reference checks: 54.6% CLI SWE-Atlas-QnA ($0.81 hot) and 8.7% Omniscience hallucination (vs Helium/H 15.8%).',
+    extraQualitySwarmZh: 'Neon/H',
+    extraQualitySwarmEn: 'Neon/H',
+    noteZh: '严格只读 · Extra 升 Neon/H（+5.1pp CLI:QA / +5.8pp rubric）',
+    noteEn: 'Read-only · Extra steps to Neon/H (+5.1pp CLI:QA / +5.8pp rubric)',
+    evidenceZh: 'Balance/Quality 保留 Hydrogen/H（CLI SWE-Atlas-QnA 54.6%/$0.81 hot，8.7% Omniscience 幻觉率）；Extra Quality 升至 Neon/H（59.7% CLI:QA +5.1pp，briefcase-rubric 58.2% vs 52.4% +5.8pp，Omniscience 净分 53.8 vs 43.7）。',
+    evidenceEn: 'Balance/Quality retain Hydrogen/H (54.6% CLI SWE-Atlas-QnA, 8.7% Omniscience hal); Extra Quality upgrades to Neon/H (59.7% CLI:QA +5.1pp, briefcase-rubric 58.2% vs 52.4%, Omniscience 53.8 vs 43.7).',
   },
   {
     id: '14',
@@ -288,10 +313,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Helium/X',
     qualitySwarmEn: 'Helium/X',
-    noteZh: '2026-12-27 新发夺冠 · 幻觉风险压倒长文覆盖时升 Neon/H–X',
-    noteEn: '2026-12-27 refresh winner · escalate to Neon/H–X if hal dominates',
-    evidenceZh: 'MLCR-AA (C/p, 2026-12-27)：新发布的 Helium/X 直赢两档 IIA（35.56% 综合 / 51.40% 准确 / 64.80% 完整 / $0.197），击败 Neon/M (30.56%)、Neon/H (28.89%) 与 Neon/X (31.67%)。',
-    evidenceEn: 'MLCR-AA (C/p, 2026-12-27): newly published Helium/X wins both Balance & Quality IIA outright (35.56% overall / 51.40% acc / 64.80% comp / $0.197), ahead of Neon/M (30.56%), Neon/H (28.89%), and Neon/X (31.67%).',
+    extraQualitySwarmZh: 'Helium/X',
+    extraQualitySwarmEn: 'Helium/X',
+    noteZh: '三档 IIA 全胜（不变）· 幻觉风险主导时升 Neon/H–X',
+    noteEn: 'Wins all 3 tiers outright (invariant) · escalate Neon/H–X if hal dominates',
+    evidenceZh: 'MLCR-AA (C/p, 2026-12-27)：Helium/X 直赢全部三档 IIA 且不变（35.56% 综合 / 51.40% 准确 / 64.80% 完整 / $0.197），击败 Neon/M (30.56%)、Neon/H (28.89%) 与 Neon/X (31.67%/$0.364)。',
+    evidenceEn: 'MLCR-AA (C/p, 2026-12-27): Helium/X wins Balance, Quality & Extra Quality IIA outright and invariantly (35.56% overall / 51.40% acc / 64.80% comp / $0.197), ahead of Neon/X (31.67%/$0.364).',
   },
   {
     id: '14c',
@@ -305,10 +332,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
-    noteZh: '严格只读 · Balance 偏离 Neon/X → Neon/H（省 43% 热费 / 快 7.2m）',
-    noteEn: 'Read-only · Balance departs Neon/X → Neon/H (-43% hot / -7.2m)',
-    evidenceZh: '原生 antigravity-cli SWE-Atlas-QnA (C/p, cache=0/1)：Neon/X 67.74% 直赢两档 IIA（领先 Neon/H +8.1pp、Helium/X +16.7pp）；Balance 偏离 Neon/X → Neon/H（59.68%，热费降 43% $1.39 vs $2.44，快 7.2 分钟）。',
-    evidenceEn: 'Native CLI SWE-Atlas-QnA (C/p, cache=0/1): Neon/X (67.74%) wins both IIA presets (+8.1pp vs Neon/H, +16.7pp vs Helium/X); Balance departs to Neon/H (59.68%, -43% hot cost, -7.2m).',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '严格只读 · Quality & Extra 采用 Neon/X（不变）',
+    noteEn: 'Read-only · Quality & Extra adopt Neon/X (invariant)',
+    evidenceZh: '原生 CLI SWE-Atlas-QnA (C/p, cache=0/1)：Neon/X 67.74% 直赢全部三档 IIA（领先 Neon/H +8.1pp、Helium/X +16.7pp）；Quality/Extra 采纳（不变），Balance 偏离至 Neon/H（省 43% 热费 / 47% 冷费 / 快 7.2m）。',
+    evidenceEn: 'Native CLI SWE-Atlas-QnA (C/p, cache=0/1): Neon/X (67.74%) wins all 3 IIA tiers (+8.1pp vs Neon/H, +16.7pp vs Helium/X); Quality/Extra adopt (invariant), Balance departs to Neon/H (-43% hot / -47% cold / -7.2m).',
   },
   {
     id: '30',
@@ -322,10 +351,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/X',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
-    noteZh: '严格支配 Carbon/H（得分/成本/速度全胜）',
-    noteEn: 'Strictly dominates Carbon/H on score, cost & speed',
-    evidenceZh: 'Harvey LAB-AA：Neon/X（5.83% 严格全通过 / $7.57 / 1421s）在得分、成本、耗时三项全面支配 Carbon/H（3.89% / $9.10 / 1904s）。',
-    evidenceEn: 'Harvey LAB-AA: Neon/X (5.83% strict pass / $7.57 / 1421s) strictly dominates Carbon/H (3.89% / $9.10 / 1904s) on score, cost, and speed.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '三档统一 Neon/X（不变）· 严格支配 Carbon/H',
+    noteEn: 'All 3 tiers adopt Neon/X (invariant) · strictly dominates Carbon/H',
+    evidenceZh: 'Harvey LAB-AA：Neon/X（5.83% 严格全通过 / $7.57 / 1421s）在得分、成本、耗时三项全面支配 Carbon/H（3.89% / $9.10 / 1904s）；三档统一采纳。',
+    evidenceEn: 'Harvey LAB-AA: Neon/X (5.83% strict pass / $7.57 / 1421s) strictly dominates Carbon/H (3.89% / $9.10 / 1904s) across all 3 tiers (invariant).',
   },
   {
     id: '31-31h',
@@ -339,10 +370,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/M',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: 'v0.10.0 新增 31h · 极致准确率时 Quality 可升 Neon/X (71.3%)',
-    noteEn: '31h added in v0.10.0 · Quality may escalate to Neon/X (71.3%)',
-    evidenceZh: 'HLE-Diamond (C/p)：Balance 采用 Neon/M (63.6%/$0.28/143s)，Quality 采用 Neon/H (68.4%/$0.74/346s)；Neon/X 达 71.3% 但费用 2.6× ($1.95)、等待 2.3×。',
-    evidenceEn: 'HLE-Diamond (C/p): Balance adopts Neon/M (63.6%/$0.28/143s), Quality adopts Neon/H (68.4%/$0.74/346s); Neon/X hits 71.3% at 2.6× cost ($1.95) and 2.3× wait.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '阶梯 N/M → N/H → N/X（Extra 不变直赢 71.3%）',
+    noteEn: 'Steps N/M → N/H → N/X (Extra invariant winner at 71.3%)',
+    evidenceZh: 'HLE-Diamond (C/p)：Balance 用 Neon/M (63.6%/$0.28/143s)，Quality 用 Neon/H (68.4%/$0.74/346s)，Extra Quality 直赢 Neon/X（不变，71.3%/$1.95/797s，击败 Carbon/H 69.1%）。',
+    evidenceEn: 'HLE-Diamond (C/p): Balance adopts Neon/M (63.6%/$0.28/143s), Quality adopts Neon/H (68.4%/$0.74/346s), and Extra Quality adopts Neon/X outright and invariantly (71.3%/$1.95/797s, beating Carbon/H 69.1%).',
   },
   {
     id: '33',
@@ -356,10 +389,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/X',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
     noteZh: '验推导/证明走 64',
     noteEn: 'Graded proofs route to 64',
-    evidenceZh: 'Neon/X 领跑 HLE-Diamond (71.3%) 与 FrontierPhysics (24.59%)；仅在任务明确要求顶档研究数学求解时启用。',
-    evidenceEn: 'Neon/X leads HLE-Diamond (71.3%) and FrontierPhysics (24.59%); reserved for research-level math requiring top-tier effort.',
+    evidenceZh: 'Neon/X 领跑 HLE-Diamond (71.3%) 与 FrontierPhysics (24.6%)；仅在任务明确要求顶档研究数学求解时启用。',
+    evidenceEn: 'Neon/X leads HLE-Diamond (71.3%) and FrontierPhysics (24.6%); reserved for research-level math requiring top-tier effort.',
   },
   {
     id: '35',
@@ -373,10 +408,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/L',
     qualitySwarmZh: 'Helium/M',
     qualitySwarmEn: 'Helium/M',
-    noteZh: 'v0.10.0 解锁 Helium/L · Carbon/M 仅作手动小众备选',
-    noteEn: 'Unlocks Helium/L · Carbon/M remains manual niche option',
-    evidenceZh: 'CritPt v2 (C/p, 70 题)：Balance 采用 Helium/L (74.0%/$0.081/44s，比 Helium/M 省 3× 且快 2.5×)，Quality 采用 Helium/M (78.6%/$0.240/109s，支配 Hydrogen/M 77.7%/$0.296)。Carbon/M (82.3%/$2.33) 保留为手动备选。',
-    evidenceEn: 'CritPt v2 (C/p, 70 tasks): Balance adopts Helium/L (74.0%/$0.081/44s, 3× cheaper & 2.5× faster), Quality adopts Helium/M (78.6%/$0.240/109s, dominates Hydrogen/M 77.7%/$0.296). Carbon/M (82.3%/$2.33) is manual-only.',
+    extraQualitySwarmZh: 'Helium/M',
+    extraQualitySwarmEn: 'Helium/M',
+    noteZh: 'Extra 仍选 He/M（胜 Carbon/M 0.0030）· Hard 可手动 Carbon/M',
+    noteEn: 'Extra keeps He/M (+0.0030 vs Carbon/M) · manual Carbon/M for Hard',
+    evidenceZh: 'CritPt v2 (C/p, 70 题)：Balance 用 Helium/L (74.0%/$0.081/44s)；Quality 与 Extra Quality 均直赢 Helium/M (78.6%/$0.240/109s，62.5% Hard)——Extra 上仍以 0.0030 效用差击败 Carbon/M (82.3%/69.0% Hard, $2.33 贵 9.7×, 935s 慢 8.6×)。Carbon/M (4.2% 幻觉率, critpt-v2-hard $3.09) 留作 Hard 手动升级。',
+    evidenceEn: 'CritPt v2 (C/p, 70 tasks): Balance uses Helium/L (74.0%/$0.081/44s); Quality & Extra Quality adopt Helium/M outright (78.6%/$0.240/109s, 62.5% Hard; beats Carbon/M 82.3% by 0.0030 utility since Carbon/M costs 9.7× at $2.33 & runs 8.6× slower at 935s). Carbon/M (4.2% hal, Hard $3.09) stays a manual Hard-tier escalation.',
   },
 
   // Group: delivery (37, 38, 38e, 38v, 39, 44, 44m, 71, 73, 48, 56, 56o, 52, 55, 57, 57t, 58)
@@ -392,10 +429,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: '按实际用途验收 · 探索操作单一负责人跟进到终态回读',
-    noteEn: 'Verify in actual use · single owner through readback',
-    evidenceZh: 'AA-Briefcase 上 Helium/X 达 1751.4 Elo ($3.10) 居全 15 档之首；Quality 综合入口采用 Neon/H 兼顾规则、代码与终端恢复。',
-    evidenceEn: 'Helium/X leads AA-Briefcase at 1751.4 Elo ($3.10); Quality parent defaults to Neon/H to balance rules, coding, and terminal recovery.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '阶梯 He/X → N/H → N/X · 单一负责人跟进到终态回读',
+    noteEn: 'Steps He/X → N/H → N/X · single owner through readback',
+    evidenceZh: 'AA-Briefcase 上 Helium/X 达 1751.4 Elo ($3.10) 居全 15 档之首；Quality 综合入口用 Neon/H，Extra Quality 综合入口用 Neon/X 统一统筹规则、代码与终端恢复。',
+    evidenceEn: 'Helium/X leads AA-Briefcase at 1751.4 Elo ($3.10); Quality parent defaults to Neon/H and Extra Quality parent defaults to Neon/X.',
   },
   {
     id: '38',
@@ -409,10 +448,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/M',
     qualitySwarmZh: 'Helium/X',
     qualitySwarmEn: 'Helium/X',
-    noteZh: 'v0.10.0 写作拆分 · 强引文/版式约束时 Quality 升 Neon/H',
-    noteEn: 'v0.10.0 writing split · escalate Q to Neon/H for strict citations',
-    evidenceZh: 'briefcase-docx：Balance 用 Helium/M (50.9%/$1.00, 1517.9 Elo)；Quality 偏离 Carbon/H (63.3%/$8.16, 34m, slop 1658.4) → Helium/X (58.0%/$3.00, 快 2×, 最低 slop 1437.8, 最高 naturalSounding 998.2, 1751.4 Elo)。严格引文/版式时升 Neon/H (59.2% docx, News 44%, ModelDial 91.5)。',
-    evidenceEn: 'briefcase-docx: Balance uses Helium/M (50.9%/$1.00, 1517.9 Elo); Quality departs Carbon/H (63.3%/$8.16, slop 1658.4) → Helium/X (58.0%/$3.00, 2× faster, lowest slop 1437.8, highest naturalSounding 998.2). Escalate Q to Neon/H (59.2% docx, News 44%, ModelDial 91.5) for strict format/citations.',
+    extraQualitySwarmZh: 'Neon/H',
+    extraQualitySwarmEn: 'Neon/H',
+    noteZh: 'Extra 唯一偏离（Carbon/H → Neon/H）· 低 slop 可换 He/X',
+    noteEn: 'Extra’s only departure (Carbon/H → Neon/H) · low-slop: He/X',
+    evidenceZh: 'briefcase-docx：Balance 用 Helium/M (50.9%/$1.00)；Quality 偏离 Carbon/H → Helium/X (58.0%/$3.00, 最低 slop 1437.8, 1751.4 Elo)；Extra Quality 唯一偏离 Carbon/H (63.3%/$8.16, 34.1m, slop 1658.4, 最低 direct 380.7) → Neon/H (59.2%/$4.06, 非 Carbon 最高 docx 分与 IIA 效用, NewsLabs 44%, ModelDial 91.5, 13.9% 幻觉率)。若追求自然低 slop 可切 Helium/X。',
+    evidenceEn: 'briefcase-docx: Balance uses Helium/M (50.9%/$1.00); Quality departs Carbon/H → Helium/X (58.0%/$3.00, lowest slop 1437.8); Extra Quality departs Carbon/H (63.3%/$8.16, 34.1m, slop 1658.4) → Neon/H (59.2%/$4.06, #1 non-Carbon docx score & IIA utility, NewsLabs 44%, ModelDial 91.5, 13.9% hal). Prefer Helium/X when natural low-slop prose dominates.',
   },
   {
     id: '38e',
@@ -426,10 +467,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/M',
     qualitySwarmZh: 'Helium/M',
     qualitySwarmEn: 'Helium/M',
-    noteZh: 'v0.10.0 写作拆分 · 最小改动校对',
-    noteEn: 'v0.10.0 writing split · minimal-change proofreading',
-    evidenceZh: '两档保持 Helium/M（AI Writing Benchmark 上 Helium/H 达 92.8，AA-Briefcase 上 Helium/M 1517.9 Elo/$0.92，docx 50.9%/$1.00）。',
-    evidenceEn: 'Retains Helium/M on both presets (Helium/H hits 92.8 on AI Writing Benchmark; Helium/M hits 1517.9 Elo/$0.92 on AA-Briefcase and 50.9% docx).',
+    extraQualitySwarmZh: 'Helium/H',
+    extraQualitySwarmEn: 'Helium/H',
+    noteZh: 'Extra 升 Helium/H（AI Writing 92.8 / 15.8% 幻觉）',
+    noteEn: 'Extra steps to Helium/H (AI Writing 92.8 / 15.8% hal)',
+    evidenceZh: 'Balance/Quality 保持 Helium/M (Briefcase 1517.9 Elo/$0.92)；Extra Quality 升至 Helium/H (AI Writing Benchmark 92.8, Briefcase 1652.9 Elo, Omniscience 幻觉率降至 15.8% vs 19.9%)。',
+    evidenceEn: 'Balance/Quality retain Helium/M (Briefcase 1517.9 Elo/$0.92); Extra Quality upgrades to Helium/H (AI Writing 92.8, Briefcase 1652.9 Elo, lower 15.8% vs 19.9% Omniscience hal).',
   },
   {
     id: '38v',
@@ -443,10 +486,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Hydrogen/L',
     qualitySwarmZh: 'Hydrogen/H',
     qualitySwarmEn: 'Hydrogen/H',
-    noteZh: 'v0.10.0 解锁 Hydrogen/L · 中文叙事可升 Neon/H (ModelDial 91.5)',
-    noteEn: 'Unlocks Hydrogen/L · Chinese narrative may escalate to Neon/H',
-    evidenceZh: 'ToneBench (Google 9 组)：Balance 用 Hydrogen/L (1682 Elo/$0.052/30s，style 75.5 / clarity 79.7 最高)；Quality 偏离至 Hydrogen/H (距 IIA 仅 0.0064 遗憾，最高 1724 Elo / 80.7 / AI Writing 88.6，Omniscience 幻觉减半 8.7% vs 18.8%)。中文叙事可升 Neon/H (ModelDial 91.5 / narrative 100)。',
-    evidenceEn: 'ToneBench (9 Gemini pairs): Balance uses Hydrogen/L (1682 Elo/$0.052/30s, top style 75.5 & clarity 79.7); Quality departs to Hydrogen/H (0.0064 IIA regret, top 1724 Elo / 80.7 / AI Writing 88.6, halves Omniscience hal 8.7% vs 18.8%). Chinese narrative: Neon/H (ModelDial 91.5 / narrative 100).',
+    extraQualitySwarmZh: 'Hydrogen/H',
+    extraQualitySwarmEn: 'Hydrogen/H',
+    noteZh: 'Extra 不变直赢 Hydrogen/H (1724 Elo) · 中文可升 Neon/H',
+    noteEn: 'Extra invariant winner Hydrogen/H (1724 Elo) · ZH: Neon/H',
+    evidenceZh: 'ToneBench (Google 9 组)：Balance 用 Hydrogen/L (1682 Elo/$0.052/30s)；Quality 偏离至 Hydrogen/H；Extra Quality 不变直赢 Hydrogen/H (1724 Elo / 80.7 / AI Writing 88.6，幻觉率减半 8.7% vs 18.8%)。中文叙事可升 Neon/H (ModelDial 91.5)。',
+    evidenceEn: 'ToneBench (9 Gemini pairs): Balance uses Hydrogen/L (1682 Elo/$0.052/30s); Quality departs to Hydrogen/H; Extra Quality adopts Hydrogen/H outright and invariantly (1724 Elo / 80.7 / AI Writing 88.6, halves hal 8.7% vs 18.8%). Chinese narrative: Neon/H (ModelDial 91.5).',
   },
   {
     id: '39',
@@ -460,10 +505,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Helium/X',
     qualitySwarmEn: 'Helium/X',
-    noteZh: '双料冠军 · 切忌降级 Helium/M (23.8%) · 并行写用 share',
-    noteEn: 'Leads CLI & II FC 2.0 · never drop to Helium/M (23.8%)',
-    evidenceZh: 'Helium/X 赢原生 CLI FC 2.0 (39.68%/$0.95 hot, 942s) 与 II FC 2.0 (40.16%/$3.32/7.5m)；Helium/M 在 II FC 2.0 仅 23.77%（CLI 23.75%）。',
-    evidenceEn: 'Helium/X wins native CLI FC 2.0 (39.68%/$0.95 hot, 942s) and II FC 2.0 (40.16%/$3.32/7.5m); Helium/M drops to 23.77% on II FC 2.0 (23.75% CLI).',
+    extraQualitySwarmZh: 'Neon/H',
+    extraQualitySwarmEn: 'Neon/H',
+    noteZh: 'Extra 升 Neon/H（43.3% II FC 2.0 / 55.3% CLI Index）',
+    noteEn: 'Extra steps to Neon/H (43.3% II FC 2.0 / 55.3% CLI Index)',
+    evidenceZh: 'Balance/Quality 保留 Helium/X (39.7% CLI FC 2.0/$0.95 hot, 40.2% II FC 2.0)；Extra Quality 升至 Neon/H (41.4% CLI FC 2.0, 43.3% II FC 2.0, 55.25% CLI Index 仅需 Neon/X 41% 费用)，切忌降级 Helium/M (23.8%)。',
+    evidenceEn: 'Balance/Quality retain Helium/X (39.7% CLI FC 2.0, 40.2% II FC 2.0); Extra Quality upgrades to Neon/H (41.4% CLI FC 2.0, 43.3% II FC 2.0, 55.25% CLI Index at 41% of Neon/X cost). Never drop to Helium/M (23.8%).',
   },
   {
     id: '44',
@@ -477,10 +524,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: 'Quality 偏离 Helium/X → Neon/H（综合 CLI 55.25% / FC 43.28%）',
-    noteEn: 'Quality departs Helium/X → Neon/H (CLI 55.25% / FC 43.28%)',
-    evidenceZh: 'CLI:FC 上 Balance 采用 Helium/X (39.68%/$0.95 hot，#1 CLI:Index Balance 50.12%/$1.72)；Quality 偏离至 Neon/H，领跑独立 FC 2.0 (43.28% vs 40.16%)、CLI:Index (55.25%)、CLI:QA (59.68%) 与 CLI:TB (64.65%)。',
-    evidenceEn: 'On CLI:FC, Balance adopts Helium/X (39.68%/$0.95 hot, #1 CLI:Index 50.12%/$1.72); Quality departs to Neon/H, leading standalone FC 2.0 (43.28% vs 40.16%), CLI:Index (55.25%), CLI:QA (59.68%), and CLI:TB (64.65%).',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '阶梯 He/X → N/H → N/X（Extra 直赢 CLI Index 58.81%）',
+    noteEn: 'Steps He/X → N/H → N/X (Extra wins CLI Index 58.81%)',
+    evidenceZh: 'CLI:FC 上 Balance 用 Helium/X (39.68%/$0.95 hot)；Quality 偏离至 Neon/H (43.28% FC 2.0, 55.25% CLI:Index)；Extra Quality 直赢 Neon/X (43.0% CLI:FC, 44.41% FC 2.0, #1 CLI:Index 58.81%, 67.74% CLI:QA, 65.66% CLI:TB)。',
+    evidenceEn: 'CLI:FC: Balance uses Helium/X (39.68%/$0.95 hot); Quality departs to Neon/H (43.28% FC 2.0, 55.25% CLI:Index); Extra Quality adopts Neon/X outright (43.0% CLI:FC, 44.41% FC 2.0, #1 CLI:Index 58.81%, 67.74% CLI:QA, 65.66% CLI:TB).',
   },
   {
     id: '44m',
@@ -494,6 +543,8 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/X',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
     noteZh: '常规预算仍走 44',
     noteEn: 'Standard budgets stay on 44',
     evidenceZh: 'Neon/X 领跑 CLI v2.1 综合 (58.81%)、II FC 2.0 (44.41%) 与 CLI QA (67.74%)；仅在预算与工期充裕时使用。',
@@ -511,10 +562,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
-    noteZh: 'v0.10.0 新增 · 数据/状态链路走 44 · 单场景保真走 73',
-    noteEn: 'New in v0.10.0 · state flows → 44 · single scene → 73',
-    evidenceZh: '场景视觉与交互体验主导验收；测试输入、反馈与可用性，整应用需连同场景外流程一并验证。',
-    evidenceEn: 'Governs when 3D scene visuals & interactivity drive acceptance; test input, feedback, usability, and surrounding app flows.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '数据/状态链路走 44 · 单场景保真走 73',
+    noteEn: 'State flows → 44 · single scene → 73',
+    evidenceZh: '场景视觉与交互体验主导验收；Quality 与 Extra Quality 均采用 Neon/X，测试输入、反馈与可用性。',
+    evidenceEn: 'Governs when 3D scene visuals & interactivity drive acceptance; Quality & Extra Quality adopt Neon/X.',
   },
   {
     id: '73',
@@ -528,10 +581,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/X',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
-    noteZh: 'v0.10.0 新增 · 严格支配 Carbon/H（+45 Elo 更便宜更快）',
-    noteEn: 'New in v0.10.0 · strictly dominates Carbon/H',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '三档统一 Neon/X（不变）· 严格支配 Carbon/H',
+    noteEn: 'All 3 tiers adopt Neon/X (invariant) · strictly dominates Carbon/H',
     evidenceZh: 'AA-3D：Neon/X（1219.1 Elo / $7.96 / 1776s）严格支配 Carbon/H（1174.2 Elo / $8.81 / 2389s），领先 Hydrogen/X +100 Elo ($4.33)。',
-    evidenceEn: 'AA-3D: Neon/X (1219.1 Elo / $7.96 / 1776s) strictly dominates Carbon/H (1174.2 Elo / $8.81 / 2389s) and beats Hydrogen/X ($4.33) by +100 Elo.',
+    evidenceEn: 'AA-3D: Neon/X (1219.1 Elo / $7.96 / 1776s) strictly dominates Carbon/H (1174.2 Elo / $8.81 / 2389s) across all 3 tiers (invariant).',
   },
   {
     id: '48',
@@ -545,10 +600,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
-    noteZh: '两档最低护栏违规梯队（49 / 38 违规）· 结果不明先回读',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '最低护栏违规梯队（49 / 38 违规）· 结果不明先回读',
     noteEn: 'Lowest guardrail violations (49 / 38) · read back before retry',
-    evidenceZh: 'AutomationBench v1.5 (300 题)：Balance 用 Helium/X (85.19%/$0.318/192s, 49 违规)；Quality 用 Neon/X (89.25%/$0.777/423s, 38 违规最低 + #1 InboxBench 40.0%)。',
-    evidenceEn: 'AutomationBench v1.5 (300 runs): Balance uses Helium/X (85.19%/$0.318/192s, 49 viol); Quality uses Neon/X (89.25%/$0.777/423s, 38 viol lowest + #1 InboxBench 40.0%).',
+    evidenceZh: 'AutomationBench v1.5 (300 题)：Balance 用 Helium/X (85.19%/$0.318/192s, 49 违规)；Quality 与 Extra Quality 均采纳 Neon/X（Extra 不变，89.25%/$0.777/423s, 38 违规最低 + #1 InboxBench 40.0%）。',
+    evidenceEn: 'AutomationBench v1.5 (300 runs): Balance uses Helium/X (85.19%/$0.318/192s, 49 viol); Quality & Extra Quality adopt Neon/X (invariant in Extra, 89.25%/$0.777/423s, 38 viol lowest + #1 InboxBench 40.0%).',
   },
   {
     id: '56',
@@ -562,10 +619,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/H',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: '只执行给定命令归 02 · Neon/H 严格胜 Carbon/H',
-    noteEn: 'Fixed commands alone → 02 · Neon/H beats Carbon/H',
-    evidenceZh: '原生 CLI TB v4 (C/p, cache=0/1)：Balance 用 Helium/H (59.60%/$1.13 hot/829s)；Quality 用 Neon/H (64.65%/$2.67 hot/1398s，比 Carbon/H 64.65%/$5.73 便宜一半以上)。',
-    evidenceEn: 'Native CLI TB v4 (C/p, cache=0/1): Balance uses Helium/H (59.60%/$1.13 hot/829s); Quality uses Neon/H (64.65%/$2.67 hot/1398s, under half Carbon/H $5.73).',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '阶梯 He/H → N/H → N/X（原生 CLI 65.66% 胜 Carbon/H）',
+    noteEn: 'Steps He/H → N/H → N/X (CLI 65.66% beats Carbon/H)',
+    evidenceZh: '原生 CLI TB v4 (C/p, cache=0/1)：Balance 用 Helium/H (59.60%/$1.13 hot)；Quality 用 Neon/H (64.65%/$2.67 hot)；Extra Quality 直赢 Neon/X (65.66%/$4.38 hot/1829s，领跑原生 CLI 且更便宜/更快击败 Carbon/H 64.65%/$5.73 hot/2015s，尽管 Carbon/H 在独立 TB 4.1 微弱领先 66.7% vs 65.2%)。',
+    evidenceEn: 'Native CLI TB v4 (C/p, cache=0/1): Balance uses Helium/H (59.60%/$1.13 hot); Quality uses Neon/H (64.65%/$2.67 hot); Extra Quality adopts Neon/X outright (65.66%/$4.38 hot/1829s, #1 native CLI — cheaper & faster than Carbon/H 64.65%/$5.73 hot/2015s).',
   },
   {
     id: '56o',
@@ -579,10 +638,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/H',
     qualitySwarmZh: 'Helium/X',
     qualitySwarmEn: 'Helium/X',
-    noteZh: '恢复后复跑原失败检查',
-    noteEn: 'Rerun original failing check after restore',
-    evidenceZh: '通过常用操作界面恢复故障环境；MKA 上 Helium/X 达 53.8%/$2.11/536s，AA-Briefcase 1751.4 Elo。',
-    evidenceEn: 'Restores failed non-terminal environments via standard UI; Helium/X hits 53.8%/$2.11/536s on MKA and 1751.4 Elo on AA-Briefcase.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '阶梯 He/H → He/X → N/X（Extra MKA 56.5% 不变直赢）',
+    noteEn: 'Steps He/H → He/X → N/X (Extra wins MKA 56.5% invariantly)',
+    evidenceZh: '通过常用界面恢复故障环境并复跑原检查：Balance 用 Helium/H，Quality 用 Helium/X (53.8%/$2.11 MKA)，Extra Quality 直赢 MKA IIA（不变，56.5%/$5.36 vs Carbon/H 54.3%/$6.29）。',
+    evidenceEn: 'Restores failed non-terminal environments: Balance Helium/H, Quality Helium/X (53.8%/$2.11 MKA), Extra Quality adopts Neon/X outright & invariantly on MKA IIA (56.5%/$5.36 vs Carbon/H 54.3%/$6.29).',
   },
   {
     id: '52',
@@ -596,10 +657,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Helium/X',
     qualitySwarmEn: 'Helium/X',
-    noteZh: '重开原生文件改输入验重算 · 复杂 xlsx 可升 Neon/X (61.8%)',
-    noteEn: 'Reopen & vary inputs · complex xlsx may escalate to Neon/X (61.8%)',
-    evidenceZh: 'Helium/X 领跑 AA-Briefcase 综合 (1751.4 Elo/$3.10 vs Neon/X 1690.7 Elo/$6.69) 与 PDF (65.5%)；复杂表格公式重算时 Quality 可升 Neon/X (61.8% vs 58.2% xlsx)。',
-    evidenceEn: 'Helium/X leads AA-Briefcase (1751.4 Elo/$3.10 vs Neon/X 1690.7/$6.69) and PDF (65.5%); escalate Quality to Neon/X (61.8% vs 58.2% xlsx) for complex live formulas.',
+    extraQualitySwarmZh: 'Helium/X',
+    extraQualitySwarmEn: 'Helium/X',
+    noteZh: '三档统一 Helium/X · 复杂 xlsx 可升 Neon/X (61.8%)',
+    noteEn: 'All 3 tiers Helium/X · complex xlsx: escalate Neon/X (61.8%)',
+    evidenceZh: 'Helium/X 在三档领跑 AA-Briefcase 综合 (1751.4 Elo/$3.10 vs Neon/X 1690.7/$6.69)、PDF (65.5%) 与演示 (1882.5)；复杂表格公式重算时 Quality/Extra 可升 Neon/X (61.8% vs 58.2% xlsx)。',
+    evidenceEn: 'Helium/X leads AA-Briefcase across all 3 tiers (1751.4 Elo/$3.10 vs Neon/X 1690.7/$6.69), PDF (65.5%) & Presentation (1882.5); escalate Quality/Extra to Neon/X (61.8% xlsx) for complex formulas.',
   },
   {
     id: '55',
@@ -613,10 +676,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
-    noteZh: 'Engineering Index 双档领跑',
-    noteEn: 'Leads Engineering Index across both presets',
-    evidenceZh: 'AA Engineering Index：Neon/H 赢 Balance IIA (61.24)，Neon/X 赢 Quality IIA (63.55)。',
-    evidenceEn: 'AA Engineering Index: Neon/H wins Balance IIA (61.24) and Neon/X wins Quality IIA (63.55).',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: 'Engineering Index 三档领跑（Extra 不变）',
+    noteEn: 'Leads Engineering Index across all 3 presets (Extra invariant)',
+    evidenceZh: 'AA Engineering Index：Neon/H 赢 Balance IIA (61.24)，Neon/X 赢 Quality 与 Extra Quality IIA (63.55，Extra 不变)。',
+    evidenceEn: 'AA Engineering Index: Neon/H wins Balance IIA (61.24), Neon/X wins Quality & Extra Quality IIA (63.55, invariant in Extra).',
   },
   {
     id: '57',
@@ -630,10 +695,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/M',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: '误差界/稳定性主导转 58 · 终端科学流转 57t',
-    noteEn: 'Error bounds → 58 · terminal sci workflow → 57t',
-    evidenceZh: 'TB-Science：Neon/M (54.8%/$4.93) 与 Neon/H (65.7%/$9.98) 兼顾科学收敛与成本；需要完整终端验证流转 57t。',
-    evidenceEn: 'TB-Science: Neon/M (54.8%/$4.93) and Neon/H (65.7%/$9.98) balance convergence checks with cost; terminal validation workflows route to 57t.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '阶梯 N/M → N/H → N/X · 终端科学流转 57t',
+    noteEn: 'Steps N/M → N/H → N/X · terminal sci workflow → 57t',
+    evidenceZh: 'TB-Science：Neon/M (54.8%/$4.93)、Neon/H (65.7%/$9.98) 与 Neon/X (71.9%/$18.54) 覆盖不同额度预算；完整终端验证流转 57t。',
+    evidenceEn: 'TB-Science: Neon/M (54.8%/$4.93), Neon/H (65.7%/$9.98) & Neon/X (71.9%/$18.54); terminal validation workflows route to 57t.',
   },
   {
     id: '57t',
@@ -647,10 +714,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
-    noteZh: 'v0.10.0 新增 · Balance 偏离 Neon/X → Neon/H（省 46% / 快 12.2m）',
-    noteEn: 'New in v0.10.0 · Balance departs Neon/X → Neon/H (-46% / -12.2m)',
-    evidenceZh: 'TB-Science (C/p, 70 题)：Neon/X (71.90%/$18.54/40.2m) 直赢两档 IIA；Balance 偏离至 Neon/H (65.71%/$9.98/28.0m，Balance IIA #2)，省 46% 成本并少等 12.2 分钟。',
-    evidenceEn: 'TB-Science (C/p, 70 tasks): Neon/X (71.90%/$18.54/40.2m) wins both IIA presets; Balance departs to Neon/H (65.71%/$9.98/28.0m, #2 IIA), cutting cost 46% and wait by 12.2m.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: 'Quality & Extra 采纳 Neon/X（不变，71.90%）',
+    noteEn: 'Quality & Extra adopt Neon/X (invariant, 71.90%)',
+    evidenceZh: 'TB-Science (C/p, 70 题)：Neon/X (71.90%/$18.54/40.2m) 直赢全部三档 IIA（不变）；Balance 偏离至 Neon/H (65.71%/$9.98/28.0m)，省 46% 成本并少等 12.2 分钟。',
+    evidenceEn: 'TB-Science (C/p, 70 tasks): Neon/X (71.90%/$18.54/40.2m) wins all 3 IIA tiers (invariant); Balance departs to Neon/H (65.71%/$9.98/28.0m), cutting cost 46% and wait by 12.2m.',
   },
   {
     id: '58',
@@ -664,10 +733,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: '叠加终端科学流时在 57t 内附带此检查',
-    noteEn: 'Attach to 57t when terminal scientific validation also applies',
-    evidenceZh: '保留 Neon/H 出具误差界与稳定性证据；若同时需要终端实现与复跑，则在 57t 内叠加检查。',
-    evidenceEn: 'Keeps Neon/H to produce error-bound & stability evidence; combine with 57t when terminal validation also governs.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: 'Extra 升 Neon/X（71.9% TB-Sci / 24.6% FrontierPhysics）',
+    noteEn: 'Extra steps to Neon/X (71.9% TB-Sci / 24.6% FrontierPhysics)',
+    evidenceZh: 'Balance/Quality 保留 Neon/H；Extra Quality 升至 Neon/X (71.9% TB-Science / 24.6% FrontierPhysics)。叠加终端科学流时在 57t 内附带检查。',
+    evidenceEn: 'Balance/Quality retain Neon/H; Extra Quality upgrades to Neon/X (71.9% TB-Science / 24.6% FrontierPhysics). Attach to 57t when terminal scientific validation also applies.',
   },
 
   // Group: design (60, 63, 64, 64a, 70)
@@ -683,10 +754,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: '实际功能实现走 39',
-    noteEn: 'Working feature code routes to 39',
-    evidenceZh: '按目标用例、边界与例外评审新规则；实际功能代码转软件实现 (39)。',
-    evidenceEn: 'Reviews new rules against target cases, boundaries, and exceptions; working feature implementation routes to 39.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: 'Extra 升 Neon/X（II 59.39 + 全 6 域 #1）· 实际编码走 39',
+    noteEn: 'Extra steps to Neon/X (II 59.39 + 6/6 #1) · coding → 39',
+    evidenceZh: '按目标用例、边界与例外评审新规则；Extra Quality 升至 Neon/X（#1 Intelligence Index 59.39、全 6 域 Capability Indexes #1）。实际功能代码转软件实现 (39)。',
+    evidenceEn: 'Reviews new rules against intended cases, boundaries, and exceptions; Extra Quality upgrades to Neon/X (#1 Intelligence Index 59.39, #1 across all 6 Capability Indexes). Working feature code routes to 39.',
   },
   {
     id: '63',
@@ -700,6 +773,8 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
     noteZh: 'TinkerBench 领先 Carbon/H · DeepRSI 评估耗时短 22%',
     noteEn: 'Leads TinkerBench · DeepRSI 22% faster eval time',
     evidenceZh: 'Neon/X 在 TinkerBench 达 23.39（Carbon/H 19.78），在 DeepRSI 匹配 Carbon/H（1642.3 vs 1648.7），评估耗时短 22%（21,641s vs 27,798s）。',
@@ -717,6 +792,8 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/H',
     qualitySwarmZh: 'Neon/X',
     qualitySwarmEn: 'Neon/X',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
     noteZh: '关键论证已清转 64a · 仅跑形式化检查器转 02',
     noteEn: 'Known argument → 64a · fixed checker alone → 02',
     evidenceZh: 'Neon/X 领跑 FrontierPhysics (24.59%) 与 HLE-Diamond (71.3%)；形式化工作须由指定检查器在原前提下验收原命题。',
@@ -734,10 +811,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Neon/M',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: 'v0.10.0 证明拆分 · 缺不变量/构造回退 64',
-    noteEn: 'v0.10.0 proof split · missing invariant/construction → 64',
-    evidenceZh: '已有关键论证时降一档节约额度（Balance Neon/M / Quality Neon/H）；若缺不变量或关键构造立即回退 64。',
-    evidenceEn: 'Steps down one effort tier when the key argument is already known (Neon/M Bal / Neon/H Qual); fall back to 64 if an invariant or construction is missing.',
+    extraQualitySwarmZh: 'Neon/H',
+    extraQualitySwarmEn: 'Neon/H',
+    noteZh: '保留轻一档分支（低于父项 64）· 缺不变量回退 64',
+    noteEn: 'Lighter tier below parent 64 · missing invariant → 64',
+    evidenceZh: '已有关键论证时降一档节约额度（Balance Neon/M，Quality 与 Extra Quality 保留 Neon/H 低于父项 64 Neon/X）；缺不变量或关键构造立即回退 64。',
+    evidenceEn: 'Steps down one effort tier when the key argument is already known (Balance Neon/M, Quality & Extra Quality keep Neon/H below parent 64 Neon/X); fall back to 64 if an invariant or construction is missing.',
   },
   {
     id: '70',
@@ -751,10 +830,12 @@ const TREE_BRANCHES: TreeBranch[] = [
     balanceSwarmEn: 'Helium/X',
     qualitySwarmZh: 'Neon/H',
     qualitySwarmEn: 'Neon/H',
-    noteZh: '功能实现走 39',
-    noteEn: 'Implementation routes to 39',
-    evidenceZh: 'Helium/X 领跑 Briefcase Presentation (1882.5 Elo/$3.10)；Quality 改用 Neon/H 强化多屏状态契约与规则综合。',
-    evidenceEn: 'Helium/X leads Briefcase Presentation (1882.5 Elo/$3.10); Quality uses Neon/H for stronger multi-screen contract & rule synthesis.',
+    extraQualitySwarmZh: 'Neon/X',
+    extraQualitySwarmEn: 'Neon/X',
+    noteZh: '阶梯 He/X → N/H → N/X · 功能实现走 39',
+    noteEn: 'Steps He/X → N/H → N/X · implementation → 39',
+    evidenceZh: 'Helium/X 领跑 Briefcase Presentation (1882.5 Elo/$3.10)；Quality 与 Extra Quality 升用 Neon/H / Neon/X 强化多屏状态契约与规则综合。',
+    evidenceEn: 'Helium/X leads Briefcase Presentation (1882.5 Elo/$3.10); Quality & Extra Quality use Neon/H / Neon/X for stronger multi-screen contract & rule synthesis.',
   },
 ];
 
@@ -767,15 +848,19 @@ const COPY = {
     active: '当前',
     qualityName: 'Quality 质量档',
     balanceName: 'Balance 平衡档',
+    extraQualityName: 'Extra Quality 极致档',
     customName: '自定义',
     recommended: '默认推荐',
     quotaSaver: '省额优选',
+    maxQuality: '额度充裕',
     qualityDesc:
-      '主对话保持 <strong>Neon XHigh</strong>；v0.10.0 <strong>10 档池</strong>（He/L·M·H·X · Hy/L·H · N/L·M·H·X）由 IIA + <code>C/p</code> 极小化遗憾选出，覆盖 38 项上游场景与 <code>00</code> 监控；排除 Helium/Min、Hy-M·X 与常规 Carbon。',
+      '主对话保持 <strong>Neon XHigh</strong>；平衡质量与额度（<code>k=0.025</code>），当前启用 7 档（<strong>He/M·H·X · Hy/H · N/L·H·X</strong>），排除 Helium/Min 与常规 Carbon。',
     balanceDesc:
-      '最高质量/额度性价比：<strong>He/L·M·H·X</strong> 覆盖监控/核对/写作/单组件/交付，<strong>Hy/L·H</strong> 专攻文风创作与单路追因，<strong>N/L·M·H·X</strong> 负责文档/求解/科学/3D 与 Harvey 保真。',
+      '最高质量/额度性价比（<code>k=0.05</code>）：启用全 <strong>10 档池</strong>（<strong>He/L·M·H·X · Hy/L·H · N/L·M·H·X</strong>）覆盖监控、写作、单组件、文档与科学任务。',
+    extraQualityDesc:
+      '主对话保持 <strong>Neon XHigh</strong>；额度充裕时最大化质量（<code>k=0.0125</code>），在重型证据/编码/科学/设计上直上 <strong>Neon/X</strong>，写作 <strong>38</strong> 唯一偏离 <code>Carbon/H → Neon/H</code>；Hard 物理可手动升级 <code>Carbon/M</code>。',
     coordinator: '主对话',
-    workerPool: 'Worker 池',
+    workerPool: '启用档位',
     refresh: '刷新',
     viewRules: '查看规则',
     checkUpdates: '检查更新',
@@ -797,7 +882,7 @@ const COPY = {
         : `已更新到 v${v}（保留当前档位与 Auto-Swarm 设置）— 规则下一轮生效，重开面板可加载最新 UI。`,
     closePanel: '关闭',
     customBanner:
-      '检测到 <code>rules/AGENTS.md</code> 已被手动修改。点击下方 Quality 或 Balance 卡片可一键恢复标准预设。',
+      '检测到 <code>rules/AGENTS.md</code> 已被手动修改。点击下方 Balance、Quality 或 Extra Quality 卡片可一键恢复标准预设。',
     autoSwarmTitle: 'Auto-Swarm 自动模式',
     autoSwarmOn: '已开启',
     autoSwarmOff: '已关闭',
@@ -815,25 +900,32 @@ const COPY = {
     tabBench: 'AA 实证',
     diffOnly: '仅看差异',
     treeHint: (p: string) =>
-      `按 <strong>${p}</strong> 档实时映射全部 38 项上游 <code>v0.10.0</code> 场景 + <code>00</code> 监控（1:1 适用于 <code>/swarm</code> slug 与 <code>invoke_subagent</code> 显示名）；点击任意分支展开 AA 实证`,
+      `并列对比三档全部 38 项上游场景 + <code>00</code> 监控（高亮当前 <strong>${p}</strong> 档）；点击任意分支展开 AA 实证`,
     treeRootTitle: '01 收到任务 · 主代理先做范围判定',
     treeRootSub: '简单单步、一次查验即可收口？',
     treeDirectYes: '是 → 主对话直接完成',
-    treeDirectMeta: (isQual: boolean) =>
-      isQual
-        ? 'Primary Neon/X · 不开多余子代理'
-        : 'Primary Neon/H–X · 不开多余子代理',
+    treeDirectMeta: (p: ProfileId | 'custom') =>
+      p === 'balance'
+        ? 'Primary Neon/H–X · 不开多余子代理'
+        : p === 'custom'
+          ? 'Primary 自定义 · 不开多余子代理'
+          : 'Primary Neon/X · 不开多余子代理',
     treeDelegateNo: (autoOn: boolean) =>
       autoOn
         ? '否 → 常规委派走精确 invoke_subagent；重型多路协作（≥3 并行流 / 大重构审计）由 Auto-Swarm 自动拉起 /swarm'
         : '否 → 按决定验收的核心因素精确委派（常规用 invoke_subagent，重型多路协作可手动 /swarm）',
     treeGateTitle: '收口门禁 · 主代理实证验收 + 独立只读盲审',
     treeGateSub:
-      '核对真实文件版本与命令输出，拆分记录须声明覆盖范围并统一共享数字来源；并行编辑用 share/branch 隔离；常规池严格限于 v0.10.0 10 档（He/L·M·H·X · Hy/L·H · N/L·M·H·X）。',
+      '核对真实文件版本与命令输出，拆分记录须声明覆盖范围并统一共享数字来源；并行编辑用 share/branch 隔离；常规池严格限于 10 档（He/L·M·H·X · Hy/L·H · N/L·M·H·X）。',
     showingRouting: (p: string) =>
-      `当前显示 <strong>${p}</strong> 档精确模型档位（1:1 适用于 <code>/swarm</code> slug 与 <code>invoke_subagent</code> 精确显示名）；点击行展开 AA 依据`,
+      `三档并列对比（高亮当前 <strong>${p}</strong> 档），1:1 适用于 <code>/swarm</code> slug 与 <code>invoke_subagent</code> 显示名；点击行展开 AA 依据`,
     colTask: '任务与角色',
-    colModel: '模型档位',
+    colBalance: 'Balance',
+    colQuality: 'Quality',
+    colExtraQuality: 'Extra Quality',
+    shortBal: 'Bal',
+    shortQual: 'Qual',
+    shortExtra: 'Extra',
     readOnly: '只读',
     readWrite: '读写执行',
     rolesSummary: (ro: number, rw: number) =>
@@ -850,18 +942,27 @@ const COPY = {
       '复核人向主代理汇报最终结论。缺工具/权限、范围变化、投递不明或复验再败时，由主代理接手处理并做最终验收。',
     handoffNote: '盲审首轮脱离共享看板独立完成；匿名审查或盲审复验由主代理统一协调。',
     takeaways: [
-      { title: 'v0.10.0 十档池', body: '解锁 He/L · Hy/L · N/L · N/X；全 15 档无偏评比，0 常规 Carbon' },
-      { title: 'IIA + C/p 极小化遗憾', body: '20 采纳 / 8 有据偏离 / 48 继承；MLCR 新发 He/X 夺冠 35.6%' },
-      { title: '38 场景全量拆分', body: '含 09p 专业判断 · 31h 闭卷 · 38/38e/38v 写作 · 57t · 64a · 71/73' },
+      { title: 'v0.11.0.1 三档十池', body: 'Balance / Quality / Extra Quality（k=0.05/0.025/0.0125）；0 常规 Carbon' },
+      { title: '114 项组合 replay', body: '33 采纳（24 不变）/ 9 偏离 / 72 继承；Extra 仅偏离 38 写作' },
+      { title: 'Extra 重点升级', body: '09/09p/31h/44/56/56o/58/60/70 升至 Neon/X；35 保留 He/M' },
     ],
     benchFooter: 'AA 2026-12-27 · 得分 / 单题费 / 均时',
-    benchFormula: (b: string, q: string, mode?: string, bAlt?: string, qAlt?: string) => {
+    benchFormula: (
+      b?: string,
+      q?: string,
+      e?: string,
+      mode?: string,
+      bAlt?: string,
+      qAlt?: string,
+      eAlt?: string,
+    ) => {
       const m = mode === 'pass' ? 'C/p' : 'single';
       const altParts: string[] = [];
       if (bAlt && bAlt !== b) altParts.push(`Bal±25%: ${esc(bAlt)}`);
       if (qAlt && qAlt !== q) altParts.push(`Qual±25%: ${esc(qAlt)}`);
+      if (eAlt && eAlt !== e) altParts.push(`Extra±25%: ${esc(eAlt)}`);
       const altHtml = altParts.length ? `<span class="formula-chip">${altParts.join(' · ')}</span>` : '';
-      return `<span class="formula-label">v0.10.0 IIA (${m}, k=0.05/0.025)</span><span class="formula-chip">Balance <code>${esc(b)}</code></span><span class="formula-chip">Quality <code>${esc(q)}</code></span>${altHtml}`;
+      return `<span class="formula-label">v0.11.0.1 IIA (${m}, k=0.05/0.025/0.0125)</span>${b ? `<span class="formula-chip">Bal <code>${esc(b)}</code></span>` : ''}${q ? `<span class="formula-chip">Qual <code>${esc(q)}</code></span>` : ''}${e ? `<span class="formula-chip">Extra <code>${esc(e)}</code></span>` : ''}${altHtml}`;
     },
     violUnit: (n: number) => `${n} 违规`,
     pareto: '前沿',
@@ -874,7 +975,7 @@ const COPY = {
     toastErr: (m: string) => `操作失败：${m}`,
     otherBal: '平衡档',
     otherQual: '质量档',
-    emptyDiff: '两档在此视图无差异。',
+    emptyDiff: '三档在此视图无差异。',
   },
   en: {
     title: 'Gemini 4 & Helium Presets',
@@ -884,15 +985,19 @@ const COPY = {
     active: 'Active',
     qualityName: 'Quality',
     balanceName: 'Balance',
+    extraQualityName: 'Extra Quality',
     customName: 'Custom',
     recommended: 'Recommended',
     quotaSaver: 'Quota Saver',
+    maxQuality: 'Max Quality',
     qualityDesc:
-      'Primary stays <strong>Neon XHigh</strong>; v0.10.0 <strong>10-tier pool</strong> (He/L·M·H·X · Hy/L·H · N/L·M·H·X) selected via IIA + <code>C/p</code> minimax regret across 38 upstream cases + <code>00</code> monitor. Excludes Helium/Min, Hy-M·X &amp; routine Carbon.',
+      'Primary stays <strong>Neon XHigh</strong>; balanced quality/quota (<code>k=0.025</code>) using 7 active tiers (<strong>He/M·H·X · Hy/H · N/L·H·X</strong>). Excludes Helium/Min &amp; routine Carbon.',
     balanceDesc:
-      'Best quality-to-quota ratio: <strong>He/L·M·H·X</strong> handles monitor, checks, drafting, single-comp &amp; delivery; <strong>Hy/L·H</strong> owns style writing &amp; single-path trace; <strong>N/L·M·H·X</strong> owns GDP.pdf, solving, science, 3D &amp; Harvey.',
+      'Best quality-to-quota ratio (<code>k=0.05</code>) across all <strong>10 pool tiers</strong> (<strong>He/L·M·H·X · Hy/L·H · N/L·M·H·X</strong>) for monitor, writing, coding, docs &amp; science.',
+    extraQualityDesc:
+      'Primary stays <strong>Neon XHigh</strong>; abundant-quota preset (<code>k=0.0125</code>) pushing heavy evidence/coding/science/design to <strong>Neon/X</strong>. Only departure: <strong>38</strong> <code>Carbon/H → Neon/H</code>; manual <code>Carbon/M</code> for Hard physics.',
     coordinator: 'Coordinator',
-    workerPool: 'Worker pool',
+    workerPool: 'Active tiers',
     refresh: 'Refresh',
     viewRules: 'Open Rules',
     checkUpdates: 'Check Updates',
@@ -914,7 +1019,7 @@ const COPY = {
         : `Updated to v${v} (active profile & Auto-Swarm preserved) — rules apply next turn; reopen panel for latest UI.`,
     closePanel: 'Dismiss',
     customBanner:
-      'Custom <code>rules/AGENTS.md</code> detected — click Quality or Balance below to restore a standard preset.',
+      'Custom <code>rules/AGENTS.md</code> detected — click Balance, Quality, or Extra Quality below to restore a standard preset.',
     autoSwarmTitle: 'Auto-Swarm Mode',
     autoSwarmOn: 'ON',
     autoSwarmOff: 'OFF',
@@ -932,25 +1037,32 @@ const COPY = {
     tabBench: 'AA Benchmarks',
     diffOnly: 'Diff only',
     treeHint: (p: string) =>
-      `Live <strong>${p}</strong> mapping across all 38 upstream <code>v0.10.0</code> cases + <code>00</code> monitor (1:1 for <code>/swarm</code> slugs &amp; <code>invoke_subagent</code> display names); click any branch for AA evidence`,
+      `Side-by-side 3-preset view across all 38 upstream cases + <code>00</code> monitor (highlighting active <strong>${p}</strong>); click any branch for AA evidence`,
     treeRootTitle: '01 Incoming Task · Scope Check in Primary',
     treeRootSub: 'Can a single direct step answer or verify it?',
     treeDirectYes: 'Yes → Handle Directly in Primary',
-    treeDirectMeta: (isQual: boolean) =>
-      isQual
-        ? 'Primary Neon/X · skip subagent overhead'
-        : 'Primary Neon/H–X · skip subagent overhead',
+    treeDirectMeta: (p: ProfileId | 'custom') =>
+      p === 'balance'
+        ? 'Primary Neon/H–X · skip subagent overhead'
+        : p === 'custom'
+          ? 'Primary Custom · skip subagent overhead'
+          : 'Primary Neon/X · skip subagent overhead',
     treeDelegateNo: (autoOn: boolean) =>
       autoOn
         ? 'No → Use exact invoke_subagent for light/medium delegation; Auto-Swarm launches /swarm for heavy multi-stream work (3+ streams / large audits)'
         : 'No → Route by what governs acceptance (exact invoke_subagent by default; manual /swarm for heavy multi-stream work)',
     treeGateTitle: 'Acceptance Gate · Evidence Check + Independent Blind Review',
     treeGateSub:
-      'Verify real file versions and command outputs, declare part coverage & reconcile shared figures; isolate parallel writes with share/branch; keep routine tiers inside v0.10.0 10-tier pool (He/L·M·H·X · Hy/L·H · N/L·M·H·X).',
+      'Verify real file versions and command outputs, declare part coverage & reconcile shared figures; isolate parallel writes with share/branch; keep routine tiers inside the 10-tier pool (He/L·M·H·X · Hy/L·H · N/L·M·H·X).',
     showingRouting: (p: string) =>
-      `Showing <strong>${p}</strong> exact tiers — applies 1:1 to both <code>/swarm</code> (slug) and <code>invoke_subagent</code> (exact display name); click any row for AA rationale`,
+      `Comparing all 3 presets (active <strong>${p}</strong> highlighted), 1:1 for <code>/swarm</code> slugs &amp; <code>invoke_subagent</code> display names; click any row for AA rationale`,
     colTask: 'Task & Role',
-    colModel: 'Model Tier',
+    colBalance: 'Balance',
+    colQuality: 'Quality',
+    colExtraQuality: 'Extra Quality',
+    shortBal: 'Bal',
+    shortQual: 'Qual',
+    shortExtra: 'Extra',
     readOnly: 'Read-Only',
     readWrite: 'Read + Write',
     rolesSummary: (ro: number, rw: number) =>
@@ -969,18 +1081,27 @@ const COPY = {
     handoffNote:
       'Blind reviewers stay isolated off shared boards through their first verdict; anonymous reviews and blind rechecks are coordinated by the primary.',
     takeaways: [
-      { title: 'v0.10.0 10-tier pool', body: 'Unlocks He/L · Hy/L · N/L · N/X; 15 evaluated, 0 routine Carbon' },
-      { title: 'IIA + C/p minimax', body: '20 adopt / 8 override / 48 retain; new MLCR He/X leads at 35.6%' },
-      { title: '38-case split', body: '09p judgment · 31h closed-book · 38/38e/38v writing · 57t · 64a · 71/73' },
+      { title: 'v0.11.0.1 3-preset pool', body: 'Balance / Quality / Extra Quality (k=0.05/0.025/0.0125); 0 routine Carbon' },
+      { title: '114-combo replay', body: '33 adopt (24 inv) / 9 override / 72 retain; Extra overrides only 38' },
+      { title: 'Extra Quality jumps', body: '09/09p/31h/44/56/56o/58/60/70 step to Neon/X; 35 keeps He/M' },
     ],
     benchFooter: 'AA 2026-12-27 · Score / Cost / Time',
-    benchFormula: (b: string, q: string, mode?: string, bAlt?: string, qAlt?: string) => {
+    benchFormula: (
+      b?: string,
+      q?: string,
+      e?: string,
+      mode?: string,
+      bAlt?: string,
+      qAlt?: string,
+      eAlt?: string,
+    ) => {
       const m = mode === 'pass' ? 'C/p' : 'single';
       const altParts: string[] = [];
       if (bAlt && bAlt !== b) altParts.push(`Bal±25%: ${esc(bAlt)}`);
       if (qAlt && qAlt !== q) altParts.push(`Qual±25%: ${esc(qAlt)}`);
+      if (eAlt && eAlt !== e) altParts.push(`Extra±25%: ${esc(eAlt)}`);
       const altHtml = altParts.length ? `<span class="formula-chip">${altParts.join(' · ')}</span>` : '';
-      return `<span class="formula-label">v0.10.0 IIA (${m}, k=0.05/0.025)</span><span class="formula-chip">Balance <code>${esc(b)}</code></span><span class="formula-chip">Quality <code>${esc(q)}</code></span>${altHtml}`;
+      return `<span class="formula-label">v0.11.0.1 IIA (${m}, k=0.05/0.025/0.0125)</span>${b ? `<span class="formula-chip">Bal <code>${esc(b)}</code></span>` : ''}${q ? `<span class="formula-chip">Qual <code>${esc(q)}</code></span>` : ''}${e ? `<span class="formula-chip">Extra <code>${esc(e)}</code></span>` : ''}${altHtml}`;
     },
     violUnit: (n: number) => `${n} viol`,
     pareto: 'Pareto',
@@ -993,11 +1114,11 @@ const COPY = {
     toastErr: (m: string) => `Action failed: ${m}`,
     otherBal: 'Bal',
     otherQual: 'Qual',
-    emptyDiff: 'No differences between profiles in this view.',
+    emptyDiff: 'No differences across the 3 presets in this view.',
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.11.0' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.11.0.1' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;
@@ -1100,7 +1221,15 @@ function formatTime(sec?: number | null): string {
   return `${(sec / 60).toFixed(1)}m`;
 }
 
-async function switchProfile(profile: 'balance' | 'quality') {
+function profileDisplayName(p: ProfileId | 'custom'): string {
+  const t = COPY[lang];
+  if (p === 'balance') return t.balanceName;
+  if (p === 'quality') return t.qualityName;
+  if (p === 'extra-quality') return t.extraQualityName;
+  return t.customName;
+}
+
+async function switchProfile(profile: ProfileId) {
   if (isMutating() || !state) return;
   if (state.activeProfile === profile) return;
   const t = COPY[lang];
@@ -1114,8 +1243,7 @@ async function switchProfile(profile: 'balance' | 'quality') {
     const sc = res.structuredContent as PresetState | undefined;
     if (sc && !res.isError) {
       state = sc;
-      const pLabel = profile === 'quality' ? t.qualityName : t.balanceName;
-      showToast(t.toastSwitched(pLabel, sc.rulesBytes));
+      showToast(t.toastSwitched(profileDisplayName(profile), sc.rulesBytes));
     } else if (res.isError) {
       showToast(t.toastErr(extractToolError(res, 'server returned error')), 'warn');
     }
@@ -1350,9 +1478,13 @@ function renderUpdateCard(report: UpdateReport): string {
     </section>`;
 }
 
+function rowHasDiff(r: RoutingRow): boolean {
+  return new Set([r.balance, r.quality, r.extra_quality]).size > 1;
+}
+
 function renderToolbar(s: PresetState, showDiffBtn: boolean, hintHtml: string): string {
   const t = COPY[lang];
-  const diffCount = s.routing.filter((r) => r.balance !== r.quality).length;
+  const diffCount = s.routing.filter(rowHasDiff).length;
   if (!showDiffBtn) {
     return `
       <div class="toolbar">
@@ -1370,23 +1502,27 @@ function renderToolbar(s: PresetState, showDiffBtn: boolean, hintHtml: string): 
 
 function renderTreeTab(s: PresetState): string {
   const t = COPY[lang];
-  const isQuality = s.activeProfile !== 'balance';
-  const profileLabel = isQuality ? t.qualityName : t.balanceName;
-  const hint = t.treeHint(profileLabel);
+  const active = s.activeProfile;
+  const hint = t.treeHint(profileDisplayName(active));
 
   const groupsHtml = TREE_GROUPS.map((g) => {
     const items = TREE_BRANCHES.filter((b) => b.group === g.id);
     const leavesHtml = items
       .map((b) => {
-        const qSwarm = lang === 'zh' ? b.qualitySwarmZh : b.qualitySwarmEn;
         const bSwarm = lang === 'zh' ? b.balanceSwarmZh : b.balanceSwarmEn;
-        const activeModel = isQuality ? qSwarm : bSwarm;
-        const altModel = isQuality ? bSwarm : qSwarm;
-        const isDiff = altModel !== activeModel;
+        const qSwarm = lang === 'zh' ? b.qualitySwarmZh : b.qualitySwarmEn;
+        const eSwarm = lang === 'zh' ? b.extraQualitySwarmZh : b.extraQualitySwarmEn;
+        const isDiff = new Set([bSwarm, qSwarm, eSwarm]).size > 1;
         const isSelected = selectedBranchId === b.id;
         const condition = lang === 'zh' ? b.conditionZh : b.conditionEn;
         const note = lang === 'zh' ? b.noteZh : b.noteEn;
         const evidence = lang === 'zh' ? b.evidenceZh : b.evidenceEn;
+
+        const renderPresetChip = (id: ProfileId, cls: string, lbl: string, val: string) => `
+          <span class="leaf-preset-cell ${cls} ${active === id ? 'is-active' : ''}">
+            <span class="leaf-tier-lbl">${esc(lbl)}</span>
+            <span class="model-pill ${pillClass(val)}">${esc(val)}</span>
+          </span>`;
 
         return `
           <div class="tree-leaf-wrap ${isSelected ? 'leaf-selected' : ''}">
@@ -1400,8 +1536,11 @@ function renderTreeTab(s: PresetState): string {
                 </div>
               </div>
               <div class="leaf-target">
-                <span class="model-pill ${pillClass(activeModel)}">${esc(activeModel)}</span>
-                ${isDiff ? `<span class="diff-hint">${isQuality ? t.otherBal : t.otherQual}: ${esc(altModel)}</span>` : ''}
+                <div class="leaf-presets">
+                  ${renderPresetChip('balance', 'tier-bal', t.shortBal, bSwarm)}
+                  ${renderPresetChip('quality', 'tier-qual', t.shortQual, qSwarm)}
+                  ${renderPresetChip('extra-quality', 'tier-extra', t.shortExtra, eSwarm)}
+                </div>
               </div>
             </button>
             ${isSelected ? `<div class="leaf-evidence">${esc(evidence)}</div>` : ''}
@@ -1430,7 +1569,7 @@ function renderTreeTab(s: PresetState): string {
         <div class="tree-branch-direct">
           <div class="direct-pill-row">
             <span class="branch-tag tag-yes">${esc(t.treeDirectYes)}</span>
-            <span class="muted-note">${esc(t.treeDirectMeta(isQuality))}</span>
+            <span class="muted-note">${esc(t.treeDirectMeta(active))}</span>
           </div>
         </div>
 
@@ -1451,25 +1590,22 @@ function renderTreeTab(s: PresetState): string {
 
 function renderRoutingTab(s: PresetState): string {
   const t = COPY[lang];
-  const isQuality = s.activeProfile !== 'balance';
-  const visibleRows = diffOnly
-    ? s.routing.filter((r) => r.balance !== r.quality)
-    : s.routing;
+  const active = s.activeProfile;
+  const visibleRows = diffOnly ? s.routing.filter(rowHasDiff) : s.routing;
+
+  const balColCls = active === 'balance' ? 'col-active-bal' : '';
+  const qualColCls = active === 'quality' ? 'col-active-qual' : '';
+  const extraColCls = active === 'extra-quality' ? 'col-active-extra' : '';
 
   const rowsHtml = visibleRows.length
     ? visibleRows
         .map((r) => {
-          const modelVal = isQuality ? r.quality : r.balance;
-          const altVal = isQuality ? r.balance : r.quality;
-          const isDiff = Boolean(altVal && altVal !== modelVal);
+          const isDiff = rowHasDiff(r);
           const isExpanded = expandedRowId === r.id;
-          const diffBadge = isDiff
-            ? `<span class="diff-hint">${isQuality ? t.otherBal : t.otherQual}: ${esc(altVal)}</span>`
-            : '';
           const detailRow =
             isExpanded && (r.qualification || r.benchmark || r.invoke_subagent)
               ? `<tr class="detail-row">
-                   <td colspan="2">
+                   <td colspan="4">
                      <div class="detail-box">
                        <div class="detail-chips">
                          ${r.benchmark ? `<span class="detail-bench">${esc(r.benchmark)}</span>` : ''}
@@ -1481,24 +1617,27 @@ function renderRoutingTab(s: PresetState): string {
                  </tr>`
               : '';
           return `
-            <tr class="route-row ${isExpanded ? 'row-open' : ''}" data-row-id="${esc(r.id)}" tabindex="0">
+            <tr class="route-row ${isDiff ? 'row-diff' : ''} ${isExpanded ? 'row-open' : ''}" data-row-id="${esc(r.id)}" tabindex="0">
               <td>
                 <div class="scenario-text"><span class="case-id">${esc(r.id)}</span>${esc(r.scenario)}</div>
                 <div class="role-sub">${esc(r.role)}${r.parent ? ` · ↳ ${esc(r.parent)}` : ''}</div>
               </td>
-              <td class="col-model">
-                <span class="model-pill ${pillClass(modelVal)}">${esc(modelVal)}</span>
-                ${diffBadge}
+              <td class="col-tier ${balColCls}">
+                <span class="model-pill ${pillClass(r.balance)}">${esc(r.balance)}</span>
+              </td>
+              <td class="col-tier ${qualColCls}">
+                <span class="model-pill ${pillClass(r.quality)}">${esc(r.quality)}</span>
+              </td>
+              <td class="col-tier ${extraColCls}">
+                <span class="model-pill ${pillClass(r.extra_quality)}">${esc(r.extra_quality)}</span>
               </td>
             </tr>
             ${detailRow}`;
         })
         .join('')
-    : `<tr><td colspan="2" class="empty-cell">${esc(t.emptyDiff)}</td></tr>`;
+    : `<tr><td colspan="4" class="empty-cell">${esc(t.emptyDiff)}</td></tr>`;
 
-  const hint = t.showingRouting(
-    s.activeProfile === 'balance' ? t.balanceName : t.qualityName,
-  );
+  const hint = t.showingRouting(profileDisplayName(active));
 
   return `
     ${renderToolbar(s, true, hint)}
@@ -1507,7 +1646,9 @@ function renderRoutingTab(s: PresetState): string {
         <thead>
           <tr>
             <th>${esc(t.colTask)}</th>
-            <th class="col-model">${esc(t.colModel)}</th>
+            <th class="col-tier ${balColCls}">${esc(t.colBalance)}</th>
+            <th class="col-tier ${qualColCls}">${esc(t.colQuality)}</th>
+            <th class="col-tier ${extraColCls}">${esc(t.colExtraQuality)}</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -1638,13 +1779,15 @@ function renderBenchmarksTab(s: PresetState): string {
 
   const pickInfo = panel.v010 || panel.v080;
   const formulaBar =
-    pickInfo?.balance && pickInfo?.quality
+    pickInfo?.balance || pickInfo?.quality || panel.v010?.extraQuality
       ? `<div class="bench-formula">${t.benchFormula(
-          pickInfo.balance,
-          pickInfo.quality,
+          pickInfo?.balance,
+          pickInfo?.quality,
+          panel.v010?.extraQuality,
           panel.v010?.mode,
           panel.v010?.balanceAlternatives,
           panel.v010?.qualityAlternatives,
+          panel.v010?.extraQualityAlternatives,
         )}</div>`
       : '';
 
@@ -1693,10 +1836,11 @@ function render() {
   }
 
   const s = state;
-  const isQual = s.activeProfile === 'quality';
   const isBal = s.activeProfile === 'balance';
+  const isQual = s.activeProfile === 'quality';
+  const isExtra = s.activeProfile === 'extra-quality';
   const isCustom = s.activeProfile === 'custom';
-  const activeLabel = isQual ? t.qualityName : isBal ? t.balanceName : t.customName;
+  const activeLabel = profileDisplayName(s.activeProfile);
 
   const mutating = isMutating();
   const showCheckingBtn = checkingUpdates && revealUpdateCard;
@@ -1708,7 +1852,7 @@ function render() {
           <div class="title-row">
             <h1>${esc(t.title)}</h1>
             <span class="ver-badge">v${esc(s.version)}</span>
-            <span class="status-badge ${isQual ? 'st-qual' : isBal ? 'st-bal' : 'st-custom'}">${esc(t.active)}: ${esc(activeLabel)}</span>
+            <span class="status-badge ${isExtra ? 'st-extra' : isQual ? 'st-qual' : isBal ? 'st-bal' : 'st-custom'}">${esc(t.active)}: ${esc(activeLabel)}</span>
           </div>
           <p class="subtitle">codex-agent-presets@v${esc(s.upstreamVersion)} · rules/AGENTS.md (${s.rulesBytes.toLocaleString()} B)</p>
         </div>
@@ -1727,21 +1871,6 @@ function render() {
       ${isCustom ? `<div class="custom-banner">${t.customBanner}</div>` : ''}
 
       <section class="profile-grid" aria-label="Profile switcher">
-        <button class="profile-card ${isQual ? 'selected' : ''}" data-profile="quality" aria-pressed="${isQual}" ${mutating ? 'disabled' : ''}>
-          <div class="profile-head">
-            <div class="profile-title-wrap">
-              <span class="profile-title">${esc(t.qualityName)}</span>
-              <span class="rec-tag">${esc(t.recommended)}</span>
-            </div>
-            <span class="toggle-switch ${isQual ? 'on' : ''}" aria-hidden="true"><span class="knob"></span></span>
-          </div>
-          <p class="profile-desc">${t.qualityDesc}</p>
-          <div class="profile-meta">
-            <span>${esc(t.coordinator)}: Neon/X</span>
-            <span>${esc(t.workerPool)}: He/L·M·H·X · Hy/L·H · N/L·M·H·X</span>
-          </div>
-        </button>
-
         <button class="profile-card ${isBal ? 'selected' : ''}" data-profile="balance" aria-pressed="${isBal}" ${mutating ? 'disabled' : ''}>
           <div class="profile-head">
             <div class="profile-title-wrap">
@@ -1754,6 +1883,36 @@ function render() {
           <div class="profile-meta">
             <span>${esc(t.coordinator)}: Neon/H–X</span>
             <span>${esc(t.workerPool)}: He/L·M·H·X · Hy/L·H · N/L·M·H·X</span>
+          </div>
+        </button>
+
+        <button class="profile-card ${isQual ? 'selected' : ''}" data-profile="quality" aria-pressed="${isQual}" ${mutating ? 'disabled' : ''}>
+          <div class="profile-head">
+            <div class="profile-title-wrap">
+              <span class="profile-title">${esc(t.qualityName)}</span>
+              <span class="rec-tag">${esc(t.recommended)}</span>
+            </div>
+            <span class="toggle-switch ${isQual ? 'on' : ''}" aria-hidden="true"><span class="knob"></span></span>
+          </div>
+          <p class="profile-desc">${t.qualityDesc}</p>
+          <div class="profile-meta">
+            <span>${esc(t.coordinator)}: Neon/X</span>
+            <span>${esc(t.workerPool)}: He/M·H·X · Hy/H · N/L·H·X</span>
+          </div>
+        </button>
+
+        <button class="profile-card ${isExtra ? 'selected' : ''}" data-profile="extra-quality" aria-pressed="${isExtra}" ${mutating ? 'disabled' : ''}>
+          <div class="profile-head">
+            <div class="profile-title-wrap">
+              <span class="profile-title">${esc(t.extraQualityName)}</span>
+              <span class="max-tag">${esc(t.maxQuality)}</span>
+            </div>
+            <span class="toggle-switch ${isExtra ? 'on' : ''}" aria-hidden="true"><span class="knob"></span></span>
+          </div>
+          <p class="profile-desc">${t.extraQualityDesc}</p>
+          <div class="profile-meta">
+            <span>${esc(t.coordinator)}: Neon/X</span>
+            <span>${esc(t.workerPool)}: He/M·H·X · Hy/H · N/L·H·X</span>
           </div>
         </button>
       </section>
@@ -1817,7 +1976,7 @@ function render() {
 
   document.querySelectorAll<HTMLButtonElement>('[data-profile]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const p = btn.dataset.profile as 'balance' | 'quality';
+      const p = btn.dataset.profile as ProfileId;
       switchProfile(p);
     });
   });

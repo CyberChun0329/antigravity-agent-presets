@@ -52,8 +52,20 @@ _LINK_REPARSE_TAGS = frozenset(
 
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
-DEFAULT_PLUGIN_VERSION = "0.11.0"
+DEFAULT_PLUGIN_VERSION = "0.11.0.1"
 DEFAULT_UPSTREAM_VERSION = "0.11.0"
+VALID_PROFILES = ("balance", "quality", "extra-quality")
+PROFILE_DETECT_ORDER = ("extra-quality", "quality", "balance")
+PROFILE_LABELS = {
+    "balance": "Balance",
+    "quality": "Quality",
+    "extra-quality": "Extra Quality",
+}
+TIER_KEY_MAP = {
+    "balance": "balance",
+    "quality": "quality",
+    "extra-quality": "extraQuality",
+}
 PLUGIN_REPO = "CyberChun0329/antigravity-agent-presets"
 DEFAULT_UPSTREAM_REPO = "CyberChun0329/codex-agent-presets"
 ALLOWED_ARCHIVE_HOSTS = frozenset(
@@ -756,7 +768,7 @@ def _detect_profile_for_preserve(root: Path) -> tuple[str, bool, bytes | None]:
     raw = rules_path.read_bytes()
     base_text, has_auto = _strip_auto_swarm_block(_normalize_text(raw))
     norm = re.sub(r"version:\s*[0-9.]+", "version: X", base_text)
-    for name in ("quality", "balance"):
+    for name in PROFILE_DETECT_ORDER:
         p = root / "profiles" / f"{name}.md"
         if p.is_file() and _strip_version_comment(p.read_bytes()) == norm:
             return name, has_auto, raw
@@ -770,7 +782,7 @@ def _restore_preserved_profile(
     saved_rules_bytes: bytes | None,
 ) -> None:
     dst = root / "rules" / "AGENTS.md"
-    if saved_profile in ("quality", "balance"):
+    if saved_profile in VALID_PROFILES:
         src = root / "profiles" / f"{saved_profile}.md"
         if src.is_file():
             composed = _compose_rules_bytes(
@@ -972,6 +984,7 @@ def _apply_tarball_update(
             stage / "mcp_config.json",
             stage / "profiles" / "quality.md",
             stage / "profiles" / "balance.md",
+            stage / "profiles" / "extra-quality.md",
             stage / "skills" / "auto-swarm" / "SKILL.md",
             stage / "ui" / "app.html",
             stage / "bin" / "presets-mcp-server.py",
@@ -1245,7 +1258,7 @@ def detect_active_profile(root: Path) -> tuple[str, bool, int]:
         return "custom", False, 0
     rules_bytes = rules_path.read_bytes()
     base_text, auto_swarm = _strip_auto_swarm_block(_normalize_text(rules_bytes))
-    for name in ("quality", "balance"):
+    for name in PROFILE_DETECT_ORDER:
         profile_path = root / "profiles" / f"{name}.md"
         if profile_path.is_file() and _normalize_text(profile_path.read_bytes()) == base_text:
             return name, auto_swarm, len(rules_bytes)
@@ -1338,6 +1351,7 @@ def load_routing(
                     "role": row.get("role", ""),
                     "balance": row.get("balance", ""),
                     "quality": row.get("quality", ""),
+                    "extra_quality": row.get("extra-quality", ""),
                     "invoke_subagent": row.get("invoke_subagent") or row.get("invoke_subagent_collapse", ""),
                     "benchmark": row.get("benchmark", ""),
                     "qualification": row.get("qualification", ""),
@@ -1412,6 +1426,7 @@ def _load_v080_picks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> dict[
             [
                 results_dir / f"sensitivity-v{version}.csv",
                 *sorted_sens,
+                results_dir / "sensitivity-v0.11.0.1.csv",
                 results_dir / "sensitivity-v0.10.0.csv",
                 results_dir / "sensitivity-v0.8.0.csv",
             ]
@@ -1426,17 +1441,18 @@ def _load_v080_picks(root: Path, version: str = DEFAULT_PLUGIN_VERSION) -> dict[
             panel = row.get("panel", "")
             tier = row.get("tier", "")
             pick = row.get("pick", "")
-            if panel and tier in ("balance", "quality") and pick:
+            if panel and tier in VALID_PROFILES and pick:
+                tkey = TIER_KEY_MAP[tier]
                 entry = picks.setdefault(panel, {})
-                entry[tier] = pick
+                entry[tkey] = pick
                 if row.get("mode"):
                     entry["mode"] = row["mode"]
                 if row.get("weight"):
-                    entry[f"{tier}Weight"] = row["weight"]
+                    entry[f"{tkey}Weight"] = row["weight"]
                 if row.get("alternatives"):
-                    entry[f"{tier}Alternatives"] = row["alternatives"]
+                    entry[f"{tkey}Alternatives"] = row["alternatives"]
                 if row.get("worker_pool_pick"):
-                    entry[f"{tier}WorkerPick"] = row["worker_pool_pick"]
+                    entry[f"{tkey}WorkerPick"] = row["worker_pool_pick"]
     return picks
 
 
@@ -1569,8 +1585,8 @@ def build_state(root: Path, message: str | None = None) -> dict[str, Any]:
 
 
 def apply_profile(root: Path, profile: Any) -> dict[str, Any]:
-    if not isinstance(profile, str) or profile not in ("balance", "quality"):
-        raise ValueError("Invalid profile: expected 'balance' or 'quality'.")
+    if not isinstance(profile, str) or profile not in VALID_PROFILES:
+        raise ValueError("Invalid profile: expected 'balance', 'quality', or 'extra-quality'.")
     with _mutation_lock(root):
         src = root / "profiles" / f"{profile}.md"
         if not src.is_file():
@@ -1582,7 +1598,7 @@ def apply_profile(root: Path, profile: Any) -> dict[str, Any]:
             current_auto_swarm = True
         data = _compose_rules_bytes(root, src.read_text(encoding="utf-8"), current_auto_swarm)
         _atomic_write_bytes(rules_path, data)
-        label = "Quality" if profile == "quality" else "Balance"
+        label = PROFILE_LABELS[profile]
         return build_state(
             root,
             message=f"Switched rules/AGENTS.md to {label} ({len(data):,} B) — takes effect next turn.",
@@ -1614,11 +1630,12 @@ def get_tools_list() -> list[dict[str, Any]]:
             "name": "open_presets",
             "title": "Gemini 4 Presets",
             "description": (
-                "Open the interactive Gemini 4 & Helium Presets panel to switch between Quality "
-                "and Balance profiles (v0.10.0 10-tier pool: Helium/L,M,H,X + Hydrogen/L,H + "
-                "Neon/L,M,H,X), toggle Auto-Swarm Mode, inspect the live 38-case decision tree, "
-                "39-row routing matrix, 8 least-privilege roles, AA IIA + C/p benchmarks "
-                "(score, cost, time & violations), and check/apply updates."
+                "Open the interactive Gemini 4 & Helium Presets panel to switch between Balance, "
+                "Quality, and Extra Quality profiles (v0.11.0.1, upstream v0.11.0 IIA k=0.05/0.025/0.0125 "
+                "across the 10-tier pool: Helium/L,M,H,X + Hydrogen/L,H + Neon/L,M,H,X), toggle "
+                "Auto-Swarm Mode, inspect the live 38-case decision tree, 39-row 3-preset routing "
+                "matrix, 8 least-privilege roles, AA IIA + C/p benchmarks (score, cost, time & "
+                "violations), and check/apply updates."
             ),
             "inputSchema": {
                 "type": "object",
@@ -1663,13 +1680,13 @@ def get_tools_list() -> list[dict[str, Any]]:
         {
             "name": "app_set_profile",
             "title": "Switch Gemini 4 Profile",
-            "description": "Atomically switch rules/AGENTS.md to 'quality' or 'balance' while preserving Auto-Swarm.",
+            "description": "Atomically switch rules/AGENTS.md to 'balance', 'quality', or 'extra-quality' while preserving Auto-Swarm.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "profile": {
                         "type": "string",
-                        "enum": ["balance", "quality"],
+                        "enum": ["balance", "quality", "extra-quality"],
                         "description": "Target Gemini 4 preset profile.",
                     }
                 },
@@ -1744,7 +1761,7 @@ def get_tools_list() -> list[dict[str, Any]]:
             "description": (
                 "Update antigravity-agent-presets to the latest stable GitHub Release "
                 "(git pull --ff-only for git clones, verified release tarball for non-git installs) "
-                "while preserving the active Quality/Balance/custom profile and Auto-Swarm state."
+                "while preserving the active Balance/Quality/Extra Quality/custom profile and Auto-Swarm state."
             ),
             "inputSchema": {
                 "type": "object",

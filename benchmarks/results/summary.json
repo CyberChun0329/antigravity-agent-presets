@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.10.0",
+  "schema_version": "0.11.0.1",
   "snapshot_date": "2026-12-27",
   "models_count": 16,
   "observations_count": 295,
@@ -12,11 +12,12 @@
     "mismatch": 0,
     "unknown": 1
   },
-  "v010_selection": {
+  "v011_selection": {
     "formula": "q / scale - k * log2(cost_eff) [minimax regret across multi-scenario groups]",
     "weights": {
       "balance": 0.05,
-      "quality": 0.025
+      "quality": 0.025,
+      "extra-quality": 0.0125
     },
     "scales": {
       "fraction": 1.0,
@@ -55,13 +56,14 @@
     ],
     "adopted_pool_count": 10,
     "panels_evaluated": 51,
-    "selection_rows": 76,
-    "sensitivity_rows": 102,
+    "selection_rows": 114,
+    "sensitivity_rows": 153,
     "decisions": {
-      "retain": 48,
-      "override": 8,
-      "adopt": 20
+      "retain": 72,
+      "override": 9,
+      "adopt": 33
     },
+    "invariant_adopted": 24,
     "picks_by_tier": {
       "balance": {
         "artificial-analysis-intelligence-index": {
@@ -678,6 +680,314 @@
           "worker_pool_pick": "Neon/H",
           "alternatives": "Neon/H"
         }
+      },
+      "extra-quality": {
+        "artificial-analysis-intelligence-index": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "Industry": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "IDX:Finance": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "IDX:Strategy": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "IDX:Legal": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/H | Neon/X"
+        },
+        "IDX:Healthcare": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "IDX:Engineering": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "IDX:Economics": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "frontiercode-2-0": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/H | Neon/X"
+        },
+        "terminalbench-4-1": {
+          "pick": "Carbon/H",
+          "single": "Carbon/H",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Carbon/H"
+        },
+        "terminalbench-4-0": {
+          "pick": "Carbon/H",
+          "single": "Carbon/H",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Carbon/H"
+        },
+        "terminal-bench-science": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "automationbench-aa": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "gdp-pdf": {
+          "pick": "Neon/L",
+          "single": "Neon/L",
+          "worker_pool_pick": "Neon/L",
+          "alternatives": "Neon/L"
+        },
+        "mlcr-aa": {
+          "pick": "Helium/X",
+          "single": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "alternatives": "Helium/X"
+        },
+        "aa-briefcase": {
+          "pick": "Helium/X",
+          "single": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "alternatives": "Helium/X"
+        },
+        "briefcase-analytical": {
+          "pick": "Helium/X",
+          "single": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "alternatives": "Helium/X"
+        },
+        "briefcase-presentation": {
+          "pick": "Helium/X",
+          "single": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "alternatives": "Helium/X"
+        },
+        "briefcase-rubric": {
+          "pick": "Carbon/M",
+          "single": "Carbon/M",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Carbon/M"
+        },
+        "briefcase-docx": {
+          "pick": "Carbon/H",
+          "single": "Carbon/H",
+          "worker_pool_pick": "Neon/H",
+          "alternatives": "Carbon/H"
+        },
+        "briefcase-xlsx": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "omniscience": {
+          "pick": "Neon/L",
+          "single": "Neon/L",
+          "worker_pool_pick": "Neon/L",
+          "alternatives": "Neon/H | Neon/L"
+        },
+        "omniscience-accuracy": {
+          "pick": "Neon/L",
+          "single": "Neon/L",
+          "worker_pool_pick": "Neon/L",
+          "alternatives": "Neon/H | Neon/L"
+        },
+        "hle-diamond": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "critpt-v2": {
+          "pick": "Helium/M",
+          "single": "Helium/M",
+          "worker_pool_pick": "Helium/M",
+          "alternatives": "Carbon/M | Helium/M"
+        },
+        "critpt-v2-hard": {
+          "pick": "Carbon/M",
+          "single": "Carbon/M",
+          "worker_pool_pick": "Helium/M",
+          "alternatives": "Carbon/M"
+        },
+        "frontierphysics": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "harvey-lab-aa": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "aa-3d": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "mka": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "vials-aa": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "healthbench": {
+          "pick": "Hydrogen/M",
+          "single": "Hydrogen/M",
+          "worker_pool_pick": "Hydrogen/H",
+          "alternatives": "Hydrogen/M"
+        },
+        "healthbench-professional": {
+          "pick": "Neon/M",
+          "single": "Neon/M",
+          "worker_pool_pick": "Neon/M",
+          "alternatives": "Neon/M"
+        },
+        "aa-inboxbench": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "aa-calendarbench": {
+          "pick": "Hydrogen/H",
+          "single": "Hydrogen/H",
+          "worker_pool_pick": "Hydrogen/H",
+          "alternatives": "Hydrogen/H"
+        },
+        "deeprsi": {
+          "pick": "Carbon/H",
+          "single": "Carbon/H",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Carbon/H | Neon/X"
+        },
+        "tinkerbench-aa": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "atlas-finance-aa": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "ToneBench-Elo": {
+          "pick": "Hydrogen/H",
+          "single": "Hydrogen/H",
+          "worker_pool_pick": "Hydrogen/H",
+          "alternatives": "Hydrogen/H"
+        },
+        "ToneBench-Score": {
+          "pick": "Hydrogen/L",
+          "single": "Hydrogen/L",
+          "worker_pool_pick": "Hydrogen/L",
+          "alternatives": "Hydrogen/L"
+        },
+        "NewsLabs": {
+          "pick": "Neon/H",
+          "single": "Neon/H",
+          "worker_pool_pick": "Neon/H",
+          "alternatives": "Neon/H"
+        },
+        "CLI:Index": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "CLI:FC": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Helium/X | Neon/X"
+        },
+        "CLI:FC@cache=1": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Helium/X | Neon/X"
+        },
+        "CLI:FC@cache=0": {
+          "pick": "Helium/X",
+          "single": "Helium/X",
+          "worker_pool_pick": "Helium/X",
+          "alternatives": "Helium/X | Neon/X"
+        },
+        "CLI:QA": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "CLI:QA@cache=1": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "CLI:QA@cache=0": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/X"
+        },
+        "CLI:TB": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/H | Neon/X"
+        },
+        "CLI:TB@cache=1": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/H | Neon/X"
+        },
+        "CLI:TB@cache=0": {
+          "pick": "Neon/X",
+          "single": "Neon/X",
+          "worker_pool_pick": "Neon/X",
+          "alternatives": "Neon/H | Neon/X"
+        }
       }
     }
   },
@@ -690,7 +1000,8 @@
     "aa-capability-indexes.csv": "00dc97253193d8cbf327c1cb3cb0fb1eb4285ff1ad4f0304ce87e8a16129f5f1",
     "antigravity-agent-2.1.csv": "cf4b17305d4ff60a5d097fae2061bc5f2c7809e5353a5449e9ae785c075876be",
     "writing-0.10.0.csv": "6c7b75ae21d0e4aaf0dffab315a656ca01015d8557068ad04a7d00f1c1673d84",
-    "routing-0.10.0.csv": "8ecab687ebc13c437c96ab2c7067367800d1490c73440c92eeddc913855337ba"
+    "routing-0.10.0.csv": "8ecab687ebc13c437c96ab2c7067367800d1490c73440c92eeddc913855337ba",
+    "routing-0.11.0.1.csv": "7c9ac92a32f285d3cfb057705baafccc1ce219eb2fe9dd52ff90ad9d010a9a0c"
   },
   "pareto_frontier_all_16": {
     "frontiercode-2-0": [
