@@ -1,12 +1,12 @@
 {
   "name": "antigravity-agent-presets",
   "displayName": "Antigravity Agent Presets (Gemini 4 / Helium)",
-  "version": "0.11.0.1",
+  "version": "0.11.0.2",
   "author": {
     "name": "CyberChun0329",
     "url": "https://github.com/CyberChun0329"
   },
-  "description": "Evidence-backed Gemini 4 / Helium 3-preset (balance / quality / extra-quality; 10-pair pool: Helium/L-M-H-X, Hydrogen/L-H, Neon/L-M-H-X) subagent and /swarm routing presets for Google Antigravity, synchronized with codex-agent-presets@v0.11.0 (38-case IIA + C/p decision tree), default-ON Auto-Swarm, an interactive control-panel UI, one-click updates, 8 least-privilege roles, and blind-review discipline.",
+  "description": "Evidence-backed Gemini 4 / Helium 3-preset (balance / quality / extra-quality; strict Gemini-only 10-pair pool: Helium/L-M-H-X, Hydrogen/L-H, Neon/L-M-H-X) subagent and /swarm routing presets for Google Antigravity, synchronized with codex-agent-presets@v0.11.0 (38-case IIA + C/p decision tree), default-ON Auto-Swarm, an interactive control-panel UI, one-click updates, 8 least-privilege roles, and blind-review discipline.",
   "logo": "assets/logo.svg",
   "repository": "https://github.com/CyberChun0329/antigravity-agent-presets",
   "suggestedPrompts": [

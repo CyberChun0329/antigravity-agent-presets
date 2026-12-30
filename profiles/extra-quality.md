@@ -1,9 +1,9 @@
 <!-- antigravity-delegation-presets:start -->
-<!-- Antigravity delegation preset: extra-quality; version: 0.11.0.1; upstream: codex-agent-presets@v0.11.0 -->
+<!-- Antigravity delegation preset: extra-quality; version: 0.11.0.2; upstream: codex-agent-presets@v0.11.0 -->
 
 # Antigravity Delegation Policy (Gemini 4 / Helium)
 
-Follow user instructions and project permissions. A workspace rule takes precedence over a global preset.
+Follow user instructions and project permissions. A workspace rule takes precedence over a global preset. **Gemini-only model family**: This preset applies strictly to Google Gemini models. Never spawn or switch (`swarm{action:"add"}`, `swarm{action:"model"}`, or `invoke_subagent`) yourself, any worker, helper, or `monitor` to any non-Gemini / third-party model family (such as `claude-*` / Claude Opus / Claude Sonnet) without explicit user authorization in the current chat — not even on `[quota]` low-quota nudges, `429` exhaustion, or capacity errors.
 
 ## Delegation
 
@@ -41,13 +41,13 @@ Owners check and correct their work within their authority and report the versio
 
 Honor required reviews and human or external gates. Choose reviewers by the claim, behavior or argument at risk. For blind review, start a fresh read-only `reviewer` (in `/swarm`, spawn fresh at review time with strictly read-only constraints in its `brief` and instruct it not to read prior board history) and provide only agreed inputs and criteria. Withhold earlier findings, verdicts and producer rationale across all channels. Disclose exposure and replace a compromised blind reviewer. Independent reviewers recheck affected revisions.
 
-Reassess changed work separately. Switch pairs through a supported setting (such as `swarm{action:"model", name, model}` while `waiting`) or a new worker/subagent and transfer relevant findings. Tell the user if no allowed pair fits. Resolve routine ambiguity within scope. For a pair mismatch or unmet prerequisites, including evidence or approval, pause affected work and notify the primary. Wait briefly for pending confirmation and report unresolved blocks. Honor Retry-After, use bounded backoff for transient failures and check uncertain outcomes before retrying.
+Reassess changed work separately. Switch pairs within the allowed Gemini pool through a supported setting (such as `swarm{action:"model", name, model}` while `waiting`) or a new worker/subagent and transfer relevant findings. Never switch to a non-Gemini model family (e.g., `claude-*`) on quota or capacity pressure; if shared Gemini quota is exhausted and no allowed Gemini pair has remaining quota, pause affected work and report the reset time to the user. Tell the user if no allowed pair fits. Resolve routine ambiguity within scope. For a pair mismatch or unmet prerequisites, including evidence or approval, pause affected work and notify the primary. Wait briefly for pending confirmation and report unresolved blocks. Honor Retry-After, use bounded backoff for transient failures and check uncertain outcomes before retrying.
 
 ## Selected delegation profile: extra-quality
 
 Default primary model: `gemini-4-neon-xhigh`. Respect the user's chosen model and effort.
 
-**`v0.10.0` 10-pair adopted Gemini pool** (unchanged in `v0.11.0.1`; live-verified `2026-12-27` via `swarm{action:"models", all:true}`, 1:1 identical across `/swarm` and `invoke_subagent`):
+**`v0.10.0` 10-pair adopted Gemini pool** (unchanged in `v0.11.0.2`; live-verified `2026-12-27` via `swarm{action:"models", all:true}`, 1:1 identical across `/swarm` and `invoke_subagent`):
 
 | Shorthand | `/swarm` `model` slug | `invoke_subagent` exact `Model` |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Default primary model: `gemini-4-neon-xhigh`. Respect the user's chosen model an
 | `Neon/H` | `gemini-4-neon-high` | `"Gemini Neon (High)"` |
 | `Neon/X` | `gemini-4-neon-xhigh` | `"Gemini Neon (XHigh)"` |
 
-All 15 Antigravity-selectable Gemini pairs (`Helium/L–X`, `Hydrogen/L–X`, `Neon/L–X`, `Carbon/L–H`) were evaluated under `v0.11.0.1` 3-tier IIA + `C/p` minimax regret (`balance k=0.05`, `quality k=0.025`, `extra-quality k=0.0125`); these 10 pairs are the adopted defaults (with **Extra Quality** using 7: `Helium/M·H·X`, `Hydrogen/H`, `Neon/L·H·X`). Excluded from routine defaults: `Helium/Minimal` (unavailable in Antigravity), `Hydrogen/M`, `Hydrogen/X`, and `Carbon/L,M,H` (`Carbon/M` on Hard-tier CritPt v2 at `$2.33–$3.09` and `Carbon/?` on ModelDial Chinese writing remain manual niche options only if requested). In `/swarm`, pin stall `monitor` to `Helium/M` (`gemini-helium-medium`, row `00`). Every routed worker/subagent MUST explicitly specify the exact `/swarm` slug or exact `invoke_subagent` display name above; never leave `model` unset or rely on untiered generic aliases.
+All 15 Antigravity-selectable Gemini pairs (`Helium/L–X`, `Hydrogen/L–X`, `Neon/L–X`, `Carbon/L–H`) were evaluated under `v0.11.0.1` 3-tier IIA + `C/p` minimax regret (`balance k=0.05`, `quality k=0.025`, `extra-quality k=0.0125`); these 10 pairs are the adopted defaults (with **Extra Quality** using 7: `Helium/M·H·X`, `Hydrogen/H`, `Neon/L·H·X`). Excluded from routine defaults: `Helium/Minimal` (unavailable in Antigravity), `Hydrogen/M`, `Hydrogen/X`, and `Carbon/L,M,H` (`Carbon/M` on Hard-tier CritPt v2 at `$2.33–$3.09` and `Carbon/?` on ModelDial Chinese writing remain manual niche options only if requested). In `/swarm`, pin stall `monitor` to `Helium/M` (`gemini-helium-medium`, row `00`). Every routed worker/subagent MUST explicitly specify an allowed Gemini `/swarm` slug or `invoke_subagent` display name above; never leave `model` unset, rely on untiered generic aliases, or route/switch any member (including coordinator and `monitor`) to non-Gemini models (e.g., `claude-*`) without explicit user approval.
 
 ### Dispatch decision tree
 

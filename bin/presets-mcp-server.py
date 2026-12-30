@@ -52,7 +52,7 @@ _LINK_REPARSE_TAGS = frozenset(
 
 APP_URI = "ui://antigravity-agent-presets/app.html"
 APP_MIME = "text/html;profile=mcp-app"
-DEFAULT_PLUGIN_VERSION = "0.11.0.1"
+DEFAULT_PLUGIN_VERSION = "0.11.0.2"
 DEFAULT_UPSTREAM_VERSION = "0.11.0"
 VALID_PROFILES = ("balance", "quality", "extra-quality")
 PROFILE_DETECT_ORDER = ("extra-quality", "quality", "balance")
@@ -1631,8 +1631,8 @@ def get_tools_list() -> list[dict[str, Any]]:
             "title": "Gemini 4 Presets",
             "description": (
                 "Open the interactive Gemini 4 & Helium Presets panel to switch between Balance, "
-                "Quality, and Extra Quality profiles (v0.11.0.1, upstream v0.11.0 IIA k=0.05/0.025/0.0125 "
-                "across the 10-tier pool: Helium/L,M,H,X + Hydrogen/L,H + Neon/L,M,H,X), toggle "
+                "Quality, and Extra Quality profiles (v0.11.0.2, upstream v0.11.0, strict Gemini-only "
+                "10-tier pool: Helium/L,M,H,X + Hydrogen/L,H + Neon/L,M,H,X, IIA k=0.05/0.025/0.0125), toggle "
                 "Auto-Swarm Mode, inspect the live 38-case decision tree, 39-row 3-preset routing "
                 "matrix, 8 least-privilege roles, AA IIA + C/p benchmarks (score, cost, time & "
                 "violations), and check/apply updates."

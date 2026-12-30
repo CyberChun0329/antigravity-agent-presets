@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.11.0.2 — 2026-12-30
+
+- **Enforced strict Gemini-only model-family boundary**: Updated `profiles/{balance,quality,extra-quality}.md`, `rules/AGENTS.md`, and [skills/auto-swarm/SKILL.md](skills/auto-swarm/SKILL.md) so the coordinator, workers, helpers, and `monitor` never spawn or switch (`swarm{action:"add"}`, `swarm{action:"model"}`, `invoke_subagent`) to non-Gemini / third-party model families (e.g., `claude-*`) without explicit user authorization — even on `[quota]` nudges or `429` exhaustion (pausing and reporting the reset time instead).
+- **Synced metadata, UI & docs to `v0.11.0.2`**: Updated `plugin.json`, `UPSTREAM.json`, `AGENTS.md`, `bin/presets-mcp-server.py`, `ui/app.html`, and `README*.md` (upstream stays `codex-agent-presets@v0.11.0`; `benchmarks/` unchanged at `v0.11.0.1`).
+
 ## v0.11.0.1 — 2026-12-30
 
 - **Added the Extra Quality preset** ([profiles/extra-quality.md](profiles/extra-quality.md), IIA `k = 0.0125`, upstream stays `codex-agent-presets@v0.11.0`) for abundant-quota workflows (`Neon/X` on 24/39 heavy evidence/coding/ops/science/design rows, `Helium/X` on MLCR-AA & Briefcase, `Neon/H` on drafting/single-path/reference/component coding/known-argument proofs, `Hydrogen/H` on ToneBench, `Neon/L` on GDP.pdf, and `Helium/M` on CritPt v2 — keeping `Carbon/M` as a manual Hard-tier escalation and zero `Carbon` defaults).

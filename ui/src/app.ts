@@ -916,7 +916,7 @@ const COPY = {
         : '否 → 按决定验收的核心因素精确委派（常规用 invoke_subagent，重型多路协作可手动 /swarm）',
     treeGateTitle: '收口门禁 · 主代理实证验收 + 独立只读盲审',
     treeGateSub:
-      '核对真实文件版本与命令输出，拆分记录须声明覆盖范围并统一共享数字来源；并行编辑用 share/branch 隔离；常规池严格限于 10 档（He/L·M·H·X · Hy/L·H · N/L·M·H·X）。',
+      '核对真实文件版本与命令输出，拆分记录须声明覆盖范围并统一共享数字来源；并行编辑用 share/branch 隔离；严格限于 Gemini 模型家族（常规 10 档池 He/L·M·H·X · Hy/L·H · N/L·M·H·X），绝不擅自切换至非 Gemini 模型（如 claude-*）。',
     showingRouting: (p: string) =>
       `三档并列对比（高亮当前 <strong>${p}</strong> 档），1:1 适用于 <code>/swarm</code> slug 与 <code>invoke_subagent</code> 显示名；点击行展开 AA 依据`,
     colTask: '任务与角色',
@@ -1053,7 +1053,7 @@ const COPY = {
         : 'No → Route by what governs acceptance (exact invoke_subagent by default; manual /swarm for heavy multi-stream work)',
     treeGateTitle: 'Acceptance Gate · Evidence Check + Independent Blind Review',
     treeGateSub:
-      'Verify real file versions and command outputs, declare part coverage & reconcile shared figures; isolate parallel writes with share/branch; keep routine tiers inside the 10-tier pool (He/L·M·H·X · Hy/L·H · N/L·M·H·X).',
+      'Verify real file versions and command outputs, declare part coverage & reconcile shared figures; isolate parallel writes with share/branch; stay strictly within the Gemini family (10-tier pool He/L·M·H·X · Hy/L·H · N/L·M·H·X) and never switch to non-Gemini models (e.g. claude-*).',
     showingRouting: (p: string) =>
       `Comparing all 3 presets (active <strong>${p}</strong> highlighted), 1:1 for <code>/swarm</code> slugs &amp; <code>invoke_subagent</code> display names; click any row for AA rationale`,
     colTask: 'Task & Role',
@@ -1118,7 +1118,7 @@ const COPY = {
   },
 } as const;
 
-const app = new App({ name: 'Gemini 4 Presets', version: '0.11.0.1' }, {});
+const app = new App({ name: 'Gemini 4 Presets', version: '0.11.0.2' }, {});
 
 let state: PresetState | null = null;
 let bootError: string | null = null;

@@ -1,6 +1,6 @@
 # Antigravity Agent Presets (Gemini 4 / Helium)
 
-**v0.11.0.1** *(upstream `v0.11.0`)* · [简体中文](README.zh-CN.md)
+**v0.11.0.2** *(upstream `v0.11.0`)* · [简体中文](README.zh-CN.md)
 
 Native Antigravity plugin providing evidence-backed **Gemini 4 / Helium** (`Helium`, `Hydrogen`, `Neon`, `Carbon`) subagent and `/swarm` delegation presets across **3 profiles** (**Balance**, **Quality**, **Extra Quality**), synchronized with the **IIA + `C/p` minimax-regret** selection model, **38-case acceptance-first decision tree**, record-splitting and cross-deliverable consistency rules, pre-authorized peer repair/recheck handoffs, risk-based blind-review discipline, and eight-role architecture of [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`v0.11.0`, `0c196f6`).
 
@@ -8,7 +8,7 @@ See the [Gemini 4 / Helium benchmark evidence](EVIDENCE.md) and [offline AA benc
 
 > [!IMPORTANT]
 > **Auto-Swarm Mode is enabled by default (`skills/auto-swarm/SKILL.md` + `rules/AGENTS.md`).**
-> With **Auto-Swarm ON**, the plugin uses a calibrated 3-tier ladder with exact **10-pair Gemini pinning** (`Helium/L·M·H·X`, `Hydrogen/L·H`, `Neon/L·M·H·X`, unchanged in `v0.11.0.1`): pure Q&A, 1–2 step lookups, and small 1–2 file edits stay **direct**; single-module work, routine 3–5 file edits, 1–2 parallel slices, or author + blind reviewer handoffs use exact **`invoke_subagent`** (zero swarm startup tax, tool-level read-only `scout`/`reviewer`); and heavy work (3+ parallel streams, 5+ batched targets, large cross-module refactors/audits, or `/goal` runs) automatically launches **`/swarm`**. You can also invoke `/swarm` or `/goal /swarm` explicitly, or toggle Auto-Swarm off anytime in the **Gemini 4 / Helium Presets** panel.
+> With **Auto-Swarm ON**, the plugin uses a calibrated 3-tier ladder with exact **10-pair Gemini pinning** (`Helium/L·M·H·X`, `Hydrogen/L·H`, `Neon/L·M·H·X`, unchanged in `v0.11.0.2`): pure Q&A, 1–2 step lookups, and small 1–2 file edits stay **direct**; single-module work, routine 3–5 file edits, 1–2 parallel slices, or author + blind reviewer handoffs use exact **`invoke_subagent`** (zero swarm startup tax, tool-level read-only `scout`/`reviewer`); and heavy work (3+ parallel streams, 5+ batched targets, large cross-module refactors/audits, or `/goal` runs) automatically launches **`/swarm`**. You can also invoke `/swarm` or `/goal /swarm` explicitly, or toggle Auto-Swarm off anytime in the **Gemini 4 / Helium Presets** panel.
 
 ## Why Three Profiles & the 10-Pair Adopted Pool?
 
@@ -45,6 +45,7 @@ All **10 adopted `v0.10.0` pairs** map **1:1 identically** across `/swarm` and `
 
 - **`/swarm` mode**: Built-in `/swarm` leaves `model` unset (inheriting the coordinator). This plugin checks `swarm{action:"models"}` and pins every worker via `swarm{action:"add", model:"<slug>"}`, preserving full native shared-board parallelism (independent-target granularity without duplicate work, early parallel `verifier`s on `gemini-helium-high`, peer-to-peer handoffs, `fork`, worker-spawned helpers, `tasks`/`n` pools, and `channels`).
 - **`invoke_subagent` mode**: Pin the exact display-name string above on the 8 least-privilege native subagents (`agents/*.md`, with tool-level read-only enforcement for `scout`, `bounded-analyst`, `analyst`, and `reviewer`). Never leave `Model` unset or rely on untiered generic aliases.
+- **Gemini-only model family**: All presets apply strictly to Gemini models — never spawning or switching the coordinator, workers, helpers, or `monitor` to non-Gemini / third-party families (e.g., `claude-*`) without explicit user authorization, even on `[quota]` nudges or `429` exhaustion (pauses and reports the reset time instead).
 
 ## How agents work together
 
@@ -166,7 +167,7 @@ To switch between `balance`, `quality` (default), and `extra-quality`, click a p
 ### Option 3: Prompt-Driven Install inside Antigravity
 
 ```text
-Install Antigravity Agent Presets v0.11.0.1 from:
+Install Antigravity Agent Presets v0.11.0.2 from:
 https://github.com/CyberChun0329/antigravity-agent-presets
 
 Before writing, ask me which choices are missing:
@@ -187,6 +188,6 @@ After confirmation:
 
 ## Upstream Sync & Versioning
 
-This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.11.0`, commit `0c196f6`, local Antigravity version **`v0.11.0.1`**).
+This repository tracks [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets) (`main`) as its upstream methodology, role-contract, and version baseline (recorded in [UPSTREAM.json](UPSTREAM.json): upstream `v0.11.0`, commit `0c196f6`, local Antigravity version **`v0.11.0.2`**).
 
 - **Version rule**: Releases synchronized with upstream mirror upstream's `X.Y.Z` version; Antigravity-only revisions while upstream stays on `X.Y.Z` append a fourth segment (`X.Y.Z.1`, `X.Y.Z.2`, …). See [AGENTS.md](AGENTS.md) for maintainer guidelines.

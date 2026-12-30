@@ -1,6 +1,6 @@
 # Antigravity Agent Presets（Gemini 4 / Helium）
 
-**v0.11.0.1** *（上游基线 `v0.11.0`）* · [English](README.md)
+**v0.11.0.2** *（上游基线 `v0.11.0`）* · [English](README.md)
 
 面向 **Google Antigravity** 的原生插件，提供基于 AA 实证数据的 **Gemini 4 / Helium**（`Helium`、`Hydrogen`、`Neon`、`Carbon`）**三档**（**Balance** / **Quality** / **Extra Quality**）子代理与 `/swarm` 分工预设，全面同步 [codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`v0.11.0`，`0c196f6`）的 **IIA + `C/p` 极小化最大遗憾** 选型模型、**38 分支按验收分流决策树**、分片查证与跨交付物一致性规范、预授权同级返修/复验流程、按风险选择盲审者机制及八角色契约。
 
@@ -8,7 +8,7 @@
 
 > [!IMPORTANT]
 > **默认已开启 Auto-Swarm 自动模式（`skills/auto-swarm/SKILL.md` + `rules/AGENTS.md`）。**
-> 开启 **Auto-Swarm** 后，插件按校准后的三档阶梯执行并统一使用 **10 档精确钉定**（`Helium/L·M·H·X`、`Hydrogen/L·H`、`Neon/L·M·H·X`，`v0.11.0.1` 维持不变）：纯问答、1–2 步查验和 1–2 文件小改留在**主对话直办**；单模块任务、常规 3–5 文件改动、1–2 条并行切片或作者 + 盲审交接走精确 **`invoke_subagent`**（零 swarm 启动开销，且 `scout`/`reviewer` 等角色工具级硬只读）；重型协作（≥3 条并行工作流、≥5 个批处理目标、大型跨模块重构/审计或 `/goal` 长程任务）自动触发 **`/swarm`**。你也可以随时手打 `/swarm` / `/goal /swarm`，或在 **Gemini 4 / Helium Presets** 面板中一键开关 Auto-Swarm。
+> 开启 **Auto-Swarm** 后，插件按校准后的三档阶梯执行并统一使用 **10 档精确钉定**（`Helium/L·M·H·X`、`Hydrogen/L·H`、`Neon/L·M·H·X`，`v0.11.0.2` 维持不变）：纯问答、1–2 步查验和 1–2 文件小改留在**主对话直办**；单模块任务、常规 3–5 文件改动、1–2 条并行切片或作者 + 盲审交接走精确 **`invoke_subagent`**（零 swarm 启动开销，且 `scout`/`reviewer` 等角色工具级硬只读）；重型协作（≥3 条并行工作流、≥5 个批处理目标、大型跨模块重构/审计或 `/goal` 长程任务）自动触发 **`/swarm`**。你也可以随时手打 `/swarm` / `/goal /swarm`，或在 **Gemini 4 / Helium Presets** 面板中一键开关 Auto-Swarm。
 
 ## 为什么提供三档预设与 10 档实证池？
 
@@ -45,6 +45,7 @@
 
 - **`/swarm` 模式**：原生 `/swarm` 默认不传 `model`（会继承主对话模型）。本插件通过 `swarm{action:"models"}` 查询可用模型并用 `swarm{action:"add", model:"<slug>"}` 精确钉定每个 worker，同时完整保留原生共享看板并行能力（无重复劳动的独立目标粒度、早期并行 `verifier`、点对点交接、`fork`、worker 子助手、`tasks`/`n` 池及 `channels`）。
 - **`invoke_subagent` 模式**：直接传入上表精确显示名驱动 8 个最小权限原生角色（`agents/*.md`，`scout`、`bounded-analyst`、`analyst`、`reviewer` 工具级硬只读）；不要省略 `Model` 或依赖无档位通用别名。
+- **仅限 Gemini 模型家族**：全部预设严格限定于 Gemini 模型家族；即使遇到 `[quota]` 低配额提示或 `429` 耗尽，也绝不擅自将主协调器、worker、helper 或 `monitor` 切换/派生至非 Gemini 模型（如 `claude-*`），配额耗尽时暂停并向用户汇报重置时间。
 
 ## 子代理如何协作
 
@@ -166,7 +167,7 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 ### 方式三：在 Antigravity 对话中粘贴提示词安装
 
 ```text
-请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.11.0.1。
+请从 https://github.com/CyberChun0329/antigravity-agent-presets 安装 Antigravity Agent Presets v0.11.0.2。
 
 写入前先向我确认缺项：
 1. 安装范围：全局插件（~/.gemini/config/plugins/antigravity-agent-presets）或当前项目（.agents/plugins/antigravity-agent-presets）。
@@ -186,6 +187,6 @@ git clone https://github.com/CyberChun0329/antigravity-agent-presets.git \
 
 ## 上游同步与版本号规则
 
-本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.11.0`，提交 `0c196f6`，本地 Antigravity 版本 **`v0.11.0.1`**）。
+本仓库以 [CyberChun0329/codex-agent-presets](https://github.com/CyberChun0329/codex-agent-presets)（`main`）为上游方法论、八角色契约与版本基线（同步记录见 [UPSTREAM.json](UPSTREAM.json)：上游 `v0.11.0`，提交 `0c196f6`，本地 Antigravity 版本 **`v0.11.0.2`**）。
 
 - **版本号同步规则**：跟随上游同步时直接镜像上游 `X.Y.Z` 版本号；若上游版本未动而本仓单独迭代，则追加第四段小版本（如 `X.Y.Z.1`、`X.Y.Z.2`）。完整开发维护规范见 [AGENTS.md](AGENTS.md)。

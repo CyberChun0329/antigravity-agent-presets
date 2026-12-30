@@ -32,7 +32,7 @@ Choose the lightest execution surface that fits the task's parallelism and coord
 - **Auto-start `/swarm`** (before editing files or running a long inline investigation) when no swarm is active, Auto-Swarm Mode is enabled, no upfront clarification is needed, the user did not ask to skip swarm, and the task justifies swarm startup overhead:
   - **3+ independent parallel workstreams/modules**.
   - **5+ independent targets/files** batched via `tasks`.
-  - **Large cross-module refactors, repo-wide multi-angle audits, or `/goal` long-running runs** that benefit from early parallel `verifier`s (`author <-> verifier` peer handoffs), `fork` warm-context branching, worker-spawned helpers, `channels`, stall `monitor`, or mid-run quota model switching.
+  - **Large cross-module refactors, repo-wide multi-angle audits, or `/goal` long-running runs** that benefit from early parallel `verifier`s (`author <-> verifier` peer handoffs), `fork` warm-context branching, worker-spawned helpers, `channels`, stall `monitor`, or mid-run within-Gemini model switching.
 - **Use exact `invoke_subagent` instead of `/swarm`**: single-module features or fixes, routine **3–5 file** edits, **1–2 parallel slices**, or a simple **`author + independent blind reviewer`** handoff. Use the exact 10-pair `v0.10.0` Gemini `Model` display names from your active Delegation Policy rules (`rules/AGENTS.md`) — zero swarm startup tax, with tool-level hard read-only enforcement on `scout`, `bounded-analyst`, `analyst`, and `reviewer`.
 - **Stay direct in primary chat**: pure Q&A, explanation, or brainstorming; 1–2 step read-only lookups; small, self-contained **1–2 file** edits; ambiguous requirements needing user clarification first; or when the user explicitly asks not to use swarm (e.g., "direct", "no swarm", "不用 swarm") or Auto-Swarm Mode is disabled (no `Auto-Swarm Mode (Enabled)` block in `rules/AGENTS.md`).
 
@@ -46,13 +46,16 @@ Choose the lightest execution surface that fits the task's parallelism and coord
    every worker's `model`** per the active `quality`, `balance`, or
    `extra-quality` Dispatch decision tree in your active Delegation Policy
    rules (`rules/AGENTS.md`):
-   - Allowed worker pool (`v0.10.0`, 10 adopted pairs; unchanged in `v0.11.0.1`): `gemini-helium-low`,
+   - Allowed worker pool (`v0.10.0`, 10 adopted Gemini pairs; unchanged in `v0.11.0.2`): `gemini-helium-low`,
      `gemini-helium-medium`, `gemini-helium-high`, `gemini-helium-xhigh`,
      `gemini-4-hydrogen-low`, `gemini-4-hydrogen-high`, `gemini-4-neon-low`,
      `gemini-4-neon-medium`, `gemini-4-neon-high`, `gemini-4-neon-xhigh`.
-   - Never assign `minimal`, `gemini-4-hydrogen-medium`,
-     `gemini-4-hydrogen-xhigh`, or `carbon` to swarm workers (unless the user
-     explicitly requests otherwise).
+   - **Gemini-only family boundary**: Never assign or switch the coordinator,
+     any worker, helper, or `monitor` to any non-Gemini / third-party model
+     family (such as `claude-*`) unless the user explicitly authorizes it in
+     the current chat. Also exclude `minimal`, `gemini-4-hydrogen-medium`,
+     `gemini-4-hydrogen-xhigh`, and `carbon` from routine swarm workers
+     (unless explicitly requested).
 5. **Size to true independent granularity & launch Turn 1 in parallel** (no
    blocking Phase-1 `scout`):
    - **One worker per genuinely independent file, target, or question**: split
@@ -142,9 +145,14 @@ Choose the lightest execution surface that fits the task's parallelism and coord
 - **Land before `kill`**: Merge/cherry-pick `share` commits into the working
   copy before calling `swarm{action:"kill"}` (killing deletes `share`
   workspaces permanently).
-- **Quota recovery**: If a worker fails on quota, switch it while `waiting`
-  using `swarm{action:"model", name, model}` (keeping its conversation) rather
-  than killing and re-adding it; tell the user what switched and why.
+- **Quota recovery (Gemini-only)**: If a member hits quota or receives a
+  `[quota]` low-quota nudge, only switch via `swarm{action:"model", name, model}`
+  while `waiting` (keeping its conversation, never killing and re-adding) to
+  another allowed **Gemini** tier if Gemini quota remains, and tell the user
+  what switched and why. **Never** switch the coordinator, any worker, helper,
+  or `monitor` to a non-Gemini model family (`claude-*`, etc.) without explicit
+  user approval — Gemini tiers share one quota bucket, so if Gemini quota is
+  exhausted, pause the swarm cleanly and report the reset time to the user.
 - **Close cleanly**: Accept work only after checking real diffs and command
   outputs, then post one `[done] <summary>` line (with no `@mention`) on the
   board before your final user reply so `monitor` goes quiet.
